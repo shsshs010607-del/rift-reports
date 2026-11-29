@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, ExternalLink, Gamepad2, GraduationCap, MapPin, Printer } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Gamepad2, MapPin, Printer } from "lucide-react";
 import { BeginnerGuide } from "@/components/rules/beginner-guide";
-import { DiscordCta } from "@/components/community/discord-cta";
 import { getCardService, CardServiceError } from "@/lib/services/cardService";
 import type { Card } from "@/lib/types/card";
 
@@ -78,9 +77,7 @@ export default async function RulesPage() {
           </a>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <DiscordCta title="디스코드에서 사용법 물어보고 대전 상대 찾기" />
-
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Link
             href="/cards/proxy"
             className="flex items-center gap-3 rounded-2xl border border-line/70 bg-card px-4 py-3 transition hover:bg-surface-container"
@@ -91,19 +88,6 @@ export default async function RulesPage() {
             <div className="min-w-0 flex-1">
               <p className="text-body-md font-bold text-ink">프록시 인쇄하기</p>
               <p className="text-body-sm text-ink-soft">카드 없이 집에서 바로 뽑아 연습하세요</p>
-            </div>
-          </Link>
-
-          <Link
-            href="/community/recruit"
-            className="flex items-center gap-3 rounded-2xl border border-line/70 bg-card px-4 py-3 transition hover:bg-surface-container"
-          >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary-strong">
-              <GraduationCap className="h-5 w-5" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-body-md font-bold text-ink">초보자 강습회 참여하기</p>
-              <p className="text-body-sm text-ink-soft">구인구직 게시판에서 모집 글을 찾아보세요</p>
             </div>
           </Link>
 

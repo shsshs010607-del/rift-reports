@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import { PlusSquare } from "lucide-react";
 import { PriceMovers } from "@/components/trading/price-movers";
 import { PriceBoard } from "@/components/trading/price-board";
 import { FxNote } from "@/components/trading/fx-note";
-import { NaverCafeCta } from "@/components/trading/naver-cafe-cta";
 import { getTopGainers, getTopLosers, getPriceBoard } from "@/lib/prices";
 import { getUsdKrw } from "@/lib/fx";
-import { SITE } from "@/lib/constants";
 
 export const metadata: Metadata = { title: "트레이딩", alternates: { canonical: "/trading" } };
 // 시세 원본은 sync-prices 워크플로가 2일 주기(03:00 UTC)로만 갱신한다.
@@ -27,20 +24,11 @@ export default async function TradingPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-display text-headline-md text-ink">트레이딩</h1>
-            <p className="mt-0.5 text-body-md text-ink-soft">이용자 간 직거래 · 실시간 시세</p>
+            <p className="mt-0.5 text-body-md text-ink-soft">
+              카드 시세 · 가격 추이 · 급등급락
+            </p>
           </div>
-          <a
-            href={SITE.naverCafeTradeWrite}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-2xl bg-primary px-6 py-3.5 text-title-md font-bold text-white shadow-[0_6px_18px_rgba(70,72,212,0.28)] transition hover:bg-primary-container"
-          >
-            <PlusSquare className="h-5 w-5" />
-            거래글 등록
-          </a>
         </div>
-        {/* 거래는 네이버 카페·디스코드에서: 바로가기 */}
-        <NaverCafeCta />
       </header>
 
       {/* 시세: 좌 카드 시세 / 우 급등·급락 */}

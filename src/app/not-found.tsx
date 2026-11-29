@@ -5,7 +5,7 @@ const LINKS = [
   { href: "/", label: "홈" },
   { href: "/cards", label: "카드 정보" },
   { href: "/tiers", label: "덱 티어리스트" },
-  { href: "/community", label: "커뮤니티" },
+  { href: "/reports", label: "리포트" },
 ];
 
 export default function NotFound() {

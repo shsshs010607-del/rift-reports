@@ -171,7 +171,7 @@ export async function renderQuizResultImage(opts: {
   ctx.fill();
   ctx.fillStyle = "#ffffff";
   ctx.font = `800 26px ${FONT}`;
-  centerText(ctx, "이 사진 공유하고 카페 가입하면 카드 증정 🎁", W / 2, badgeY + 40);
+  centerText(ctx, "친구에게 공유하고 결과 비교해 보세요", W / 2, badgeY + 40);
   ctx.fillStyle = t.accent;
   ctx.font = `700 22px ${FONT}`;
   centerText(ctx, "#리바지지MBTI덱", W / 2, badgeY + 72);

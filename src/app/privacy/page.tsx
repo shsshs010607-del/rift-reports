@@ -5,7 +5,7 @@ import { SITE } from "@/lib/constants";
 export const metadata: Metadata = { title: "개인정보처리방침", alternates: { canonical: "/privacy" } };
 
 const UPDATED = "2026년 9월 7일";
-const CONTACT = "리바지지 디스코드 커뮤니티 (사이트 하단 채널 링크)를 통해 문의해 주세요.";
+const CONTACT = "문의는 사이트 운영자에게 받고 있습니다. 연락처는 준비되는 대로 이 페이지에서 안내합니다.";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -25,7 +25,7 @@ export default function PrivacyPage() {
       />
 
       <p className="text-body-md leading-relaxed text-ink-soft">
-        {SITE.name}(이하 “사이트”)은 리프트바운드(Riftbound) TCG 팬 커뮤니티를 운영하며,
+        {SITE.name}(이하 “사이트”)은 리프트바운드(Riftbound) TCG 정보 사이트를 운영하며,
         이용자의 개인정보를 아래와 같이 처리합니다. 사이트는 Riot Games 와 무관한 비공식 팬 사이트입니다.
       </p>
 
@@ -37,8 +37,8 @@ export default function PrivacyPage() {
             프로필 이미지 URL. (Google · Kakao · Discord 중 이용자가 선택한 제공자로부터 전달받음)
           </li>
           <li>
-            <strong className="text-ink">서비스 이용 과정에서 생성</strong>: 이용자가 직접 작성한 게시글·댓글·덱·거래글,
-            추천 기록, 설정한 닉네임.
+            <strong className="text-ink">서비스 이용 과정에서 생성</strong>: 이용자가 직접 저장한 덱·컬렉션,
+            설정한 닉네임.
           </li>
           <li>
             <strong className="text-ink">자동 수집</strong>: 접속 로그, 쿠키, 기기·브라우저 정보(서비스 운영 및 부정 이용 방지 목적).
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
       <Section title="2. 개인정보의 이용 목적">
         <ul className="list-disc space-y-1 pl-5">
           <li>회원 식별 및 로그인 유지</li>
-          <li>커뮤니티 게시판·거래글·덱 공유 등 서비스 제공</li>
+          <li>카드 정보·덱·시세 등 정보 제공</li>
           <li>공지 전달, 문의 응대, 부정 이용·도용 방지</li>
         </ul>
       </Section>

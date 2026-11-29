@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Layers, MessagesSquare, Package, TrendingUp, Wallet, Wand2 } from "lucide-react";
+import { ArrowRight, Layers, LayoutGrid, Package, TrendingUp, Wallet, Wand2 } from "lucide-react";
 
 import { CarouselClient } from "@/components/home/carousel-client";
 import { T1EditionBanner } from "@/components/home/t1-edition-banner";
@@ -70,24 +70,24 @@ function IntroSlide() {
     >
       <div className="max-w-[68%] sm:max-w-[58%]">
         <p className="text-label-sm font-bold uppercase tracking-wide text-primary-strong">
-          Riftbound 한국 팬 커뮤니티
+          Riftbound 한국 게임 정보
         </p>
         <h2 className="mt-1 font-display text-headline-md leading-none text-ink">리바지지</h2>
         <p className="mt-0.5 font-display text-[11px] font-bold uppercase tracking-[0.2em] text-ink-soft/70">
           RIBA.GG
         </p>
         <p className="mt-2.5 text-body-sm leading-snug text-ink-soft">
-          리프트바운드 TCG 국내 유저를 위한 정보·커뮤니티 허브 — 메타 덱, 카드 DB, 덱 시뮬레이터, 실시간
+          리프트바운드 TCG 국내 유저를 위한 정보 허브 — 메타 덱, 카드 DB, 덱 시뮬레이터, 실시간
           시세, 매장 대회.{" "}
           <span className="hidden text-ink-soft/70 sm:inline">모든 콘텐츠 한국 스탠다드 메타 기준.</span>
         </p>
         <div className="mt-3.5 flex flex-wrap gap-2">
           <Link
-            href="/community"
+            href="/cards"
             className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-label-sm font-bold text-white transition hover:bg-primary-container"
           >
-            <MessagesSquare className="h-4 w-4" />
-            커뮤니티
+            <LayoutGrid className="h-4 w-4" />
+            카드 검색
           </Link>
           <Link
             href="/tiers"
