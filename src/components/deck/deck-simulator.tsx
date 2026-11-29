@@ -222,7 +222,7 @@ export function DeckSimulator({
     [poolTab, rd.legend, rd.champion, changeEntry, changeSide],
   );
 
-  // 카드가 많은 덱은 ?d=... URL이 200자 넘게 길어져 디스코드·카페에 붙여넣으면 지저분하다.
+  // 카드가 많은 덱은 ?d=... URL이 200자 넘게 길어져 공유할 때 지저분하다.
   // 짧은 링크(riba.gg/d/<id>)를 발급해 복사하고, 실패하면(네트워크 등) 기존 긴 URL로 대체한다.
   async function copyShareLink() {
     if (sharing) return;
@@ -271,7 +271,7 @@ export function DeckSimulator({
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      flashMsg("덱 이미지를 저장했어요 · 카페 글에 첨부하세요");
+      flashMsg("덱 이미지를 저장했어요");
     } catch {
       flashMsg("이미지 생성에 실패했어요. 다시 시도해 주세요");
     } finally {
@@ -362,7 +362,7 @@ export function DeckSimulator({
                 className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-primary/40 bg-primary/5 px-4 py-2.5 text-label-lg font-bold text-primary-strong transition hover:bg-primary/10 disabled:opacity-40"
               >
                 <ImageDown className="h-4 w-4" />
-                {imgBusy ? "이미지 만드는 중…" : "덱 이미지 저장 (카페 첨부용)"}
+                {imgBusy ? "이미지 만드는 중…" : "덱 이미지 저장 (PNG)"}
               </button>
 
               <div className="mt-1 grid grid-cols-2 gap-1.5 border-t border-line pt-3 sm:grid-cols-4">
