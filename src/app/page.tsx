@@ -6,7 +6,7 @@ import {
   LayoutGrid,
   Trophy,
   Store,
-  MessagesSquare,
+  Newspaper,
   ArrowUpDown,
   BookOpen,
   Library,
@@ -15,17 +15,15 @@ import {
 import { HomeHeroCarousel } from "@/components/home/home-hero-carousel";
 import { HomeQuickBar } from "@/components/home/home-quick-bar";
 import { HomeBeginnerGuide } from "@/components/home/home-beginner-guide";
-import { SnsChannels } from "@/components/home/sns-channels";
 import { MetaSnapshot } from "@/components/home/meta-snapshot";
 import { OfficialLinks } from "@/components/home/official-links";
-import { HomeCommunity } from "@/components/home/home-community";
 import { HomeReports } from "@/components/home/home-reports";
 import { HomePriceMini } from "@/components/home/home-price-mini";
 import { HomeExtras } from "@/components/home/home-extras";
 
-// 홈은 최신글·시세 미리보기·다가오는 대회를 모아 보여준다.
-// 홈 자체의 새 글은 작성 액션(revalidatePath("/"))이 즉시 반영하고, 카페 글은 fetch 캐시 5분,
-// 시세는 2일 주기 동기화라 60초 재생성은 ISR Write 만 늘린다 → 1시간.
+// 홈은 추천 메타·리포트·시세 미리보기·다가오는 대회를 모아 보여준다.
+// 리포트 발행은 관리자 액션이 revalidatePath 로 즉시 반영하고, 시세는 2일 주기
+// 동기화라 60초 재생성은 ISR Write 만 늘린다 → 1시간.
 export const revalidate = 3600;
 
 // canonical 은 원래 layout.tsx 루트에 "/" 로 박혀 있었는데, 하위 페이지가 각자
@@ -35,18 +33,18 @@ export const revalidate = 3600;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const SECTIONS = [
-  { href: "/community", label: "커뮤니티", icon: MessagesSquare },
   { href: "/cards", label: "카드 정보", icon: LayoutGrid },
   { href: "/collection", label: "내 컬렉션", icon: Library },
   { href: "/deck-simulator", label: "덱 시뮬레이터", icon: Layers },
-  { href: "/trading", label: "트레이딩", icon: ArrowUpDown },
   { href: "/tiers", label: "덱 티어리스트", icon: Layers },
+  { href: "/trading", label: "트레이딩", icon: ArrowUpDown },
+  { href: "/reports", label: "리포트 · 소식", icon: Newspaper },
   { href: "/rules", label: "초보자 가이드", icon: BookOpen },
   { href: "/shops", label: "주변 매장", icon: Store },
   { href: "/tournaments", label: "다가오는 대회", icon: Trophy },
 ];
 
-/** 홈 = 커뮤니티 중심. 추천덱(압축) + 최신글 좌측, 인기글·시세 우측. */
+/** 홈 = 게임 정보 허브. 좌: 추천덱 + 다가오는 대회 / 우: 리포트 + 시세. */
 export default function HomePage() {
   return (
     <div className="flex flex-col gap-6">
@@ -56,14 +54,14 @@ export default function HomePage() {
 
       <HomeBeginnerGuide />
 
-      {/* 좌: 추천덱(압축) + 커뮤니티 최신글 / 우: 인기글 + 시세 */}
+      {/* 좌: 추천덱(압축) + 다가오는 대회 / 우: 리포트 + 시세 */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
         <div className="flex flex-col gap-5">
           <Suspense fallback={<div className="h-28 animate-pulse rounded-2xl bg-subcanvas/50" />}>
             <MetaSnapshot />
           </Suspense>
-          <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-subcanvas/50" />}>
-            <HomeCommunity />
+          <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-subcanvas/50" />}>
+            <HomeExtras />
           </Suspense>
         </div>
         <div className="flex flex-col gap-5">
@@ -87,7 +85,7 @@ export default function HomePage() {
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {SECTIONS.map((s) => (
             <Link
-              key={s.href}
+              key={s.label}
               href={s.href}
               className="note-card group flex flex-col items-center gap-2 p-4 pr-6 text-center transition hover:-translate-y-0.5 hover:shadow-e2"
             >
@@ -102,15 +100,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-subcanvas/50" />}>
-        <HomeExtras />
-      </Suspense>
-
-      <SnsChannels />
-
       <p className="rounded-2xl border border-line bg-subcanvas/40 p-4 text-body-sm leading-relaxed text-ink-soft">
         <strong className="text-ink">[비공식 팬 사이트]</strong> 리바지지(RIBA.GG)는 TCG
-        &lsquo;리프트바운드(Riftbound)&rsquo; 팬과 플레이어를 위한 비공식 커뮤니티입니다. Riftbound /
+        &lsquo;리프트바운드(Riftbound)&rsquo; 팬과 플레이어를 위한 비공식 정보 사이트입니다. Riftbound /
         League of Legends 관련 자산의 저작권은 Riot Games 에 있습니다.
       </p>
     </div>
