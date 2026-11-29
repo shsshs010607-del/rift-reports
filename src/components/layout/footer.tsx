@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { MessageSquare, Youtube, Mail, Users } from "lucide-react";
 import { SITE } from "@/lib/constants";
 import { LogoMark } from "@/components/ui/logo";
 import { AdSenseUnit } from "@/components/ads/adsense-unit";
@@ -8,6 +7,7 @@ const TOOLS = [
   { href: "/tiers", label: "덱 티어리스트" },
   { href: "/cards", label: "카드 정보" },
   { href: "/deck-simulator", label: "덱 시뮬레이터" },
+  { href: "/reports", label: "리포트 · 소식" },
   { href: "/rules", label: "초보자 가이드" },
   { href: "/glossary", label: "용어 사전" },
   { href: "/trading", label: "트레이딩" },
@@ -25,16 +25,16 @@ export function Footer() {
           <div className="space-y-space-sm md:col-span-2">
             <LogoMark />
             <p className="max-w-md text-body-sm text-on-surface-variant">
-              {SITE.description}. 공정한 플레이와 건강한 커뮤니티 문화를 함께 만들어갑니다.
+              {SITE.description}.
             </p>
             <p className="text-body-sm text-on-surface-variant">
               비공식 팬 사이트입니다. Riftbound / League of Legends 관련 자산의 저작권은 Riot Games 에 있습니다.
             </p>
           </div>
 
-          <div>
+          <div className="md:col-span-2">
             <h4 className="mb-space-sm font-display text-title-md font-bold text-on-surface">메뉴</h4>
-            <ul className="space-y-space-xs text-body-sm text-on-surface-variant">
+            <ul className="grid grid-cols-2 gap-x-space-md gap-y-space-xs text-body-sm text-on-surface-variant">
               {TOOLS.map((t) => (
                 <li key={t.href}>
                   <Link href={t.href} className="transition-colors hover:text-primary">
@@ -42,59 +42,7 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link href="/community" className="transition-colors hover:text-primary">
-                  커뮤니티 게시판
-                </Link>
-              </li>
             </ul>
-          </div>
-
-          <div>
-            <h4 className="mb-space-sm font-display text-title-md font-bold text-on-surface">지원</h4>
-            <div className="flex flex-col gap-space-xs text-body-sm text-on-surface-variant">
-              {SITE.discord && SITE.discord !== "#" ? (
-                <a
-                  href={SITE.discord}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-space-xs transition-colors hover:text-primary"
-                >
-                  <MessageSquare className="h-[18px] w-[18px]" /> 디스코드 커뮤니티
-                </a>
-              ) : (
-                <span className="inline-flex items-center gap-space-xs">
-                  <MessageSquare className="h-[18px] w-[18px]" /> 디스코드 커뮤니티 (준비 중)
-                </span>
-              )}
-              {SITE.youtube && SITE.youtube !== "#" ? (
-                <a
-                  href={SITE.youtube}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-space-xs transition-colors hover:text-primary"
-                >
-                  <Youtube className="h-[18px] w-[18px]" /> 유튜브 채널
-                </a>
-              ) : (
-                <span className="inline-flex items-center gap-space-xs">
-                  <Youtube className="h-[18px] w-[18px]" /> 유튜브 채널 (준비 중)
-                </span>
-              )}
-              {SITE.naverCafe && SITE.naverCafe !== "#" && (
-                <a
-                  href={SITE.naverCafe}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-space-xs transition-colors hover:text-primary"
-                >
-                  <Users className="h-[18px] w-[18px]" /> 네이버 카페
-                </a>
-              )}
-              <Link href="/community/recruit" className="inline-flex items-center gap-space-xs transition-colors hover:text-primary">
-                <Mail className="h-[18px] w-[18px]" /> 문의 및 제보
-              </Link>
-            </div>
           </div>
         </div>
 
