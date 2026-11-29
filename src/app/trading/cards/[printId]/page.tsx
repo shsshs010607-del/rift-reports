@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { ExternalLink, MessagesSquare, AlertTriangle } from "lucide-react";
+import { ExternalLink, AlertTriangle } from "lucide-react";
 import { fmtKstRelative } from "@/lib/datetime";
 import { getPrintWithPrice, getPrintVariants, getPrintGroup, isStale } from "@/lib/prices";
 import { getUsdKrw } from "@/lib/fx";
 import { fmtKrw, fmtPct, fmtUsd } from "@/lib/money";
-import { PRINT_LANGUAGES, CARD_CONDITIONS, SITE } from "@/lib/constants";
+import { PRINT_LANGUAGES, CARD_CONDITIONS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { PriceSparkline } from "@/components/trading/price-sparkline";
 import { FxNote } from "@/components/trading/fx-note";
@@ -138,15 +138,6 @@ export default async function PrintPricePage(props: { params: Promise<{ printId:
             TCGplayer 에서 거래
           </a>
         )}
-        <a
-          href={`https://cafe.naver.com/ArticleSearchList.nhn?search.clubid=${SITE.naverCafeClubId}&search.menuid=${SITE.naverCafeTradeMenuId}&search.searchBy=1&search.query=${encodeURIComponent(print.ko_name || print.name)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-ghost"
-        >
-          <MessagesSquare className="h-4 w-4" />
-          네이버 카페에서 거래글 검색
-        </a>
       </div>
 
       {variants.length > 1 && (
