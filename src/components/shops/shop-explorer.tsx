@@ -11,7 +11,6 @@ import {
   MapPin,
   Map as MapIcon,
   Store,
-  ArrowRight,
   X,
 } from "lucide-react";
 import { KR_SIDO, KAKAO_MAP_KEY } from "@/lib/constants";
@@ -240,13 +239,9 @@ export function ShopExplorer({ shops }: { shops: Shop[] }) {
             ))}
           </>
         )}
-
-        {shops.length > 0 && <SubmitCallout />}
       </div>
       </>
       )}
-
-      {tab === "map" && mapEnabled && shops.length > 0 && <SubmitCallout />}
     </div>
   );
 }
@@ -311,49 +306,15 @@ function ShopItem({ s }: { s: Shop }) {
   );
 }
 
-/** 매장 정보 제보 유도 배너 — 눈에 띄게. */
-function SubmitCallout() {
-  return (
-    <div className="overflow-hidden rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5">
-      <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4">
-        <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary text-white">
-          <Store className="h-6 w-6" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="font-display text-title-md font-bold text-ink">
-            내 주변 카드샵을 제보해 주세요
-          </p>
-          <p className="mt-0.5 text-body-sm text-ink-soft">
-            리프트바운드를 취급하는 매장·대회 정보를 모으고 있어요. 매장명·주소만 알려주셔도
-            운영진이 확인 후 등록합니다. 정보 정정도 환영해요.
-          </p>
-        </div>
-        <Link
-          href="/community/recruit"
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-label-md font-bold text-white transition hover:brightness-105"
-        >
-          매장 제보하기
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-      </div>
-      <p className="border-t border-primary/15 bg-primary/[0.03] px-4 py-2 text-body-sm text-ink-soft">
-        ※ 매장 정보는 커뮤니티 제보 기반이라 실제와 다를 수 있습니다. 정정 제보를 받고 있어요.
-      </p>
-    </div>
-  );
-}
-
+/** 매장 정보 제보 유도 배너 — 사이트 내부 문의 링크가 삭제되어 문구와 버튼을 뺐다. */
 function EmptyState() {
   return (
     <div className="grid place-items-center rounded-2xl border border-line/70 bg-card p-12 text-center">
       <MapPin className="h-8 w-8 text-ink-soft" />
       <p className="mt-3 font-display text-title-md text-ink">등록된 카드샵이 없습니다</p>
       <p className="mt-1 max-w-sm text-body-sm text-ink-soft">
-        운영진이 매장을 등록하면 여기 지역별로 표시됩니다. 매장 제보를 받고 있어요.
+        운영진이 매장을 등록하면 여기 지역별로 표시됩니다.
       </p>
-      <Link href="/community/recruit" className="btn-ghost mt-4 !py-2 !text-label-md">
-        매장 제보하기
-      </Link>
     </div>
   );
 }
