@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { Newspaper } from "lucide-react";
 
-import { getPosts } from "@/lib/community";
+import { getReports } from "@/lib/queries";
 import { fmtKstRelative } from "@/lib/datetime";
 
-/** 홈 우측 — 리프트 리포트(리포트 게시판) 글. 최신순. */
+/** 홈 우측 — 리프트 리포트(메타 분석 · 뉴스). 최신순. */
 export async function HomeReports() {
-  const { posts } = await getPosts({ category: "report", page: 1 });
-  const list = posts.slice(0, 6);
+  const all = await getReports();
+  const list = all.slice(0, 6);
 
   return (
     <div className="note-card p-4 pr-6">
@@ -17,7 +17,7 @@ export async function HomeReports() {
           리프트 리포트
         </h3>
         <Link
-          href="/community/report"
+          href="/reports"
           className="text-label-sm text-ink-soft hover:text-primary-strong"
         >
           더보기
@@ -33,13 +33,15 @@ export async function HomeReports() {
           {list.map((p) => (
             <li key={p.id}>
               <Link
-                href={`/community/post/${p.id}`}
+                href={`/reports/${p.slug}`}
                 className="flex items-center gap-2 py-2 hover:text-primary-strong"
               >
                 <span className="min-w-0 flex-1 truncate text-body-md text-ink">{p.title}</span>
-                <time className="shrink-0 text-[12px] text-ink-soft">
-                  {fmtKstRelative(p.created_at)}
-                </time>
+                {p.published_at && (
+                  <time className="shrink-0 text-[12px] text-ink-soft">
+                    {fmtKstRelative(p.published_at)}
+                  </time>
+                )}
               </Link>
             </li>
           ))}
