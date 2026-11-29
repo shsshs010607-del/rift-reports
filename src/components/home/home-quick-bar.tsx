@@ -1,13 +1,35 @@
-import { HomeCardSearch } from "@/components/home/home-card-search";
-import { ChannelBanner } from "@/components/home/channel-banner";
+import Link from "next/link";
+import { ArrowUpRight, Layers, LayoutGrid, Target, TrendingUp } from "lucide-react";
 
-/** 캐러셀 아래 별도 줄 — 카드 검색 + SNS·커뮤니티 바로가기. */
+import { HomeCardSearch } from "@/components/home/home-card-search";
+import { cn } from "@/lib/utils";
+
+const QUICK_LINKS = [
+  { href: "/cards", label: "카드 DB", icon: LayoutGrid },
+  { href: "/tiers", label: "덱 티어", icon: Target },
+  { href: "/deck-simulator", label: "덱 시뮬레이터", icon: Layers },
+  { href: "/trading", label: "카드 시세", icon: TrendingUp },
+];
+
+/** 캐러셀 아래 별도 줄 — 카드 검색 + 게임 정보 바로가기. */
 export function HomeQuickBar() {
   return (
     <section className="rounded-2xl border border-line bg-card p-4 sm:p-5">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <HomeCardSearch />
-        <ChannelBanner className="lg:justify-end" />
+        <div className={cn("flex flex-wrap items-center gap-2 lg:justify-end")}>
+          {QUICK_LINKS.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="group inline-flex items-center gap-2 rounded-lg border border-line bg-card px-3.5 py-2 text-label-md font-bold text-ink-soft transition hover:border-primary/40 hover:text-ink"
+            >
+              <l.icon className="h-4 w-4" />
+              {l.label}
+              <ArrowUpRight className="h-3.5 w-3.5 opacity-70 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   );
