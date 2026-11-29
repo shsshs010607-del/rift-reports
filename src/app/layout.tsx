@@ -23,7 +23,7 @@ const body = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: `${SITE.name} (${SITE.nameEn}) · 리프트바운드 커뮤니티`, template: `%s · ${SITE.name}` },
+  title: { default: `${SITE.name} (${SITE.nameEn}) · 리프트바운드 게임 정보`, template: `%s · ${SITE.name}` },
   description: SITE.description,
   applicationName: SITE.name,
   keywords: [
