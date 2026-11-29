@@ -23,7 +23,7 @@ export default function TermsPage() {
 
       <Section title="1. 목적">
         <p>
-          이 약관은 {SITE.name}(이하 “사이트”)이 제공하는 리프트바운드(Riftbound) TCG 팬 커뮤니티 서비스의
+          이 약관은 {SITE.name}(이하 “사이트”)이 제공하는 리프트바운드(Riftbound) TCG 정보 서비스의
           이용 조건을 정합니다. 사이트는 Riot Games 와 무관한 비공식 팬 사이트이며, Riftbound 및 League of Legends
           관련 자산의 저작권은 Riot Games 에 있습니다.
         </p>
