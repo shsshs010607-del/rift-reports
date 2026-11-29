@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Menu, X, Search, PenSquare, Home, ChevronDown } from "lucide-react";
-import { SITE } from "@/lib/constants";
+import { Menu, X, Search, Home, ChevronDown } from "lucide-react";
 import { NAV_GROUPS, type NavGroup, type NavItem } from "@/lib/nav-groups";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -44,7 +43,7 @@ export function Navbar() {
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const term = q.trim();
-    if (term) router.push(`/community?q=${encodeURIComponent(term)}`);
+    if (term) router.push(`/cards?q=${encodeURIComponent(term)}`);
   };
 
   return (
@@ -67,22 +66,12 @@ export function Navbar() {
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="커뮤니티 검색…"
+              placeholder="카드 검색…"
               className="w-36 rounded-full bg-surface-container-lowest py-2 pl-9 pr-3 text-body-sm text-on-surface shadow-xs placeholder:text-outline-variant focus:outline-none focus:ring-2 focus:ring-primary-container 2xl:w-52"
             />
           </form>
           <ThemeToggle />
           <NotificationBell />
-
-          <a
-            href={SITE.naverCafeBoardByCategory.riftbound}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-body-md font-bold text-white shadow-[0_4px_14px_rgba(70,72,212,0.3)] transition hover:bg-primary-container sm:inline-flex"
-          >
-            <PenSquare className="h-[18px] w-[18px]" />
-            <span className="hidden lg:inline xl:hidden 2xl:inline">카페에 글쓰기</span>
-          </a>
 
           {user ? (
             <Link
@@ -126,7 +115,7 @@ export function Navbar() {
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="커뮤니티 검색…"
+                placeholder="카드 검색…"
                 className="w-full rounded-full bg-surface-container-lowest py-2.5 pl-10 pr-4 text-body-md text-on-surface shadow-xs placeholder:text-outline-variant focus:outline-none focus:ring-2 focus:ring-primary-container"
               />
             </form>
@@ -190,12 +179,7 @@ export function Navbar() {
   );
 }
 
-/** report: 센티널 → 디스코드 신고 게시판. 아직 URL 없으면 비활성. */
 function subHref(href: string): { url: string; external: boolean; disabled: boolean } {
-  if (href === "report:") {
-    const ready = SITE.discordReport && SITE.discordReport !== "#";
-    return { url: ready ? SITE.discordReport : "#", external: true, disabled: !ready };
-  }
   // 정적 HTML 페이지(예: /origins-sim.html)는 앱 라우터가 아니라 새 탭으로 연다.
   if (href.endsWith(".html")) {
     return { url: href, external: true, disabled: false };
