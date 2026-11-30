@@ -20,6 +20,7 @@ import {
 } from "@/lib/types/card";
 import { CARD_DOMAINS } from "@/lib/constants";
 import { isBanned, BAN_TAG } from "@/lib/cards/banned";
+import { applyCardQuery, computeCardFacets, type CardFacets } from "@/lib/cards/query";
 
 /** 카드 DB 에 담을 세트 화이트리스트 (constants.CARD_SETS). 그 외 세트 카드는 로드 시 제외. */
 const SUPPORTED_SETS = new Set<string>(CARD_SET_CODES);
@@ -70,138 +71,21 @@ export interface ICardService {
 }
 
 // ════════════════════════════════════════════════════════════════════
-//  공통 검색 로직 (구현체 간 동일 → 한 곳에 둔다)
+//  공통 검색 로직 — 브라우저(정적 /cards 필터)와 같은 규칙을 쓰도록 lib/cards/query 로 이동
 // ════════════════════════════════════════════════════════════════════
 
-/** 한/영 무시하고 부분일치 검사. */
-function includesLoose(haystack: string | undefined | null, needle: string): boolean {
-  if (!haystack) return false;
-  return haystack.toLowerCase().includes(needle.toLowerCase());
-}
+export {
+  applyCardQuery,
+  computeCardFacets,
+  matchesCardText,
+  FACET_COST_MAX,
+  type CardFacets,
+} from "@/lib/cards/query";
 
-/** 카드 하나가 자유 텍스트 질의에 걸리는지. 카드명 + 룰 텍스트(한/영 모두) 대상. */
-function matchesText(card: Card, q: string): boolean {
-  const { en, ko } = card.localization;
-  return (
-    includesLoose(en.name, q) ||
-    includesLoose(en.text, q) ||
-    includesLoose(ko?.name, q) ||
-    includesLoose(ko?.text, q) ||
-    includesLoose(card.subtypes.join(" "), q)
-  );
-}
-
-/**
- * 메모리 상의 카드 배열에 질의를 적용한다.
- * OpenSourceCardService(로컬 필터) / OfficialRiotCardService(API 필터 불가 시 폴백) 공용.
- */
-const toArray = <T,>(v: T | T[] | undefined): T[] =>
-  v === undefined ? [] : Array.isArray(v) ? v : [v];
-
-export function applyCardQuery(cards: Card[], query: CardSearchQuery): Card[] {
-  const q = query.q?.trim();
-  const domains = toArray(query.domain);
-  const types = toArray(query.type);
-  const rarities = toArray(query.rarity);
-  const costs = toArray(query.cost);
-  const sets = toArray(query.setCode).map((s) => s.toLowerCase());
-
-  let result = cards.filter((card) => {
-    if (q && !matchesText(card, q)) return false;
-    if (domains.length > 0) {
-      const colorless = card.domains.length === 0;
-      const ok =
-        (colorless && (domains.includes("neutral") || query.colorlessOk)) ||
-        card.domains.some((d) => domains.includes(d));
-      if (!ok) return false;
-    }
-    if (types.length > 0 && !types.includes(card.type)) return false;
-    if (rarities.length > 0 && !rarities.includes(card.rarity)) return false;
-    if (costs.length > 0 && (card.cost == null || !costs.includes(card.cost))) return false;
-    if (sets.length > 0 && !sets.includes(card.setCode.toLowerCase())) return false;
-    return true;
-  });
-
-  // 세트 → 수집번호 순 안정 정렬
-  result.sort(
-    (a, b) =>
-      a.setCode.localeCompare(b.setCode, "en") ||
-      (Number(a.collectorNumber) || 0) - (Number(b.collectorNumber) || 0) ||
-      a.name.localeCompare(b.name, "en"),
-  );
-
-  const offset = Math.max(0, query.offset ?? 0);
-  const end = typeof query.limit === "number" ? offset + Math.max(0, query.limit) : undefined;
-  if (offset > 0 || end !== undefined) result = result.slice(offset, end);
-
-  return result;
-}
-
-// ════════════════════════════════════════════════════════════════════
-//  패싯(분포) 집계 — 필터 UI 의 그래프/개수 배지용
-// ════════════════════════════════════════════════════════════════════
-
-/** 코스트 히스토그램 상한(필터 칩과 동일: 0~7 정확히 일치). */
-export const FACET_COST_MAX = 7;
-
-export interface CardFacets {
-  /** 현재 질의(모든 필터 적용)에 맞는 카드 수. */
-  total: number;
-  /** 각 차원은 "그 차원의 필터만 뺀" 결과 기준 개수 — 누르면 몇 장이 남는지. */
-  domain: Record<string, number>;
-  type: Record<string, number>;
-  rarity: Record<string, number>;
-  setCode: Record<string, number>;
-  /** "0"~"7" (필터 칩과 동일하게 정확히 일치하는 카드 수). */
-  cost: Record<string, number>;
-}
-
-/**
- * 필터 패널의 분포 그래프/개수용 집계.
- * 각 차원은 자기 필터를 제외한 질의 결과에서 센다(스마트 패싯).
- */
+/** 필터 패널의 분포 집계 (서버 어댑터 기준). 클라이언트는 computeCardFacets 를 직접 쓴다. */
 export async function getCardFacets(query: CardSearchQuery): Promise<CardFacets> {
   const all = await getCardService().getAllCards();
-  const base: CardSearchQuery = { ...query, limit: undefined, offset: undefined };
-  const poolWithout = (k: keyof CardSearchQuery) =>
-    applyCardQuery(all, { ...base, [k]: undefined });
-
-  const domainPool = poolWithout("domain");
-  const domain: Record<string, number> = {};
-  for (const d of CARD_DOMAIN_SLUGS) {
-    domain[d] = domainPool.reduce((n, c) => n + (c.domains.includes(d) ? 1 : 0), 0);
-  }
-  domain.neutral = domainPool.reduce((n, c) => n + (c.domains.length === 0 ? 1 : 0), 0);
-
-  const typePool = poolWithout("type");
-  const type: Record<string, number> = {};
-  for (const t of CARD_TYPE_SLUGS) {
-    type[t] = typePool.reduce((n, c) => n + (c.type === t ? 1 : 0), 0);
-  }
-
-  const rarityPool = poolWithout("rarity");
-  const rarity: Record<string, number> = {};
-  for (const r of CARD_RARITY_SLUGS) {
-    rarity[r] = rarityPool.reduce((n, c) => n + (c.rarity === r ? 1 : 0), 0);
-  }
-
-  const setPool = poolWithout("setCode");
-  const setCode: Record<string, number> = {};
-  for (const s of CARD_SET_CODES) {
-    setCode[s] = setPool.reduce(
-      (n, c) => n + (c.setCode.toUpperCase() === s ? 1 : 0),
-      0,
-    );
-  }
-
-  const costPool = poolWithout("cost");
-  const cost: Record<string, number> = {};
-  for (let i = 0; i <= FACET_COST_MAX; i++) cost[String(i)] = 0;
-  for (const c of costPool) {
-    if (c.cost != null && c.cost >= 0 && c.cost <= FACET_COST_MAX) cost[String(c.cost)] += 1;
-  }
-
-  return { total: applyCardQuery(all, base).length, domain, type, rarity, setCode, cost };
+  return computeCardFacets(all, { ...query, limit: undefined, offset: undefined });
 }
 
 // ════════════════════════════════════════════════════════════════════

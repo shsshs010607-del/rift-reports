@@ -1,11 +1,12 @@
 "use client";
 
 import { useTransition } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { CardSortKey } from "@/lib/cards/query";
 
-export type CardSortKey = "number" | "cost" | "name" | "power";
+export type { CardSortKey };
 
 const SORTS: { key: CardSortKey; label: string }[] = [
   { key: "cost", label: "코스트" },
@@ -14,17 +15,22 @@ const SORTS: { key: CardSortKey; label: string }[] = [
   { key: "name", label: "이름" },
 ];
 
-/** 카드 목록 정렬 — 기준 버튼 + 오름/내림차순 토글. URL ?sort=&dir= 로 반영. */
-export function CardSortBar() {
+/**
+ * 카드 목록 정렬 — 기준 버튼 + 오름/내림차순 토글. URL ?sort=&dir= 로 반영.
+ *
+ * 현재 정렬 상태는 `search`(쿼리스트링)로 받는다. useSearchParams 를 쓰면 정적 /cards 의
+ * 프리렌더에서 이 바가 통째로 폴백이 되므로, 페이지·필터 목록이 아는 값을 그대로 넘긴다.
+ */
+export function CardSortBar({ search = "" }: { search?: string }) {
   const router = useRouter();
-  const params = useSearchParams();
   const [pending, start] = useTransition();
+  const params = new URLSearchParams(search);
 
   const sort = (params.get("sort") as CardSortKey) || "cost";
   const dir = params.get("dir") === "desc" ? "desc" : "asc";
 
   const push = (nextSort: CardSortKey, nextDir: "asc" | "desc") => {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(search);
     next.delete("page");
     if (nextSort === "cost") next.delete("sort");
     else next.set("sort", nextSort);

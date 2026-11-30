@@ -1,16 +1,27 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 
+/**
+ * 카드 검색창.
+ *
+ * useSearchParams 를 쓰지 않는다 — /cards 는 정적(ISR) 페이지라서, URL 을 읽는 클라이언트
+ * 컴포넌트는 Suspense 폴백으로만 프리렌더되고 검색창이 정적 HTML 에서 사라진다.
+ * 지금 필터는 제출 시점에 window.location.search 로 직접 읽어 유지한다.
+ */
 export function CardSearchBox({ initial = "" }: { initial?: string }) {
   const router = useRouter();
-  const params = useSearchParams();
   const [value, setValue] = useState(initial);
 
+  // ?q=… 로 바로 들어온 경우 주소의 검색어를 채운다(정적 HTML 에는 URL 이 없으므로 마운트 후 반영).
+  useEffect(() => {
+    setValue(new URLSearchParams(window.location.search).get("q") ?? "");
+  }, []);
+
   const go = (q: string) => {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(window.location.search);
     next.delete("page");
     if (q) next.set("q", q);
     else next.delete("q");

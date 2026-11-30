@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { X, SlidersHorizontal, ChevronDown, Circle } from "lucide-react";
 
 import { CARD_DOMAINS, CARD_RARITIES, CARD_SETS, CARD_TYPES } from "@/lib/constants";
-import type { CardFacets } from "@/lib/services/cardService";
+import type { CardFacets } from "@/lib/cards/query";
 import { cn } from "@/lib/utils";
 
 const LABELS: Record<string, Record<string, string>> = {
@@ -26,11 +26,15 @@ const COSTS = ["0", "1", "2", "3", "4", "5", "6", "7"];
 /**
  * 카드 검색 필터 — 영역 색스와치 / 코스트 곡선 그래프 / 유형·확장팩·희귀도.
  * `facets` 로 각 옵션의 매칭 카드 수·코스트 분포를 시각화해 탐색 생산성을 높인다.
- * 선택 → URL 쿼리스트링 갱신(page 리셋). 서버 컴포넌트가 읽어 필터링.
+ * 선택 → URL 쿼리스트링 갱신(page 리셋). /cards 의 필터 목록(클라이언트)이 그 주소를 읽어
+ * 브라우저에서 거른다.
+ *
+ * 현재 필터 상태는 `search`(쿼리스트링)로 받는다 — useSearchParams 를 쓰면 정적 /cards 의
+ * 프리렌더에서 필터판이 통째로 Suspense 폴백이 되고, 정적 HTML 에서 사라진다.
  */
-export function CardFilterBar({ facets }: { facets?: CardFacets | null }) {
+export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | null; search?: string }) {
   const router = useRouter();
-  const params = useSearchParams();
+  const params = useMemo(() => new URLSearchParams(search), [search]);
   const advActive = Boolean(params.get("setCode") || params.get("rarity"));
   const [adv, setAdv] = useState(false);
   const [openMobile, setOpenMobile] = useState(false); // 모바일에서만 접힘(데스크톱은 항상 표시)

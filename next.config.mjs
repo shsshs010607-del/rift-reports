@@ -5,6 +5,8 @@ const nextConfig = {
   outputFileTracingIncludes: {
     "/cards": ["./data/cards.json", "./data/cards-ko.json"],
     "/api/cards": ["./data/cards.json", "./data/cards-ko.json"],
+    // /cards 를 정적(ISR)으로 돌리면서, 재생성 시점에 런타임이 카드 스냅샷을 다시 읽는다.
+    "/api/cards/data": ["./data/cards.json", "./data/cards-ko.json"],
     "/deck-simulator": ["./data/cards.json", "./data/cards-ko.json"],
     "/rules": ["./data/cards.json", "./data/cards-ko.json"],
     "/trading": ["./data/cards-ko.json"],
