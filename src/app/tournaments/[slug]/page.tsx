@@ -26,6 +26,8 @@ export async function generateMetadata(
     title: t ? t.name : "대회",
     description: t?.description ?? undefined,
     alternates: { canonical: `/tournaments/${params.slug}` },
+    // 끝난 대회 상세는 본문이 짧아 색인할 가치가 없다 — 검색·AdSense 심사에서 양산형 페이지로 보이지 않게 제외.
+    robots: t?.status === "finished" ? { index: false, follow: true } : undefined,
   };
 }
 
