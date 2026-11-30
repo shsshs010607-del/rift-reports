@@ -223,3 +223,11 @@ h1, h2, h3, h4 {
     @apply w-full rounded-xl border-2 border-primary-fixed bg-surface-container-lowest px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-outline-variant focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15;
   }
 }
+
+/* ── /cards ────────────────────────────────────────────────────────────
+   페이지는 정적(ISR)이라 서버가 기본 목록([data-cards-base])을 미리 그려 둔다.
+   ?q=·필터·정렬·페이지 URL 이면 클라이언트 필터 목록([data-cards-query])이 렌더되므로,
+   둘 다 보이지 않게 한쪽만 남긴다. (URL 이 없으면 클라이언트 목록은 아예 렌더되지 않는다) */
+.cards-shell:has([data-cards-query]) [data-cards-base] {
+  display: none;
+}
