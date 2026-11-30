@@ -4,8 +4,9 @@ import { SITE } from "@/lib/constants";
 
 export const metadata: Metadata = { title: "개인정보처리방침", alternates: { canonical: "/privacy" } };
 
-const UPDATED = "2026년 9월 7일";
-const CONTACT = "문의는 사이트 운영자에게 받고 있습니다. 연락처는 준비되는 대로 이 페이지에서 안내합니다.";
+const UPDATED = "2026년 12월 1일";
+/** 운영자 연락처 — AdSense 심사·개인정보 문의가 실제로 닿는 주소. (심사 요건: 공개된 문의 수단) */
+const CONTACT_EMAIL = "shsshs010607@gmail.com";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -73,6 +74,9 @@ export default function PrivacyPage() {
             <strong className="text-ink">Vercel</strong> — 웹사이트 호스팅 및 접속 로그
           </li>
           <li>
+            <strong className="text-ink">Google Analytics(GA4)</strong> — 방문 통계 측정 (아래 5항 참조)
+          </li>
+          <li>
             <strong className="text-ink">Google AdSense</strong> — 광고 게재 및 광고 성과 측정 (아래 5항 참조)
           </li>
         </ul>
@@ -113,6 +117,19 @@ export default function PrivacyPage() {
           </li>
           <li>브라우저 설정에서 쿠키 저장을 차단하거나 삭제할 수 있으나, 이 경우 로그인 등 일부 기능이 제한될 수 있습니다.</li>
         </ul>
+        <p>
+          방문 통계는 <strong className="text-ink">Google Analytics 4</strong> 로 측정하며, 이 과정에서 쿠키가 사용됩니다.
+          측정을 원하지 않으면{" "}
+          <a
+            href="https://tools.google.com/dlpage/gaoptout"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary-strong underline"
+          >
+            Google Analytics 차단 브라우저 부가기능
+          </a>
+          을 설치할 수 있습니다.
+        </p>
       </Section>
 
       <Section title="6. 이용자의 권리">
@@ -131,7 +148,13 @@ export default function PrivacyPage() {
 
       <Section title="8. 개인정보 보호책임자 및 문의">
         <p>개인정보 처리에 관한 문의·불만·피해구제는 아래로 연락해 주세요.</p>
-        <p className="text-ink">{CONTACT}</p>
+        <p className="text-ink">
+          개인정보 보호책임자: {SITE.name} 운영자 · 이메일{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary-strong underline">
+            {CONTACT_EMAIL}
+          </a>
+        </p>
+        <p>문의는 영업일 기준 3일 이내에 답변드립니다.</p>
       </Section>
 
       <Section title="9. 방침의 변경">
