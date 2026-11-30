@@ -4,7 +4,6 @@ import { SITE, ADSENSE } from "@/lib/constants";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { BackToTop } from "@/components/layout/back-to-top";
-import { AdSenseScript } from "@/components/ads/adsense-script";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import "./globals.css";
 
@@ -98,7 +97,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
         />
-        <AdSenseScript />
+        {/* AdSense 로더 — 검토 크롤러(Mediapartners-Google)는 JS 를 실행하지 않으므로
+            클라이언트 주입 대신 서버 HTML 에 그대로 넣는다. React 가 async 스크립트를 head 로 올린다. */}
+        {ADSENSE.client ? (
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE.client}`}
+            crossOrigin="anonymous"
+          />
+        ) : null}
         <GoogleAnalytics />
         <a
           href="#main"

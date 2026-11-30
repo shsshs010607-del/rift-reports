@@ -31,12 +31,17 @@ async function dynamicEntries(base: string): Promise<MetadataRoute.Sitemap> {
       supabase.from("reports").select("slug, updated_at").eq("status", "published"),
     ]);
 
+    // 다가오는·진행 중 대회만 싣는다. 끝난 대회 상세는 본문이 짧은 자동 수집 페이지라
+    // (AdSense "가치가 별로 없는 콘텐츠" 심사 리스크) 사이트맵에서 뺀다. 페이지 자체는 그대로 열린다.
+    const now = Date.now();
     return [
-      ...(tournaments ?? []).map((t) => ({
-        url: `${base}/tournaments/${t.slug}`,
-        lastModified: new Date(t.starts_at),
-        changeFrequency: "weekly" as const,
-      })),
+      ...(tournaments ?? [])
+        .filter((t) => new Date(t.starts_at).getTime() >= now - 12 * 3600 * 1000)
+        .map((t) => ({
+          url: `${base}/tournaments/${t.slug}`,
+          lastModified: new Date(t.starts_at),
+          changeFrequency: "daily" as const,
+        })),
       ...(reports ?? []).map((r) => ({
         url: `${base}/reports/${r.slug}`,
         lastModified: new Date(r.updated_at),
