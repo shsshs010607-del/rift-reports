@@ -1,10 +1,9 @@
 import type { Tier } from "@/lib/types/database";
 
 /**
- * 덱 티어리스트 데이터 (레전드 기준).
- * 완성 덱(decks 테이블) 연동 전까지, 카드 정보의 레전드로 구성한다.
+ * 덱 티어리스트 데이터 (레전드 기준, 휴스턴 RQ 오리진 메타 반영).
  * - `legendEn`: 카드 서비스에서 레전드를 찾는 키 (localization.en.name, "(Starter)" 포함 정확 일치)
- * - 카드를 누르면 메타 덱(`/decks`)으로 이동
+ * - 카드를 누르면 메타 덱(`/decks`) 또는 시뮬레이터(`/deck-simulator`)로 이동
  */
 export interface TierDeck {
   id: string;
@@ -14,7 +13,7 @@ export interface TierDeck {
   legendEn: string;
   keyCard: string;
   /**
-   * 특정 meta_decks 행에 고정 연결 (id). 같은 레전드로 타일이 여러 개일 때
+   * 특정 meta_decks 행에 고정 연결 (id). 같은 레전드로 타일이 여럿일 때
    * (예: 마스터 이 "오로라 마이"/"미드레인지 마이") getBestMetaDeckByLegend 의
    * "레전드당 1개" 매칭 대신 정확히 이 덱을 쓰게 한다.
    */
@@ -24,10 +23,18 @@ export interface TierDeck {
 const RAW_DECKS: TierDeck[] = [
   // ── S ──────────────────────────────────────────────
   {
+    id: "annie",
+    tier: "S",
+    name: "애니",
+    subtitle: "휴스턴 RQ 우승 · Top 8 절반 차지한 템포 화력",
+    legendEn: "Annie - Dark Child (Starter)",
+    keyCard: "애니",
+  },
+  {
     id: "yi",
-    tier: "A",
+    tier: "S",
     name: "오로라 마이",
-    subtitle: "오로라 우주 검사 연계 폭딜",
+    subtitle: "휴스턴 RQ 준우승 · 눈부신 여명 램프",
     legendEn: "Master Yi - Wuju Bladesman (Starter)",
     keyCard: "마스터 이",
     metaDeckId: "cad062f9-1160-4b1f-b73b-2f0a4ec250e5",
@@ -36,7 +43,7 @@ const RAW_DECKS: TierDeck[] = [
     id: "yi-mid",
     tier: "S",
     name: "미드레인지 마이",
-    subtitle: "안정적인 중속 마스터 이",
+    subtitle: "휴스턴 Top 8 · 여명 뺀 안정형 미드레인지",
     legendEn: "Master Yi - Wuju Bladesman (Starter)",
     keyCard: "마스터 이",
     metaDeckId: "1b49b41e-6015-4c8a-a480-366b363d2ece",
@@ -45,101 +52,101 @@ const RAW_DECKS: TierDeck[] = [
     id: "kaisa",
     tier: "S",
     name: "카이사",
-    subtitle: "공허 성장·후반 캐리",
+    subtitle: "Day 2 점유율 42% · 주문 연계 후반 캐리",
     legendEn: "Kai'Sa - Daughter of the Void",
     keyCard: "카이사",
-  },
-  {
-    id: "viktor",
-    tier: "S",
-    name: "빅토르",
-    subtitle: "아케인 자원 램프",
-    legendEn: "Viktor - Herald of the Arcane",
-    keyCard: "빅토르",
   },
 
   // ── A ──────────────────────────────────────────────
   {
-    id: "leona",
+    id: "mf",
     tier: "A",
-    name: "레오나",
-    subtitle: "질서 방어 컨트롤",
-    legendEn: "Leona - Radiant Dawn",
-    keyCard: "레오나",
+    name: "미스 포츈",
+    subtitle: "Day 2 진출률 급상승 · 여명 기반 미드레인지",
+    legendEn: "Miss Fortune - Bounty Hunter",
+    keyCard: "미스 포츈",
   },
   {
-    id: "sett",
+    id: "teemo",
     tier: "A",
-    name: "세트",
-    subtitle: "신체 미드레인지",
-    legendEn: "Sett - The Boss",
-    keyCard: "세트",
-  },
-  {
-    id: "ahri",
-    tier: "A",
-    name: "아리",
-    subtitle: "혼돈 주문 연계",
-    legendEn: "Ahri - Nine-Tailed Fox",
-    keyCard: "아리",
+    name: "티모",
+    subtitle: "Day 2 3명 진출 · 은신·전투 트릭 운영",
+    legendEn: "Teemo - Swift Scout",
+    keyCard: "티모",
   },
 
   // ── B ──────────────────────────────────────────────
   {
+    id: "viktor",
+    tier: "B",
+    name: "빅토르",
+    subtitle: "질서·정신 토큰 램프",
+    legendEn: "Viktor - Herald of the Arcane",
+    keyCard: "빅토르",
+  },
+  {
+    id: "yasuo",
+    tier: "B",
+    name: "야스오",
+    subtitle: "평정·혼돈 이동 반격",
+    legendEn: "Yasuo - Unforgiven",
+    keyCard: "야스오",
+  },
+  {
     id: "darius",
     tier: "B",
     name: "다리우스",
-    subtitle: "녹서스 어그로",
+    subtitle: "갈고리·녹서스 압박",
     legendEn: "Darius - Hand of Noxus",
     keyCard: "다리우스",
+  },
+  {
+    id: "leesin",
+    tier: "B",
+    name: "리 신",
+    subtitle: "신체·평정 전투 콤보",
+    legendEn: "Lee Sin - Blind Monk",
+    keyCard: "리 신",
   },
   {
     id: "volibear",
     tier: "B",
     name: "볼리베어",
-    subtitle: "폭풍 지속 전개",
+    subtitle: "여명 기반 대형 유닛 램프",
     legendEn: "Volibear - Relentless Storm",
     keyCard: "볼리베어",
-  },
-  {
-    id: "annie",
-    tier: "B",
-    name: "애니",
-    subtitle: "분노 화력·직접 피해",
-    legendEn: "Annie - Dark Child (Starter)",
-    keyCard: "애니",
-  },
-  {
-    id: "mf",
-    tier: "B",
-    name: "미스 포츈",
-    subtitle: "광역 사격 압박",
-    legendEn: "Miss Fortune - Bounty Hunter",
-    keyCard: "미스 포츈",
   },
 
   // ── C ──────────────────────────────────────────────
   {
-    id: "yasuo",
+    id: "ahri",
     tier: "C",
-    name: "야스오",
-    subtitle: "기절·반격 콤보",
-    legendEn: "Yasuo - Unforgiven",
-    keyCard: "야스오",
+    name: "아리",
+    subtitle: "평정·정신 주문 컨트롤",
+    legendEn: "Ahri - Nine-Tailed Fox",
+    keyCard: "아리",
   },
   {
-    id: "leesin",
+    id: "sett",
     tier: "C",
-    name: "리 신",
-    subtitle: "평정 킥 콤보",
-    legendEn: "Lee Sin - Blind Monk",
-    keyCard: "리 신",
+    name: "세트",
+    subtitle: "신체·질서 투기장 미드레인지",
+    legendEn: "Sett - The Boss",
+    keyCard: "세트",
+  },
+  {
+    id: "leona",
+    tier: "C",
+    name: "레오나",
+    subtitle: "평정·질서 방어 컨트롤",
+    legendEn: "Leona - Radiant Dawn",
+    keyCard: "레오나",
   },
   {
     id: "jinx",
     tier: "C",
     name: "징크스",
-    subtitle: "혼돈 폭딜 피니시",
+    subtitle: "분노·혼돈 버리기 어그로",
     legendEn: "Jinx - Loose Cannon",
     keyCard: "징크스",
   },
@@ -154,18 +161,10 @@ const RAW_DECKS: TierDeck[] = [
 
   // ── Z ──────────────────────────────────────────────
   {
-    id: "teemo",
-    tier: "Z",
-    name: "티모",
-    subtitle: "함정 견제 (표본 부족)",
-    legendEn: "Teemo - Swift Scout",
-    keyCard: "티모",
-  },
-  {
     id: "garen",
     tier: "Z",
     name: "가렌",
-    subtitle: "입문자 덱 (표본 부족)",
+    subtitle: "여명 기반 데마시아 램프",
     legendEn: "Garen - Might of Demacia (Starter)",
     keyCard: "가렌",
   },
