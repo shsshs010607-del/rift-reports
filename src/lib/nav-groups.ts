@@ -35,8 +35,6 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { href: "/spiritforged-sim.html", label: "스피릿포지드 언박싱", desc: "2탄 팩·박스 까기" },
       { href: "/nexus-promo-sim.html", label: "넥서스 나이트 프로모", desc: "프로모 팩 까기" },
       { href: "/tiers?quiz=1", label: "MBTI 덱 찾기", desc: "나에게 맞는 덱" },
-      // 외부 사이트 — 한국어 온라인 대전 시뮬레이터(비공식 팬 프로젝트). 새 탭으로 연다.
-      { href: "https://riftboundsimkr.duckdns.org/", label: "한국 시뮬", desc: "온라인 대전 시뮬레이터" },
     ],
   },
   {
