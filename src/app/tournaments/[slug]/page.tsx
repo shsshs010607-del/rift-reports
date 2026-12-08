@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronLeft, CalendarDays, MapPin, Globe, Trophy, Users, ExternalLink } from "lucide-react";
-import { getTournament } from "@/lib/queries";
+import { getTournament, getTournamentSlugs } from "@/lib/queries";
 import { fmtKstFull, fmtKstMonthDayTime } from "@/lib/datetime";
+import { parseTournamentResults, hasStructuredResults } from "@/lib/tournament-results";
 import {
   STATUS_LABEL,
   CATEGORY_LABEL,
@@ -14,6 +15,16 @@ import {
 import { cn } from "@/lib/utils";
 
 export const revalidate = 1800; // 대회 정보 수정은 액션이 revalidatePath 로 즉시 반영
+
+/**
+ * 2026-12-08 개편: generateStaticParams 추가.
+ * 이게 없으면 동적 세그먼트가 매 요청 서버 렌더(cache MISS, TTFB 0.44s)였다.
+ * 여기에 없는 slug(오래된 대회)는 dynamicParams 기본값(true)에 따라 요청 시 만들어져 캐시된다.
+ */
+export async function generateStaticParams() {
+  const slugs = await getTournamentSlugs(60);
+  return slugs.map((slug) => ({ slug }));
+}
 
 export async function generateMetadata(
   props: {
@@ -44,6 +55,9 @@ export default async function TournamentDetailPage(props: { params: Promise<{ sl
   const params = await props.params;
   const t = await getTournament(params.slug);
   if (!t) notFound();
+
+  const results = parseTournamentResults(t.description);
+  const structured = hasStructuredResults(results);
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -89,10 +103,143 @@ export default async function TournamentDetailPage(props: { params: Promise<{ sl
         )}
       </div>
 
-      {t.description && (
+      {!structured && t.description && (
         <div className="mt-6 whitespace-pre-wrap text-body-lg leading-relaxed text-ink">
           {t.description}
         </div>
+      )}
+
+      {/* 인트로 — "2026년 12월 5일과 6일 … 우승은 …" */}
+      {structured && results.intro && (
+        <div className="mt-6 whitespace-pre-wrap text-body-lg leading-relaxed text-ink">
+          {results.intro}
+        </div>
+      )}
+
+      {/* 최종 순위 표 */}
+      {results.standings.length > 0 && (
+        <section className="mt-8">
+          <h2 className="mb-2.5 flex items-center gap-1.5 text-title-md font-bold text-ink">
+            <Trophy className="h-4 w-4 text-amber-500" />
+            최종 순위
+            <span className="ml-1 text-label-sm font-normal text-ink-soft">
+              {results.standings.length}명 · 동점은 OMW% 순
+            </span>
+          </h2>
+          <div className="-mx-1 overflow-x-auto px-1">
+            <table className="w-full min-w-[420px] border-collapse overflow-hidden rounded-xl text-body-sm">
+              <thead>
+                <tr className="border-b border-line bg-subcanvas/70 text-label-sm text-ink-soft">
+                  <th className="w-12 px-2 py-2 text-left font-bold">순위</th>
+                  <th className="px-2 py-2 text-left font-bold">선수</th>
+                  <th className="w-20 px-2 py-2 text-center font-bold">전적</th>
+                  <th className="w-16 px-2 py-2 text-center font-bold">점수</th>
+                  <th className="w-16 px-2 py-2 text-right font-bold">OMW%</th>
+                </tr>
+              </thead>
+              <tbody>
+                {results.standings.map((s) => {
+                  const top8 = s.rank <= 8;
+                  return (
+                    <tr
+                      key={`${s.rank}-${s.name}`}
+                      className={cn(
+                        "border-b border-line/40",
+                        top8 ? "bg-primary/[0.05] font-semibold text-ink" : "text-ink-soft",
+                      )}
+                    >
+                      <td className="px-2 py-1.5">
+                        <span
+                          className={cn(
+                            "inline-grid h-6 w-6 place-items-center rounded-full text-label-sm font-black",
+                            s.rank === 1
+                              ? "bg-amber-400 text-white"
+                              : top8
+                                ? "bg-primary/15 text-primary-strong"
+                                : "text-ink-soft",
+                          )}
+                        >
+                          {s.rank}
+                        </span>
+                      </td>
+                      <td className="truncate px-2 py-1.5">{s.name}</td>
+                      <td className="px-2 py-1.5 text-center font-mono text-[13px]">{s.record}</td>
+                      <td className="px-2 py-1.5 text-center">{s.points}</td>
+                      <td className="px-2 py-1.5 text-right">{s.omw}%</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* 8강·4강·결승 대진 */}
+      {results.brackets.length > 0 && (
+        <section className="mt-8">
+          <h2 className="mb-2.5 text-title-md font-bold text-ink">토너먼트 대진</h2>
+          <div className="flex flex-col gap-4">
+            {results.brackets.map((section) => (
+              <div key={section.stage}>
+                <p className="mb-1.5 text-label-md font-bold uppercase tracking-wide text-ink-soft">
+                  {section.stage}
+                </p>
+                <ul className="grid gap-2 sm:grid-cols-2">
+                  {section.matches.map((m, i) => {
+                    const aWin = m.aScore > m.bScore;
+                    return (
+                      <li
+                        key={`${section.stage}-${i}`}
+                        className="overflow-hidden rounded-xl border border-line/70 bg-card"
+                      >
+                        <div
+                          className={cn(
+                            "flex items-center justify-between gap-2 px-3 py-2",
+                            aWin ? "bg-primary/[0.06]" : "",
+                          )}
+                        >
+                          <span className="min-w-0">
+                            <span className={cn("block truncate text-body-md", aWin ? "font-bold text-ink" : "text-ink-soft")}>
+                              {m.a}
+                            </span>
+                            {m.aDeck && <span className="block truncate text-[11px] text-ink-soft">{m.aDeck}</span>}
+                          </span>
+                          <span className={cn("shrink-0 font-mono text-title-md", aWin ? "font-black text-primary-strong" : "text-ink-soft")}>
+                            {m.aScore}
+                          </span>
+                        </div>
+                        <div className="h-px bg-line/60" />
+                        <div
+                          className={cn(
+                            "flex items-center justify-between gap-2 px-3 py-2",
+                            !aWin ? "bg-primary/[0.06]" : "",
+                          )}
+                        >
+                          <span className="min-w-0">
+                            <span className={cn("block truncate text-body-md", !aWin ? "font-bold text-ink" : "text-ink-soft")}>
+                              {m.b}
+                            </span>
+                            {m.bDeck && <span className="block truncate text-[11px] text-ink-soft">{m.bDeck}</span>}
+                          </span>
+                          <span className={cn("shrink-0 font-mono text-title-md", !aWin ? "font-black text-primary-strong" : "text-ink-soft")}>
+                            {m.bScore}
+                          </span>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {structured && results.outro && (
+        <p className="mt-6 whitespace-pre-wrap text-body-md leading-relaxed text-ink-soft">
+          {results.outro}
+        </p>
       )}
 
       {t.registration_url && t.status !== "finished" && (
