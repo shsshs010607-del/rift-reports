@@ -148,8 +148,8 @@ function normalizeDomains(domains: string[] | undefined): CardDomain[] {
 //
 //  https://playriftbound.com/{locale}/card-gallery/  (Riot 공식 사이트, Next.js SSR)
 //   - 인증 불필요. 별도 REST API 없이 페이지 HTML의 `__NEXT_DATA__` 에 전체 카드가 내려온다
-//     (`prefetchAll:true`) — locale 당 GET 1회로 지원 세트(OGN·OGS) 전량 획득.
-//   - **`ko-kr` 로케일이 실제로 한글 카드명·룰텍스트·카드 이미지를 준다** (OGN·OGS 만 공식 한글화됨).
+//     (`prefetchAll:true`) — locale 당 GET 1회로 지원 세트(OGN·OGS·SFD) 전량 획득.
+//   - **`ko-kr` 로케일이 실제로 한글 카드명·룰텍스트·카드 이미지를 준다** (OGN·OGS·SFD 공식 한글화됨).
 //     `en-us` 로 canonical 영문을 같은 id 로 함께 받아 매칭한다.
 //   - 이미지는 Riot 공식 CDN(cmsassets.rgpub.io) URL, 한글 로케일은 실제 한글 인쇄 이미지(고해상도).
 
@@ -231,19 +231,6 @@ function buildChampionKoMap(enCards: PbRawCard[], koById: Map<string, PbRawCard>
   return map;
 }
 
-/**
- * 야스오·징크스는 playriftbound 공식 한글 대신 기존 리프트나루 번역(`cards-ko.json`)을
- * 그대로 유지한다 (사용자 지정 — 이미 검증된 원래 한글판을 바꾸지 않음). 키는 `baseNameKey`.
- */
-const PRESERVE_RIFTNARU_KO = new Set([
-  "yasuo - remorseful",
-  "yasuo - windrider",
-  "yasuo - unforgiven",
-  "jinx - demolitionist",
-  "jinx - rebel",
-  "jinx - loose cannon",
-]);
-
 const PB_NEXT_DATA_RE = /<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/;
 /** 한글 포함 여부 — 아직 번역 안 된 세트는 ko-kr 로케일도 영문 그대로라 이걸로 걸러낸다. */
 const HANGUL_RE = /[가-힣]/;
@@ -316,40 +303,19 @@ async function fetchPbGallery(
   return parsePbGalleryHtml(html, SUPPORTED_SETS);
 }
 
-// ── 한글 번역 오버라이드 (리프트나루 스냅샷 — 야스오·징크스 전용) ──────
+// ── 카드명 — 100% 라이엇 공식 한글 갤러리(ko-kr) 값만 쓴다 ──────────────
 //
-//  data/cards-ko.json = 영문 카드명(소문자) → { n: 한글명, t: 한글 룰텍스트 }.
-//  `npm run sync:cards-ko` 로 갱신. [[PRESERVE_RIFTNARU_KO]] 대상 카드에만 쓰인다.
+//  예전에는 리프트나루 번역(data/cards-ko.json)으로 야스오·징크스 6장을 덮어썼는데,
+//  공식 ko 갤러리가 같은 카드를 다른 이름(예: "야스오 - 회한")으로 주면서 한 카드가 두 이름으로
+//  보이는 문제가 있었다. 이제 공식 값만 쓰고, 공식 한글이 없는 카드(시그니처 변형 등)는
+//  영문으로 폴백한다.
 
-interface KoEntry {
-  n: string;
-  t?: string;
-}
-
-let koCache: Promise<Map<string, KoEntry>> | null = null;
-
-/** 이형(Alternate Art / Signature / Overnumbered …) 접미사를 뗀 소문자 이름 = 번역 키. */
+/** 이형(Alternate Art / Signature / Overnumbered …) 접미사를 뗀 소문자 이름 = 묶음 키. */
 function baseNameKey(name: string): string {
   return name
     .replace(/\s*\([^)]*\)\s*$/, "")
     .trim()
     .toLowerCase();
-}
-
-function loadKoTranslations(): Promise<Map<string, KoEntry>> {
-  if (!koCache) {
-    koCache = (async () => {
-      try {
-        const p = path.join(process.cwd(), "data", "cards-ko.json");
-        const raw = JSON.parse(await readFile(p, "utf8")) as { map?: Record<string, KoEntry> };
-        return new Map(Object.entries(raw.map ?? {}));
-      } catch (err) {
-        console.warn("[cardService] 한글 번역(cards-ko.json) 로드 실패 — 영문으로 진행:", err);
-        return new Map<string, KoEntry>();
-      }
-    })();
-  }
-  return koCache;
 }
 
 /** 룰 텍스트의 심볼 코드(:rb_xxx:)를 읽기 쉬운 형태로. 로케일별 어휘. */
@@ -386,10 +352,14 @@ function treatmentOfPb(raw: PbRawCard, setMax: number | undefined): CardPrinting
   const superIds = (raw.cardType?.superType ?? []).map((t) => t.id);
   if (superIds.includes("signature")) return "signature";
 
+  // 수집번호 뒤 "*" = 시그니처(Signature) 인쇄판 (예: SFD-227*/221).
+  // 오버넘버드 숫자(222~251)에도 붙으므로 오버넘버드 판정보다 먼저 본다.
+  const suffix = /^[A-Z]+-\d+([a-z]|\*)\//.exec(raw.publicCode ?? "")?.[1];
+  if (suffix === "*") return "signature";
+
   const num = raw.collectorNumber ?? null;
   if (setMax != null && num != null && num > setMax) return "overnumbered";
 
-  const suffix = /^[A-Z]+-\d+([a-z]|\*)\//.exec(raw.publicCode ?? "")?.[1];
   if (suffix) return "alt_art";
 
   if ((raw.rarity?.value?.id ?? "") === "showcase") return "showcase";
@@ -420,7 +390,6 @@ function mapPlayriftboundCard(
   enRaw: PbRawCard,
   koRaw: PbRawCard | undefined,
   setMax: number | undefined,
-  ko: Map<string, KoEntry>,
   championKoByEn: Map<string, string>,
 ): Card {
   const legend = isLegendType(enRaw);
@@ -433,7 +402,6 @@ function mapPlayriftboundCard(
     nameEn = championTag;
   }
   const fullEn = fullNameOf(nameEn, subtitleEn);
-  const key = baseNameKey(fullEn);
 
   const textEn = cleanText(stripHtml(enRaw.text?.richText?.body), "en");
   const imageEn = enRaw.cardImage?.url ?? null;
@@ -441,10 +409,7 @@ function mapPlayriftboundCard(
   const en = { name: fullEn, text: textEn, imageUrl: imageEn };
 
   let koLoc: CardLocalizedText | undefined;
-  if (PRESERVE_RIFTNARU_KO.has(key)) {
-    const entry = ko.get(key);
-    if (entry) koLoc = { name: entry.n, text: entry.t ? humanizeSymbols(entry.t) : textEn, imageUrl: imageKo };
-  } else if (koRaw) {
+  if (koRaw) {
     let nameKo = koRaw.name?.trim();
     let subtitleKo = koRaw.subtitle;
     const championKo = championTag ? championKoByEn.get(championTag) : undefined;
@@ -518,10 +483,15 @@ function groupCards(cards: Card[]): Card[] {
           (Number(a.collectorNumber) || 0) - (Number(b.collectorNumber) || 0),
       );
 
-    // 대표 = 기본 인쇄판을 가진 멤버, 없으면 첫 멤버
+    // 대표 = 기본 인쇄판을 가진 멤버 → 한글이 있는 멤버 → 첫 멤버.
+    // (시그니처·오버넘버드만 있는 묶음은 공식 한글이 한쪽에만 있을 수 있어 한글을 우선한다.)
     const base =
       members.find((m) => m.printings.some((p) => p.isBase)) ??
-      members.sort((a, b) => (Number(a.collectorNumber) || 0) - (Number(b.collectorNumber) || 0))[0];
+      [...members].sort(
+        (a, b) =>
+          Number(!a.localization.ko) - Number(!b.localization.ko) ||
+          (Number(a.collectorNumber) || 0) - (Number(b.collectorNumber) || 0),
+      )[0];
 
     // 진짜 "base" 트리트먼트가 없는 카드(시그니처 단독 인쇄 등) — 대표로 고른 인쇄판을 표시용 기본으로 취급
     if (!printings.some((p) => p.isBase)) {
@@ -529,7 +499,13 @@ function groupCards(cards: Card[]): Card[] {
       if (rep) rep.isBase = true;
     }
 
-    out.push({ ...base, printings });
+    // 대표에 한글이 없으면 같은 카드의 다른 인쇄판 한글을 빌려 온다(제목·룰텍스트).
+    const koSibling = base.localization.ko ? undefined : members.map((m) => m.localization.ko).find(Boolean);
+    out.push({
+      ...base,
+      ...(koSibling ? { localization: { ...base.localization, ko: koSibling } } : {}),
+      printings,
+    });
   }
   return out;
 }
@@ -605,7 +581,6 @@ export class OpenSourceCardService implements ICardService {
 
   /** en-us + ko-kr 갤러리를 각 1회 받아 id 로 합친다 (playriftbound 는 SSR 로 전 카드가 한 페이지에 옴). */
   private async fetchAllRemote(base: string): Promise<Card[]> {
-    const ko = await loadKoTranslations();
     const [en, koGallery] = await Promise.all([
       fetchPbGallery(base, "en-us", this.config.revalidateSeconds),
       fetchPbGallery(base, "ko-kr", this.config.revalidateSeconds),
@@ -618,7 +593,6 @@ export class OpenSourceCardService implements ICardService {
         raw,
         koById.get(raw.id),
         en.setMax[String(raw.set?.value?.id ?? "").toUpperCase()],
-        ko,
         championKo,
       ),
     );
@@ -636,7 +610,6 @@ export class OpenSourceCardService implements ICardService {
 
     try {
       const snapshot = JSON.parse(text) as Partial<PbSnapshot>;
-      const ko = await loadKoTranslations();
       const koById = new Map((snapshot.ko ?? []).map((c) => [c.id, c]));
       const setMax = snapshot.setMax ?? {};
       const championKo = buildChampionKoMap(snapshot.en ?? [], koById);
@@ -645,7 +618,6 @@ export class OpenSourceCardService implements ICardService {
           raw,
           koById.get(raw.id),
           setMax[String(raw.set?.value?.id ?? "").toUpperCase()],
-          ko,
           championKo,
         ),
       );

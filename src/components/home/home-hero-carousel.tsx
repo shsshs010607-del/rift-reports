@@ -235,7 +235,7 @@ function ToolsSlide() {
         <p className="text-label-sm font-bold uppercase tracking-wide text-tertiary">지금 바로</p>
         <h2 className="mt-1 font-display text-headline-md leading-tight text-ink">덱 짜고 · 시세 보고</h2>
         <p className="mt-2 text-body-sm leading-snug text-ink-soft">
-          전체 카드로 덱을 조립하고 오프닝 핸드를 돌려보세요. 카드 시세는 이틀마다 갱신됩니다.
+          전체 카드로 덱을 조립하고 오프닝 핸드를 돌려보세요. 카드 시세는 사흘마다 갱신됩니다.
         </p>
         <div className="mt-3.5 flex flex-wrap gap-2">
           <Link

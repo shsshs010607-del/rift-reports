@@ -236,12 +236,13 @@ export const PRICE = {
    * 프로모/실드 제외. 신규 세트 나오면 여기 추가.
    */
   sets: [
-    // 카드 DB 스코프(OGN·OGS 스탠다드)와 동일하게 유지. 신규 세트 편입 시 여기 추가.
+    // 카드 DB 스코프(OGN·OGS·SFD 스탠다드)와 동일하게 유지. 신규 세트 편입 시 여기 추가.
     "origins-riftbound-league-of-legends-trading-card-game",
     "origins-proving-grounds-riftbound-league-of-legends-trading-card-game",
+    "spiritforged-riftbound-league-of-legends-trading-card-game",
   ],
   /**
-   * OGN·OGS 세트 외에 개별로 편입할 카드.
+   * 주요 세트(OGN·OGS·SFD) 외에 개별로 편입할 카드.
    * (OP 프로모(OPP) 야스오·징크스는 JustTCG 이미지·시세가 부정확해서 뺌 —
    *  야스오·징크스는 OGN 스탠다드판이 이미 시세표에 있음.)
    * `set` = JustTCG set id, `q` = 검색어, `names` = 편입할 카드명(정확히 일치). 항목당 1콜.
@@ -252,10 +253,10 @@ export const PRICE = {
   /** 우리 DB 스냅샷 보관 기간(일). */
   historyDays: 90,
   /** 갱신 주기 참고값(시간) — 실제 스케줄은 .github/workflows/sync-prices.yml.
-   *  ~1,250장 / 20 ≈ 63콜/회. 월 1,000콜 → 2일마다 (약 15회/월). */
-  refreshHours: 48,
-  /** "N시간 전 기준" 경고 임계값. */
-  staleHours: 60,
+   *  OGN+OGS+SFD 약 1,500장 / 20 ≈ 78콜/회. 무료 1,000콜/월 → 3일마다 (약 10회/월, 780콜). */
+  refreshHours: 72,
+  /** "N시간 전 기준" 경고 임계값 — 3일 주기 + 하루 여유. */
+  staleHours: 84,
 } as const;
 
 export const CARD_CONDITIONS = [
@@ -302,15 +303,16 @@ export const CARD_TYPES = [
 /**
  * 지원 확장팩(세트) — playriftbound.com 공식 갤러리 set id 기준.
  *
- * 지금은 공식 한글판이 나온 **OGN(오리진스) + OGS(프루빙 그라운드)** 만 취급한다.
+ * 지금은 공식 한글판이 나온 **OGN(오리진스) + OGS(프루빙 그라운드) + SFD(스피릿포지드)** 를 취급한다.
  * 이 목록이 카드 DB 에 실제로 담기는 세트를 결정한다 — cardService 가 여기 없는
  * 세트의 카드를 걸러낸다. 새 세트 한글화가 끝나면 여기 추가 + `npm run sync:cards` 재실행.
  *
- * 대기 중(미지원, 아직 공식 한글 없음): SFD 스피릿포지드 · UNL 언리쉬드 · VEN 벤데타 · OPP/PR/JDG 프로모
+ * 대기 중(미지원, 아직 공식 한글 없음): UNL 언리쉬드 · VEN 벤데타 · RAD 레디언스 · OPP/PR/JDG 프로모
  */
 export const CARD_SETS = [
   { code: "OGN", label: "오리진스", name: "Origins" },
   { code: "OGS", label: "프루빙 그라운드", name: "Origins: Proving Grounds" },
+  { code: "SFD", label: "스피릿포지드", name: "Spiritforged" },
 ] as const;
 
 /**
