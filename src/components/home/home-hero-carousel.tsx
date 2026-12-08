@@ -1,23 +1,66 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Layers, LayoutGrid, Package, TrendingUp, Wallet, Wand2 } from "lucide-react";
+import { ArrowRight, Layers, LayoutGrid, Package, TrendingUp, Wallet, Wand2, Newspaper, ExternalLink } from "lucide-react";
 
 import { CarouselClient } from "@/components/home/carousel-client";
 import { T1EditionBanner } from "@/components/home/t1-edition-banner";
+import { getLatestReports } from "@/lib/queries";
+import { fmtKstDate } from "@/lib/datetime";
+import type { Report } from "@/lib/types/database";
 
 /**
  * 홈 상단 프로모 캐러셀 — 한 번에 1장, 번호 = 배너 순서.
  * 슬라이드는 전부 서버 컴포넌트, 스크롤/번호만 CarouselClient(클라).
+ * 1번 슬라이드는 고정 프로모가 아니라 **최신 리포트**다 — 방문자 전원의 첫 카드가
+ * 그날 쓴 글이 되게 한다(자동 넘김이 없어 1번은 사실상 고정 노출).
  */
-export function HomeHeroCarousel() {
+export async function HomeHeroCarousel() {
+  const [latest] = await getLatestReports(1);
   return (
     <CarouselClient>
+      {latest ? <LatestReportSlide report={latest} /> : null}
       <IntroSlide />
       <MbtiSlide />
       <CollectionValueSlide />
       <T1EditionBanner />
       <ToolsSlide />
     </CarouselClient>
+  );
+}
+
+function LatestReportSlide({ report }: { report: Report }) {
+  return (
+    <SlideShell className="border-primary/25 bg-gradient-to-br from-primary-wash via-card to-card" priority>
+      <div className="max-w-[74%] sm:max-w-[64%]">
+        <p className="flex flex-wrap items-center gap-2 text-label-sm font-bold uppercase tracking-wide text-primary-strong">
+          <Newspaper className="h-3.5 w-3.5" />
+          최신 리포트
+          {report.tag && (
+            <span className="rounded-full bg-card/80 px-2 py-0.5 text-[11px] font-bold normal-case text-ink-soft ring-1 ring-line">
+              {report.tag}
+            </span>
+          )}
+        </p>
+        <h2 className="mt-1.5 line-clamp-2 font-display text-headline-md leading-tight text-ink">
+          {report.title}
+        </h2>
+        {report.excerpt && (
+          <p className="mt-1.5 line-clamp-2 text-body-sm leading-snug text-ink-soft">{report.excerpt}</p>
+        )}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Link
+            href={`/reports/${report.slug}`}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-label-sm font-bold text-white transition hover:bg-primary-container"
+          >
+            글 읽기
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+          {report.published_at && (
+            <span className="text-label-sm text-ink-soft">{fmtKstDate(report.published_at)}</span>
+          )}
+        </div>
+      </div>
+    </SlideShell>
   );
 }
 
@@ -194,7 +237,7 @@ function ToolsSlide() {
         <p className="text-label-sm font-bold uppercase tracking-wide text-tertiary">지금 바로</p>
         <h2 className="mt-1 font-display text-headline-md leading-tight text-ink">덱 짜고 · 시세 보고</h2>
         <p className="mt-2 text-body-sm leading-snug text-ink-soft">
-          전체 카드로 덱을 조립하고 오프닝 핸드를 돌려보세요. 카드 시세는 매일 갱신됩니다.
+          전체 카드로 덱을 조립하고 오프닝 핸드를 돌려보세요. 카드 시세는 이틀마다 갱신됩니다.
         </p>
         <div className="mt-3.5 flex flex-wrap gap-2">
           <Link
@@ -219,6 +262,15 @@ function ToolsSlide() {
           >
             <Package className="h-4 w-4" />
             언박싱 시뮬레이터
+          </a>
+          <a
+            href="https://riftboundsimkr.duckdns.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-4 py-2 text-label-sm font-bold text-ink-soft transition hover:border-primary/40 hover:text-ink"
+          >
+            <ExternalLink className="h-4 w-4" />
+            한국 시뮬
           </a>
         </div>
       </div>

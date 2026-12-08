@@ -13,7 +13,7 @@ export async function HomePriceMini() {
   const [gainers, losers, fx] = await Promise.all([
     getTopGainers(3),
     getTopLosers(3),
-    getUsdKrw(),
+    getUsdKrw(3600),
   ]);
 
   return (
