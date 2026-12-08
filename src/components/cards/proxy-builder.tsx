@@ -5,7 +5,7 @@ import { Search, Plus, Minus, Trash2, Printer, X, ClipboardPaste } from "lucide-
 
 import type { Card } from "@/lib/types/card";
 import { resolveCardText, cardNumber } from "@/lib/types/card";
-import { CARD_DOMAINS } from "@/lib/constants";
+import { CARD_DOMAINS, CARD_SETS } from "@/lib/constants";
 import {
   buildDeckRefMaps,
   decodeDeck,
@@ -261,9 +261,13 @@ export function ProxyBuilder() {
               </Pill>
             ))}
             <span className="mx-0.5 self-center text-ink-soft/30">·</span>
-            {["OGN", "OGS"].map((s) => (
-              <Pill key={s} on={setCode === s} onClick={() => setSetCode(setCode === s ? "" : s)}>
-                {s}
+            {CARD_SETS.map((s) => (
+              <Pill
+                key={s.code}
+                on={setCode === s.code}
+                onClick={() => setSetCode(setCode === s.code ? "" : s.code)}
+              >
+                {s.code}
               </Pill>
             ))}
           </div>

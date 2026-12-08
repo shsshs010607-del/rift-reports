@@ -23,9 +23,30 @@ const KEY_LABEL: Record<string, string> = {
 };
 const COSTS = ["0", "1", "2", "3", "4", "5", "6", "7"];
 
+/** 확장팩별 포인트 색 — 고르는 즉시 어느 세트인지 눈에 들어오게(라이트/다크 모두 대비 유지). */
+const SET_STYLE: Record<string, { on: string; off: string }> = {
+  OGN: {
+    on: "border-primary bg-primary/10 text-primary-strong ring-1 ring-primary/50",
+    off: "border-line bg-card text-ink hover:border-primary/40",
+  },
+  OGS: {
+    on: "border-tertiary bg-tertiary/10 text-tertiary ring-1 ring-tertiary/50",
+    off: "border-line bg-card text-ink hover:border-tertiary/40",
+  },
+  SFD: {
+    on: "border-secondary bg-secondary/10 text-secondary ring-1 ring-secondary/50",
+    off: "border-line bg-card text-ink hover:border-secondary/40",
+  },
+};
+
 /**
- * 카드 검색 필터 — 영역 색스와치 / 코스트 곡선 그래프 / 유형·확장팩·희귀도.
- * `facets` 로 각 옵션의 매칭 카드 수·코스트 분포를 시각화해 탐색 생산성을 높인다.
+ * 카드 검색 필터 — **확장팩 → 영역 → 코스트 → 유형** 순으로, 자주 쓰는 필터를 위에 크게.
+ *
+ *  · 확장팩(OGN·OGS·SFD)은 접히지 않는 상단 탭 — 모바일에서도 필터를 열지 않고 바로 고른다.
+ *  · 영역 색 스와치 / 코스트 곡선 / 유형은 그 아래에 그대로 노출.
+ *  · 희귀도처럼 덜 쓰는 필터만 "보조 필터"로 접는다.
+ *  · `facets` 로 각 옵션의 매칭 카드 수·코스트 분포를 보여줘 탐색 생산성을 높인다.
+ *
  * 선택 → URL 쿼리스트링 갱신(page 리셋). /cards 의 필터 목록(클라이언트)이 그 주소를 읽어
  * 브라우저에서 거른다.
  *
@@ -35,7 +56,7 @@ const COSTS = ["0", "1", "2", "3", "4", "5", "6", "7"];
 export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | null; search?: string }) {
   const router = useRouter();
   const params = useMemo(() => new URLSearchParams(search), [search]);
-  const advActive = Boolean(params.get("setCode") || params.get("rarity"));
+  const rarityActive = Boolean(params.get("rarity"));
   const [adv, setAdv] = useState(false);
   const [openMobile, setOpenMobile] = useState(false); // 모바일에서만 접힘(데스크톱은 항상 표시)
   const [pending, startTransition] = useTransition();
@@ -60,6 +81,14 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
     push(next);
   };
 
+  /** 확장팩은 한 번에 하나만 — 같은 탭을 다시 누르면 전체. */
+  const pickSet = (code: string) => {
+    const next = new URLSearchParams(params.toString());
+    if (!code || params.get("setCode") === code) next.delete("setCode");
+    else next.set("setCode", code);
+    push(next);
+  };
+
   const clearAll = () => {
     const next = new URLSearchParams();
     const q = params.get("q");
@@ -68,7 +97,7 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
   };
 
   const active = (key: string, value: string) => valuesOf(key).includes(value);
-  const activeChips = ["domain", "cost", "type", "setCode", "rarity"].flatMap((k) =>
+  const activeChips = ["setCode", "domain", "type", "cost", "rarity"].flatMap((k) =>
     valuesOf(k).map((v) => ({ key: k, value: v })),
   );
 
@@ -82,22 +111,15 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
     >
       {/* 헤더 */}
       <div className="flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => setOpenMobile((v) => !v)}
-          className="flex items-center gap-2 text-label-lg font-bold text-ink xl:pointer-events-none"
-        >
+        <p className="flex items-center gap-2 text-label-lg font-bold text-ink">
           <SlidersHorizontal className="h-4 w-4 text-primary" />
-          필터
+          카드 찾기
           {activeChips.length > 0 && (
             <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-black text-white">
               {activeChips.length}
             </span>
           )}
-          <ChevronDown
-            className={cn("h-4 w-4 text-ink-soft transition xl:hidden", openMobile && "rotate-180")}
-          />
-        </button>
+        </p>
         <div className="flex items-center gap-2.5">
           {facets && (
             <span className="text-label-sm font-bold text-ink-soft">
@@ -116,6 +138,64 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
         </div>
       </div>
 
+      {/* 확장팩 — 핵심 필터. 접지 않고 항상 맨 위에 크게. */}
+      <section className="mt-4">
+        <div className="mb-1.5 flex items-baseline gap-2">
+          <p className="text-label-md font-bold text-ink">확장팩</p>
+          <p className="text-[11px] font-semibold text-ink-soft">세트를 먼저 고르면 훨씬 빨라요</p>
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <button
+            type="button"
+            onClick={() => pickSet("")}
+            aria-pressed={!params.get("setCode")}
+            className={cn(
+              "flex flex-col items-start gap-0.5 rounded-xl border px-3 py-2.5 text-left transition",
+              !params.get("setCode")
+                ? "border-ink/70 bg-ink text-white shadow-sm"
+                : "border-line bg-card text-ink hover:border-ink/40",
+            )}
+          >
+            <span className="text-body-md font-black leading-none">전체</span>
+            <span className="text-[11px] font-semibold opacity-70">
+              {facets ? `${facets.total.toLocaleString()}장` : "모든 세트"}
+            </span>
+          </button>
+          {CARD_SETS.map((s) => {
+            const on = params.get("setCode") === s.code;
+            const n = facets?.setCode?.[s.code];
+            const empty = facets != null && !on && n === 0;
+            const style = SET_STYLE[s.code] ?? SET_STYLE.OGN;
+            return (
+              <button
+                key={s.code}
+                type="button"
+                onClick={() => pickSet(s.code)}
+                aria-pressed={on}
+                disabled={empty}
+                className={cn(
+                  "flex flex-col items-start gap-0.5 rounded-xl border px-3 py-2.5 text-left transition",
+                  on ? style.on : style.off,
+                  empty && "cursor-not-allowed opacity-35",
+                )}
+              >
+                <span className="flex w-full items-baseline justify-between gap-1">
+                  <span className="text-body-md font-black leading-none">{s.code}</span>
+                  {n != null && (
+                    <span className={cn("text-[11px] font-bold tabular-nums", on ? "opacity-80" : "text-ink-soft")}>
+                      {n}
+                    </span>
+                  )}
+                </span>
+                <span className={cn("truncate text-[11px] font-semibold", on ? "opacity-85" : "text-ink-soft")}>
+                  {s.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       {/* 활성 필터 요약 */}
       {activeChips.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
@@ -125,7 +205,7 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
               <button
                 key={`${k}:${v}`}
                 type="button"
-                onClick={() => toggle(k, v)}
+                onClick={() => (k === "setCode" ? pickSet("") : toggle(k, v))}
                 className="inline-flex items-center gap-1 rounded-full bg-primary/12 px-2.5 py-1.5 text-label-sm font-bold text-primary-strong transition hover:bg-primary/20"
               >
                 {KEY_LABEL[k] ?? k} · {label}
@@ -135,6 +215,16 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
           })}
         </div>
       )}
+
+      {/* 모바일에서만 접히는 나머지 필터 — 확장팩은 위에 항상 보인다. */}
+      <button
+        type="button"
+        onClick={() => setOpenMobile((v) => !v)}
+        className="mt-3 flex w-full items-center justify-between border-t border-line/60 pt-3 text-label-sm font-bold text-ink-soft transition hover:text-ink xl:pointer-events-none xl:hidden"
+      >
+        <span>영역 · 코스트 · 유형 필터 {openMobile ? "접기" : "열기"}</span>
+        <ChevronDown className={cn("h-4 w-4 text-ink-soft transition", openMobile && "rotate-180")} />
+      </button>
 
       <div className={cn("mt-4 flex-col gap-4 xl:flex", openMobile ? "flex" : "hidden")}>
           {/* 영역 — 색 스와치 + 개수 */}
@@ -232,7 +322,7 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
           {/* 코스트 — 미니 곡선 그래프 */}
           <section>
             <p className="mb-2 text-label-sm font-bold uppercase tracking-wide text-ink-soft">
-              코스트{facets && <span className="ml-1.5 font-normal normal-case">· 곡선</span>}
+              코스트(에너지){facets && <span className="ml-1.5 font-normal normal-case">· 곡선</span>}
             </p>
             <div className="flex items-end gap-1.5">
               {COSTS.map((c) => {
@@ -284,14 +374,14 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
           </section>
 
           <PillGroup
-            title="유형"
+            title="카드 타입"
             items={CARD_TYPES.map((t) => ({ key: t.slug, label: t.label }))}
             isOn={(k) => active("type", k)}
             onPick={(k) => toggle("type", k)}
             counts={facets?.type}
           />
 
-          {/* 상세 필터 — 확장팩 · 희귀도 */}
+          {/* 보조 필터 — 희귀도만 접어 둔다 */}
           <div className="border-t border-line/60 pt-3">
             <button
               type="button"
@@ -299,25 +389,19 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
               className="flex w-full items-center gap-1.5 text-label-md font-bold text-ink-soft transition hover:text-ink"
             >
               <ChevronDown
-                className={cn("h-4 w-4 transition", (adv || advActive) && "rotate-180")}
+                className={cn("h-4 w-4 transition", (adv || rarityActive) && "rotate-180")}
               />
-              상세 필터
-              {advActive && (
+              보조 필터
+              <span className="ml-1 text-label-sm font-semibold text-ink-soft/70">희귀도</span>
+              {rarityActive && (
                 <span className="grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-black text-white">
                   ●
                 </span>
               )}
             </button>
 
-            {(adv || advActive) && (
+            {(adv || rarityActive) && (
               <div className="mt-3 flex flex-col gap-4">
-                <PillGroup
-                  title="확장팩"
-                  items={CARD_SETS.map((s) => ({ key: s.code, label: `${s.code} ${s.label}` }))}
-                  isOn={(k) => active("setCode", k)}
-                  onPick={(k) => toggle("setCode", k)}
-                  counts={facets?.setCode}
-                />
                 <PillGroup
                   title="희귀도"
                   items={CARD_RARITIES.map((r) => ({ key: r.slug, label: r.label }))}
