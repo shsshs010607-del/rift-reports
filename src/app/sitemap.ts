@@ -17,6 +17,8 @@ const STATIC_PATHS = [
   "/shops",
   "/tournaments",
   "/reports",
+  "/origins-sim.html",
+  "/spiritforged-sim.html",
   "/privacy",
   "/terms",
 ];
