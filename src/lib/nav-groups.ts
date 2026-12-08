@@ -4,6 +4,14 @@ export type NavGroup = { label: string; items: readonly NavItem[] };
 /** 상단바 — 같은 기능끼리 묶은 메뉴. href 가 ".html" 이면 새 탭. */
 export const NAV_GROUPS: readonly NavGroup[] = [
   {
+    label: "리포트·가이드",
+    items: [
+      { href: "/reports", label: "리포트", desc: "메타 분석 · 대회 후기" },
+      { href: "/rules", label: "초보자 가이드", desc: "규칙 · 진행" },
+      { href: "/glossary", label: "용어", desc: "공식 용어집" },
+    ],
+  },
+  {
     label: "카드·덱",
     items: [
       { href: "/cards", label: "카드 검색", desc: "카드 DB · 필터" },
@@ -26,6 +34,8 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { href: "/origins-sim.html", label: "오리진 언박싱", desc: "팩·박스 까기" },
       { href: "/nexus-promo-sim.html", label: "넥서스 나이트 프로모", desc: "프로모 팩 까기" },
       { href: "/tiers?quiz=1", label: "MBTI 덱 찾기", desc: "나에게 맞는 덱" },
+      // 외부 사이트 — 한국어 온라인 대전 시뮬레이터(비공식 팬 프로젝트). 새 탭으로 연다.
+      { href: "https://riftboundsimkr.duckdns.org/", label: "한국 시뮬", desc: "온라인 대전 시뮬레이터" },
     ],
   },
   {
@@ -33,14 +43,6 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { href: "/shops", label: "주변 매장", desc: "카드샵 찾기" },
       { href: "/tournaments", label: "다가오는 대회", desc: "매장 대회 일정" },
-    ],
-  },
-  {
-    label: "소식·가이드",
-    items: [
-      { href: "/reports", label: "리포트 · 소식", desc: "메타 분석 · 뉴스" },
-      { href: "/rules", label: "초보자 가이드", desc: "규칙 · 진행" },
-      { href: "/glossary", label: "용어", desc: "공식 용어집" },
     ],
   },
 ];

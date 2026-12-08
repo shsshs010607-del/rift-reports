@@ -81,6 +81,28 @@ export function getReport(slug: string) {
   }, null);
 }
 
+/**
+ * 공개 리포트 상세 — 쿠키(로그인 세션)를 읽지 않는 익명 클라이언트로 조회한다.
+ *
+ * getReport() 는 cookies() 를 부르는 createClient() 를 쓰기 때문에, 그 함수를 쓰는 한
+ * 페이지에 revalidate 를 걸어도 매 요청 동적 렌더(private, no-store)가 되어
+ * /reports/[slug] 가 항상 x-vercel-cache: MISS 였다(2026-12-08 감사).
+ * 상세·metadata 는 이 함수로 통일하고, 초안 미리보기가 필요하면 세션 기반 경로를 따로 둔다.
+ */
+export function getPublicReport(slug: string) {
+  return safe<ReportWithAuthor | null>(async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("reports")
+      .select("*, author:profiles!reports_author_id_fkey(username, avatar_url)")
+      .eq("slug", slug)
+      .eq("status", "published")
+      .maybeSingle();
+    if (error) throw error;
+    return (data as unknown as ReportWithAuthor) ?? null;
+  }, null);
+}
+
 const KST_OFFSET_MS = 9 * 3600 * 1000;
 const DEFAULT_DURATION_MS = 6 * 3600 * 1000;
 
@@ -120,6 +142,23 @@ export function getTournaments() {
     return (data ?? [])
       .filter((t) => now - endOf(t) < HIDE_FINISHED_AFTER_MS)
       .map((t) => withLiveStatus(t, now));
+  }, []);
+}
+
+/**
+ * /tournaments/[slug] 의 generateStaticParams 용 — 최근 대회 slug.
+ * 이게 없으면 동적 세그먼트 라우트가 매 요청 서버 렌더(x-vercel-cache: MISS)였다.
+ */
+export function getTournamentSlugs(limit = 60) {
+  return safe<string[]>(async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("tournaments")
+      .select("slug")
+      .order("starts_at", { ascending: false })
+      .limit(limit);
+    if (error) throw error;
+    return (data ?? []).map((t) => t.slug);
   }, []);
 }
 
