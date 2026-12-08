@@ -144,7 +144,7 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
           <p className="text-label-md font-bold text-ink">확장팩</p>
           <p className="text-[11px] font-semibold text-ink-soft">세트를 먼저 고르면 훨씬 빨라요</p>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => pickSet("")}
