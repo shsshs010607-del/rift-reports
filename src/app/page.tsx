@@ -13,11 +13,11 @@ import {
 } from "lucide-react";
 
 import { HomeHeroCarousel } from "@/components/home/home-hero-carousel";
+import { HomeLatestReports } from "@/components/home/home-latest-reports";
 import { HomeQuickBar } from "@/components/home/home-quick-bar";
 import { HomeBeginnerGuide } from "@/components/home/home-beginner-guide";
 import { MetaSnapshot } from "@/components/home/meta-snapshot";
 import { OfficialLinks } from "@/components/home/official-links";
-import { HomeReports } from "@/components/home/home-reports";
 import { HomePriceMini } from "@/components/home/home-price-mini";
 import { HomeExtras } from "@/components/home/home-extras";
 
@@ -44,17 +44,22 @@ const SECTIONS = [
   { href: "/tournaments", label: "다가오는 대회", icon: Trophy },
 ];
 
-/** 홈 = 게임 정보 허브. 좌: 추천덱 + 다가오는 대회 / 우: 리포트 + 시세. */
+/** 홈 = 게임 정보 허브. 히어로 → 최신 리포트 → 검색/바로가기 → 추천덱·대회 / 시세. */
 export default function HomePage() {
   return (
     <div className="flex flex-col gap-6">
       <HomeHeroCarousel />
 
+      {/* 히어로 바로 아래 — 이 사이트에서 가장 먼저 보여야 하는 건 방금 쓴 글이다. */}
+      <Suspense fallback={<div className="h-56 animate-pulse rounded-2xl bg-subcanvas/50" />}>
+        <HomeLatestReports />
+      </Suspense>
+
       <HomeQuickBar />
 
       <HomeBeginnerGuide />
 
-      {/* 좌: 추천덱(압축) + 다가오는 대회 / 우: 리포트 + 시세 */}
+      {/* 좌: 추천덱(압축) + 다가오는 대회 / 우: 시세 */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
         <div className="flex flex-col gap-5">
           <Suspense fallback={<div className="h-28 animate-pulse rounded-2xl bg-subcanvas/50" />}>
@@ -65,9 +70,6 @@ export default function HomePage() {
           </Suspense>
         </div>
         <div className="flex flex-col gap-5">
-          <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-subcanvas/50" />}>
-            <HomeReports />
-          </Suspense>
           <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-subcanvas/50" />}>
             <HomePriceMini />
           </Suspense>
