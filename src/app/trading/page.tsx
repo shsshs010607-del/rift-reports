@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PriceMovers } from "@/components/trading/price-movers";
 import { PriceBoard } from "@/components/trading/price-board";
 import { FxNote } from "@/components/trading/fx-note";
-import { getTopGainers, getTopLosers, getPriceBoard } from "@/lib/prices";
+import { getTopGainers, getTopLosers, getPriceBoard, toPriceBoardRows } from "@/lib/prices";
 import { getUsdKrw } from "@/lib/fx";
 
 export const metadata: Metadata = { title: "트레이딩", alternates: { canonical: "/trading" } };
@@ -12,7 +12,7 @@ export const revalidate = 21600;
 
 export default async function TradingPage() {
   const [fx, gainers, losers, board] = await Promise.all([
-    getUsdKrw(),
+    getUsdKrw(21600),
     getTopGainers(5),
     getTopLosers(5),
     getPriceBoard(),
@@ -38,7 +38,7 @@ export default async function TradingPage() {
             <h2 className="text-title-md font-bold text-ink">카드 시세</h2>
             <FxNote fx={fx} />
           </div>
-          <PriceBoard rows={board} fx={fx} />
+          <PriceBoard rows={toPriceBoardRows(board)} fx={fx} />
         </section>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
