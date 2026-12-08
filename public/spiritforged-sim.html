@@ -1120,7 +1120,7 @@
         '<div class="led-grid">' +
           '<div class="led"><span class="lb">구매가</span><b>' + won(purchase) + '</b><small>' + (opts.tierLabel || '') + '</small></div>' +
           '<div class="led"><span class="lb">예상가 합계<em>해외 시세 기준</em></span><b id="ledTotal">' + won(total) + '</b><small>' + (opts.countLine || '') + '</small></div>' +
-          '<div class="led ' + cls + '" id="ledPlBox"><span class="lb">손익</span><b id="ledPl">' + wonSigned(pl) + '</b><small id="ledRoi">' + (opts.purchase ? pctSigned(pl, purchase) : '') + '</small></div>' +
+          '<div class="led ' + cls + '" id="ledPlBox"><span class="lb">손익</span><b id="ledPl">' + wonSigned(pl) + '</b><small id="ledRoi">' + pctSigned(pl, purchase) + '</small></div>' +
         '</div>' +
         '<p class="ledger-note">카드 가격은 <b>해외 시세 기준 예상가</b>(미국 TCGplayer · ' + priceMeta.asOf + ' · 환율 ' + priceMeta.usdKrw.toLocaleString('ko-KR') + '원)입니다. 국내 실거래·매입가는 더 낮을 수 있어 손익은 참고용입니다.</p>' +
       '</div>';
