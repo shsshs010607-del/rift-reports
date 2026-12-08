@@ -1,9 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useSearchParams } from "next/navigation";
 import { ArrowRight, Newspaper } from "lucide-react";
 
 import { fmtKstDate } from "@/lib/datetime";
@@ -30,9 +29,14 @@ export type ReportCard = {
  * 그리지 않고 **첫 글만 크게 + 나머지는 글 중심 목록**으로 바꿨다.
  */
 export function ReportsBrowser({ reports }: { reports: ReportCard[] }) {
-  const params = useSearchParams();
-  const initialTag = params.get("tag");
-  const [tag, setTag] = useState<string | null>(initialTag);
+  const [tag, setTag] = useState<string | null>(null);
+
+  // ?tag= 는 마운트 후에 읽는다. useSearchParams 를 쓰면 이 목록이 CSR 로 밀려
+  // 정적 페이지의 HTML 에 글이 하나도 안 들어가(SEO·첫 페인트 손실) — 라이브 확인에서 발견.
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tag");
+    if (t) setTag(t);
+  }, []);
 
   const tags = useMemo(() => {
     const m = new Map<string, number>();
