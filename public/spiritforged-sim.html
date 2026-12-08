@@ -342,7 +342,8 @@
     0%{opacity:0;transform:translateY(26px) scale(.86);}
     100%{opacity:1;transform:translateY(0) scale(1);}
   }
-  .pcard.land{width:200px;}
+  /* 전장(가로) 카드도 한 칸 폭은 같게 — 비율만 7:5 로 바뀌어 잘리지 않는다. */
+  .pcard.land{width:142px;}
   .pcard .tilt{transform-style:preserve-3d;transition:transform .18s ease;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));}
   .pcard .inner{
     position:relative;width:100%;aspect-ratio:744/1039;transform-style:preserve-3d;
@@ -628,13 +629,13 @@
 
   @media (max-width:1024px){
     .pcard{width:126px;}
-    .pcard.land{width:180px;}
+    .pcard.land{width:126px;}
   }
   @media (max-width:720px){
     :root{--cw:104px;}
     .packrow{gap:9px;}
     .pcard{width:104px;}
-    .pcard.land{width:126px;}
+    .pcard.land{width:104px;}
     .booster{--w:196px;--h:274px;}
     .booster-word{font-size:20px;}
     .booster-crest{width:84px;height:84px;}
@@ -649,7 +650,7 @@
     :root{--cw:94px;}
     .packrow{gap:7px;}
     .pcard{width:96px;}
-    .pcard.land{width:118px;}
+    .pcard.land{width:96px;}
   }
   @media (prefers-reduced-motion: reduce){
     *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.15s !important;}
