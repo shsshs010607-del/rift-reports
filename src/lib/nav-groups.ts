@@ -31,7 +31,8 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     label: "도구·재미",
     items: [
       { href: "/cards/proxy", label: "프록시 출력", desc: "덱 프록시 인쇄" },
-      { href: "/origins-sim.html", label: "오리진 언박싱", desc: "팩·박스 까기" },
+      { href: "/origins-sim.html", label: "오리진 언박싱", desc: "1탄 팩·박스 까기" },
+      { href: "/spiritforged-sim.html", label: "스피릿포지드 언박싱", desc: "2탄 팩·박스 까기" },
       { href: "/nexus-promo-sim.html", label: "넥서스 나이트 프로모", desc: "프로모 팩 까기" },
       { href: "/tiers?quiz=1", label: "MBTI 덱 찾기", desc: "나에게 맞는 덱" },
       // 외부 사이트 — 한국어 온라인 대전 시뮬레이터(비공식 팬 프로젝트). 새 탭으로 연다.
