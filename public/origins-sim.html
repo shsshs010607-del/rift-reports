@@ -117,6 +117,7 @@
   .rg-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
   .rg-card{width:92px;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;}
   .rg-img{width:92px;height:128px;border-radius:8px;overflow:hidden;background:var(--surface);border:1px solid var(--r-color,var(--line));box-shadow:0 0 14px -3px var(--r-glow,transparent);}
+  .rg-img.land{width:92px;height:66px;}
   .rg-img img{width:100%;height:100%;object-fit:cover;display:block;}
   .rg-label{font-size:11px;font-weight:700;color:var(--rg-color,var(--text));text-align:center;line-height:1.3;}
   .rg-pct{font-family:var(--font-mono);font-size:10px;color:var(--text-faint);text-align:center;}
@@ -166,6 +167,8 @@
   /* ---------- pack (interactive flip) ---------- */
   .packrow{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;perspective:1600px;margin-bottom:20px;}
   .fcard{width:130px;height:181px;cursor:pointer;perspective:1000px;}
+  /* 전장(가로) 카드는 잘리지 않게 원본 비율 그대로 */
+  .fcard.land{width:196px;height:140px;}
   .fcard.locked{cursor:default;}
   .fcard-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.6,.2,1);}
   .fcard.flipped .fcard-inner{transform:rotateY(180deg);}
@@ -283,6 +286,8 @@
     opacity:0;animation:pop-in .4s ease forwards;
   }
   .hl-card img{width:100%;display:block;}
+  .hl-card.land{width:158px;}
+  .hl-card.land img{aspect-ratio:7/5;object-fit:cover;}
   .hl-card.hanbok{border-color:var(--c-hanbok);box-shadow:0 0 20px -2px rgba(255,95,143,.6);}
   .hl-name{font-size:10px;padding:5px 6px 6px;line-height:1.3;color:var(--text-dim);}
   .hl-price{display:block;margin-top:2px;color:var(--gold-bright);font-weight:700;font-variant-numeric:tabular-nums;}
@@ -301,11 +306,15 @@
     box-shadow:0 0 10px -2px var(--r-glow,transparent);opacity:0;animation:pop-in .35s ease forwards;
   }
   .bulk-img img{width:100%;display:block;}
+  .bulk-img.land{width:90px;}
+  .bulk-img.land img{aspect-ratio:7/5;object-fit:cover;}
   .bulk-img-sm{
     width:38px;border-radius:5px;overflow:hidden;border:1px solid var(--r-color,var(--line));
     opacity:0;animation:pop-in .3s ease forwards;
   }
   .bulk-img-sm img{width:100%;display:block;}
+  .bulk-img-sm.land{width:54px;}
+  .bulk-img-sm.land img{aspect-ratio:7/5;object-fit:cover;}
 
   .again-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:28px;}
   .again-btn{
@@ -330,6 +339,7 @@
     .picker-row{flex-direction:column;align-items:flex-start;gap:8px;}
     .picker-label{width:auto;}
     .fcard{width:100px;height:139px;}
+    .fcard.land{width:150px;height:107px;}
   }
   @media (prefers-reduced-motion: reduce){
     *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.2s !important;}
@@ -818,7 +828,7 @@
    */
   function buildFlipCard(card, onFlip, instant){
     var el = document.createElement('div');
-    el.className = 'fcard';
+    el.className = 'fcard' + (card.orientation === 'landscape' ? ' land' : '');
     el.innerHTML =
       '<div class="fcard-inner">' +
         '<div class="fface fface-back">' +
@@ -836,7 +846,7 @@
       if(card.hanbok) front.classList.add('hanbok');
       if(card.rarity === 'Showcase') el.classList.add('showcase-hit');
       var img = document.createElement('img');
-      img.src = sized(card.img, 260);
+      img.src = sized(card.img, card.orientation === 'landscape' ? 420 : 260);
       img.alt = card.name;
       front.appendChild(img);
       var price = cardPrice(card);
@@ -999,7 +1009,7 @@
         highlights.map(function(c, i){
           var v = cardVisual(c);
           var price = cardPrice(c);
-          return '<div class="hl-card' + (c.hanbok?' hanbok':'') + '" style="--r-color:' + v.color + ';--r-glow:' + v.glow + ';animation-delay:' + Math.min(i*15,600) + 'ms">' +
+          return '<div class="hl-card' + (c.hanbok?' hanbok':'') + (c.orientation === 'landscape' ? ' land' : '') + '" style="--r-color:' + v.color + ';--r-glow:' + v.glow + ';animation-delay:' + Math.min(i*15,600) + 'ms">' +
             (c.hanbok ? '<div class="hl-ribbon">한정</div>' : '') +
             '<img src="' + sized(c.img, 220) + '" alt="' + c.name + '">' +
             '<div class="hl-name">' + c.name + (price != null ? '<span class="hl-price">' + formatWon(price) + '</span>' : '') + '</div>' +
@@ -1014,9 +1024,9 @@
         var delay = Math.min((i % 60) * 12, 700);
         var price = cardPrice(c);
         if(isHitTier(c)){
-          return '<div class="bulk-img" style="--r-color:' + v.color + ';--r-glow:' + v.glow + ';animation-delay:' + delay + 'ms" title="' + c.name + (price != null ? ' · ' + formatWon(price) : '') + '"><img src="' + sized(c.img, 128) + '" alt="' + c.name + '" loading="lazy"></div>';
+          return '<div class="bulk-img' + (c.orientation === 'landscape' ? ' land' : '') + '" style="--r-color:' + v.color + ';--r-glow:' + v.glow + ';animation-delay:' + delay + 'ms" title="' + c.name + (price != null ? ' · ' + formatWon(price) : '') + '"><img src="' + sized(c.img, 180) + '" alt="' + c.name + '" loading="lazy"></div>';
         }
-        return '<div class="bulk-img-sm" style="--r-color:' + v.color + ';animation-delay:' + delay + 'ms" title="' + c.name + (price != null ? ' · ' + formatWon(price) : '') + '"><img src="' + sized(c.img, 76) + '" alt="' + c.name + '" loading="lazy"></div>';
+        return '<div class="bulk-img-sm' + (c.orientation === 'landscape' ? ' land' : '') + '" style="--r-color:' + v.color + ';animation-delay:' + delay + 'ms" title="' + c.name + (price != null ? ' · ' + formatWon(price) : '') + '"><img src="' + sized(c.img, 120) + '" alt="' + c.name + '" loading="lazy"></div>';
       }).join('') +
     '</div></div>';
 
