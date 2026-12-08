@@ -123,8 +123,21 @@ async function fetchSet(cfg: JustTcgConfig, setId: string, onPage?: (remain: num
 export async function fetchAllCards(cfg: JustTcgConfig, onPage?: (remain: number) => void): Promise<RawCard[]> {
   const targets = cfg.sets.length ? cfg.sets : [""];
   const out: RawCard[] = [];
+  const failed: string[] = [];
   for (const setId of targets) {
-    out.push(...(await fetchSet(cfg, setId, onPage)));
+    try {
+      out.push(...(await fetchSet(cfg, setId, onPage)));
+    } catch (err) {
+      const msg = (err as Error).message ?? "";
+      // 한도 임박은 다른 세트까지 실패시키지 않도록 그대로 중단한다(호출 낭비 방지).
+      if (msg.includes("한도 임박")) throw err;
+      // 세트 하나(예: 새 세트 id 오타·미출시)가 실패해도 나머지 시세는 살린다.
+      failed.push(setId);
+      console.warn(`  · 세트 수집 실패 — 건너뜀: ${setId} (${msg})`);
+    }
+  }
+  if (out.length === 0 && failed.length === targets.length) {
+    throw new Error(`모든 세트 수집 실패: ${failed.join(", ")}`);
   }
   return out;
 }
