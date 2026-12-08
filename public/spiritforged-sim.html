@@ -118,7 +118,7 @@
   .rarity-guide h2{font-family:var(--font-display);font-weight:400;font-size:16px;margin:0 0 3px;text-align:center;color:var(--soul-bright);}
   .rarity-guide .rg-sub{font-size:11.5px;color:var(--text-faint);text-align:center;margin:0 0 14px;line-height:1.6;}
   .rg-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
-  .rg-card{width:92px;display:flex;flex-direction:column;align-items:center;gap:5px;}
+  .rg-card{width:92px;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;}
   .rg-img{width:92px;height:128px;border-radius:8px;overflow:hidden;background:var(--surface);border:1px solid var(--r-color,var(--line));box-shadow:0 0 14px -3px var(--r-glow,transparent);}
   .rg-img img{width:100%;height:100%;object-fit:cover;display:block;}
   .rg-label{font-size:11px;font-weight:700;color:var(--rg-color,var(--text));text-align:center;line-height:1.3;}
@@ -824,7 +824,8 @@
 
     var summaryHtml = Object.keys(RARITY_LABEL).map(function(r){
       return '<span class="sum-chip" style="--chip-color:' + (RARITY_COLOR[r]) + '">' + RARITY_LABEL[r] + ' <b>' + (counts[r]||0) + '</b></span>';
-    }).join('');
+    }).join('') +
+      (counts.Token ? '<span class="sum-chip" style="--chip-color:' + RARITY_COLOR.Token + '">토큰 <b>' + counts.Token + '</b></span>' : '');
 
     // 한번에 모아볼 땐 높은 등급부터, 같은 카드는 항상 붙여서.
     var order = ['Signature','Overnumbered','AltArt','Epic','Rare','Uncommon','Common','Token'];
