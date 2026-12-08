@@ -12,7 +12,8 @@
     "sync:prices": "tsx scripts/sync-prices.ts",
     "sync:cards": "tsx scripts/sync-cards.ts",
     "sync:cards-ko": "tsx scripts/sync-cards-ko.ts",
-    "build:origins-sim-data": "node scripts/build-origins-sim-data.js"
+    "build:origins-sim-data": "node scripts/build-origins-sim-data.js",
+    "build:spiritforged-sim-data": "node scripts/build-spiritforged-sim-data.js"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.6",
