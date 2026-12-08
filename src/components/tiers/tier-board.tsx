@@ -43,20 +43,20 @@ export async function TierBoard() {
             key={tier}
             className="flex items-stretch overflow-hidden rounded-2xl border border-line bg-card"
           >
-            {/* 티어 레터 — 색 바 */}
+            {/* 티어 레터 — 색 바. 모바일에서는 폭을 줄여 덱 카드 자리를 넓힌다(감사 §3-5). */}
             <div
               className={cn(
-                "flex w-16 shrink-0 flex-col items-center justify-center gap-0.5 py-3 text-white sm:w-20",
+                "flex w-9 shrink-0 flex-col items-center justify-center gap-0.5 py-3 text-white sm:w-20",
                 s.headerBg,
               )}
             >
-              <span className="font-display text-[32px] font-black leading-none sm:text-[40px]">
+              <span className="font-display text-[24px] font-black leading-none sm:text-[40px]">
                 {s.label}
               </span>
-              <span className="text-[11px] font-bold opacity-90">{TIER_META[tier].note}</span>
+              <span className="hidden text-[11px] font-bold opacity-90 sm:block">{TIER_META[tier].note}</span>
             </div>
 
-            <ul className="grid flex-1 grid-cols-2 gap-2 p-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            <ul className="grid flex-1 gap-2 p-2.5 [grid-template-columns:repeat(auto-fill,minmax(142px,1fr))] sm:[grid-template-columns:repeat(auto-fill,minmax(180px,1fr))]">
               {decks.map((deck) => {
                 const legend = legendByName.get(deck.legendEn);
                 const art = legend?.localization.ko?.imageUrl ?? legend?.localization.en.imageUrl ?? legend?.imageUrl;
@@ -98,7 +98,7 @@ export async function TierBoard() {
                         <p className="truncate text-label-lg font-bold leading-tight text-ink">
                           {deck.name}
                         </p>
-                        <p className="line-clamp-1 text-label-sm text-ink-soft">{deck.subtitle}</p>
+                        <p className="line-clamp-2 text-label-sm text-ink-soft">{deck.subtitle}</p>
                         <span className="mt-1 inline-flex items-center gap-0.5 self-end text-label-sm font-semibold text-primary-strong">
                           {meta ? (
                             <>

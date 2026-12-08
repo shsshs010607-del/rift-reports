@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     "리프트바운드 덱",
     "리프트바운드 카드",
     "리프트바운드 시세",
-    "리프트바운드 커뮤니티",
+    "리프트바운드 대회",
     "롤 TCG",
     "라이엇 TCG",
     "League of Legends TCG",

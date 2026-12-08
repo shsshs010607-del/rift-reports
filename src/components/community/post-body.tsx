@@ -59,21 +59,36 @@ export function PostBody({ text }: { text: string }) {
       continue;
     }
 
-    // 제목
+    // 제목 — ## 소제목은 본문과 확실히 구분되게(큰 글씨 + 위 여백 + 얇은 구분선).
+    // 발행 규칙상 번호는 붙이지 않고, 과한 강조 대신 위계만 준다.
     const h = line.match(/^(#{1,3})\s+(.*)$/);
     if (h) {
       const lvl = h[1].length;
-      const cls =
-        lvl === 1
-          ? "mt-6 mb-2 font-display text-title-lg font-bold text-ink"
-          : lvl === 2
-            ? "mt-5 mb-1.5 font-display text-title-md font-bold text-ink"
-            : "mt-4 mb-1 text-body-lg font-bold text-ink";
-      blocks.push(
-        <p key={key++} className={cls}>
-          {inline(h[2])}
-        </p>,
-      );
+      if (lvl === 1) {
+        blocks.push(
+          <h2
+            key={key++}
+            className="mb-3 mt-8 font-display text-title-lg font-bold leading-snug text-ink first:mt-0"
+          >
+            {inline(h[2])}
+          </h2>,
+        );
+      } else if (lvl === 2) {
+        blocks.push(
+          <h3
+            key={key++}
+            className="mb-2 mt-8 border-t border-line/70 pt-6 font-display text-title-md font-bold leading-snug text-ink first:mt-0 first:border-t-0 first:pt-0"
+          >
+            {inline(h[2])}
+          </h3>,
+        );
+      } else {
+        blocks.push(
+          <h4 key={key++} className="mb-1.5 mt-5 text-body-lg font-bold text-ink">
+            {inline(h[2])}
+          </h4>,
+        );
+      }
       i++;
       continue;
     }

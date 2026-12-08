@@ -1,15 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Check, Copy, Download, Eraser, ImageDown, Layers, Sparkles, Upload } from "lucide-react";
 
 import type { Card } from "@/lib/types/card";
-import type { Deck } from "@/lib/types/deck";
+import { EMPTY_DECK, type Deck } from "@/lib/types/deck";
 import {
   encodeDeck,
   buildDeckRefMaps,
   encodeDeckCode,
+  decodeDeck,
+  decodeDeckCode,
+  deckCardIds,
   isDeckCode,
 } from "@/lib/deck/deck-code";
 import { SaveDeckControls } from "@/components/deck/save-deck-controls";
@@ -70,14 +73,15 @@ export function DeckSimulator({
   initialDeck,
   initialCards,
 }: {
-  initialDeck: Deck;
-  initialCards: Card[];
+  initialDeck?: Deck;
+  initialCards?: Card[];
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
-  const [deck, setDeck] = useState<Deck>(initialDeck);
+  const [deck, setDeck] = useState<Deck>(initialDeck ?? EMPTY_DECK);
   // 새 덱이면 전설 칸부터 시작 (가이드 흐름)
-  const [poolTab, setPoolTab] = useState<PoolTab>(initialDeck.legendId ? "main" : "legend");
+  const [poolTab, setPoolTab] = useState<PoolTab>(initialDeck?.legendId ? "main" : "legend");
   const [rightTab, setRightTab] = useState<"deck" | "hand">("deck");
   const [copied, setCopied] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -88,9 +92,53 @@ export function DeckSimulator({
     setTimeout(() => setFlash(null), 2200);
   }, []);
 
-  const cacheRef = useRef<Map<string, Card>>(new Map(initialCards.map((c) => [c.id, c])));
+  // 공유 URL(?d= / ?deck=)에서 덱을 복원하는 동안에는 URL 동기화를 멈춘다.
+  const [restoring, setRestoring] = useState(() => Boolean(searchParams.get("d") || searchParams.get("deck")));
+  const restoreStarted = useRef(false);
+
+  const cacheRef = useRef<Map<string, Card>>(new Map((initialCards ?? []).map((c) => [c.id, c])));
   const registerCards = useCallback((cards: Card[]) => {
     for (const c of cards) cacheRef.current.set(c.id, c);
+  }, []);
+
+  // URL 의 덱 코드 복원 — 브라우저에서 한다(페이지를 정적으로 유지하려고).
+  // 카드 목록은 /api/cards/data(정적·CDN 캐시)를 한 번만 받는다.
+  useEffect(() => {
+    if (restoreStarted.current) return;
+    restoreStarted.current = true;
+    const shortCode = searchParams.get("d");
+    const longCode = searchParams.get("deck");
+    if (!shortCode && !longCode) {
+      setRestoring(false);
+      return;
+    }
+    (async () => {
+      try {
+        const res = await fetch("/api/cards/data");
+        if (!res.ok) throw new Error(String(res.status));
+        const data = (await res.json()) as { cards?: Card[] };
+        const all = data.cards ?? [];
+        let next: Deck | null = null;
+        if (isDeckCode(shortCode)) {
+          const { idByRef } = buildDeckRefMaps(all);
+          next = decodeDeckCode(shortCode, idByRef);
+        } else {
+          next = decodeDeck(longCode);
+        }
+        if (next) {
+          const wanted = new Set(deckCardIds(next));
+          for (const c of all) if (wanted.has(c.id)) cacheRef.current.set(c.id, c);
+          setDeck(next);
+          if (next.legendId) setPoolTab("main");
+        }
+      } catch {
+        flashMsg("공유된 덱을 불러오지 못했어요. 잠시 후 새로고침해 주세요.");
+      } finally {
+        setRestoring(false);
+      }
+    })();
+    // searchParams 는 첫 진입 때만 본다(이후 덱 변경은 아래 URL 동기화가 담당).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // 영역별 기본 룬 카드 (전설 선택 시 6+6 자동 채우기용)
@@ -141,6 +189,7 @@ export function DeckSimulator({
     return encodeDeckCode(deck, refById) ?? lsCode;
   }, [deck, lsCode]);
   useEffect(() => {
+    if (restoring) return; // 복원 중에 빈 덱으로 URL 을 갈아치우지 않는다
     const t = setTimeout(() => {
       const url = shareCode
         ? `/deck-simulator?${isDeckCode(shareCode) ? "d" : "deck"}=${shareCode}`
@@ -148,7 +197,7 @@ export function DeckSimulator({
       router.replace(url, { scroll: false });
     }, 400);
     return () => clearTimeout(t);
-  }, [shareCode, router]);
+  }, [shareCode, router, restoring]);
 
   const rd = useMemo(() => resolveDeck(deck, cacheRef.current), [deck]);
   const counts = useMemo(() => zoneCounts(rd), [rd]);
@@ -285,6 +334,15 @@ export function DeckSimulator({
     setImportOpen(false);
   }
 
+  if (restoring) {
+    return (
+      <div className="grid place-items-center rounded-2xl border border-line bg-card px-6 py-20 text-center">
+        <p className="text-body-md font-bold text-ink">공유된 덱을 불러오는 중…</p>
+        <p className="mt-1 text-body-sm text-ink-soft">덱 코드를 해석해 카드 목록과 맞춰 보고 있습니다.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-3">
       {/* 헤더 */}
@@ -347,41 +405,44 @@ export function DeckSimulator({
                 onFocusPool={handleTabChange}
               />
 
-              <SaveDeckControls
-                deckName={deck.name}
-                code={isDeckCode(shareCode) ? shareCode : null}
-                legendName={rd.legend?.name ?? null}
-                empty={total === 0 && sideN === 0}
-                onLoad={(loadCode) => router.push(`/deck-simulator?d=${loadCode}`)}
-              />
+              {/* 저장·공유 영역 — 덱 목록이 길어도 화면 아래에 붙어 있게(sticky bottom). */}
+              <div className="sticky bottom-0 z-10 -mx-3 -mb-3 mt-1 flex flex-col gap-2 rounded-b-2xl border-t border-line bg-card/95 p-3 backdrop-blur">
+                <SaveDeckControls
+                  deckName={deck.name}
+                  code={isDeckCode(shareCode) ? shareCode : null}
+                  legendName={rd.legend?.name ?? null}
+                  empty={total === 0 && sideN === 0}
+                  onLoad={(loadCode) => router.push(`/deck-simulator?d=${loadCode}`)}
+                />
 
-              <button
-                type="button"
-                onClick={saveImage}
-                disabled={imgBusy || total === 0}
-                className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-primary/40 bg-primary/5 px-4 py-2.5 text-label-lg font-bold text-primary-strong transition hover:bg-primary/10 disabled:opacity-40"
-              >
-                <ImageDown className="h-4 w-4" />
-                {imgBusy ? "이미지 만드는 중…" : "덱 이미지 저장 (PNG)"}
-              </button>
-
-              <div className="mt-1 grid grid-cols-2 gap-1.5 border-t border-line pt-3 sm:grid-cols-4">
-                <ActionButton onClick={() => setImportOpen(true)} icon={<Upload className="h-4 w-4" />}>
-                  가져오기
-                </ActionButton>
-                <ActionButton onClick={exportCode} icon={<Download className="h-4 w-4" />}>
-                  덱 코드
-                </ActionButton>
-                <ActionButton onClick={copyShareLink} icon={copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}>
-                  {copied ? "복사됨" : sharing ? "링크 만드는 중…" : "공유"}
-                </ActionButton>
-                <ActionButton
-                  onClick={() => setDeck((d) => clearDeck(d))}
-                  icon={<Eraser className="h-4 w-4" />}
-                  danger
+                <button
+                  type="button"
+                  onClick={saveImage}
+                  disabled={imgBusy || total === 0}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-primary/40 bg-primary/5 px-4 py-2 text-label-md font-bold text-primary-strong transition hover:bg-primary/10 disabled:opacity-40"
                 >
-                  비우기
-                </ActionButton>
+                  <ImageDown className="h-4 w-4" />
+                  {imgBusy ? "이미지 만드는 중…" : "덱 이미지 저장 (PNG)"}
+                </button>
+
+                <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                  <ActionButton onClick={() => setImportOpen(true)} icon={<Upload className="h-4 w-4" />}>
+                    가져오기
+                  </ActionButton>
+                  <ActionButton onClick={exportCode} icon={<Download className="h-4 w-4" />}>
+                    덱 코드
+                  </ActionButton>
+                  <ActionButton onClick={copyShareLink} icon={copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}>
+                    {copied ? "복사됨" : sharing ? "링크 만드는 중…" : "공유"}
+                  </ActionButton>
+                  <ActionButton
+                    onClick={() => setDeck((d) => clearDeck(d))}
+                    icon={<Eraser className="h-4 w-4" />}
+                    danger
+                  >
+                    비우기
+                  </ActionButton>
+                </div>
               </div>
             </div>
           ) : (

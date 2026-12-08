@@ -17,13 +17,15 @@ export interface FxRate {
   live: boolean;
 }
 
-export async function getUsdKrw(revalidateSeconds = 900): Promise<FxRate> {
+// 기본 1시간 — 홈(3600)·카드(3600)의 revalidate 를 이 값이 끌어내리지 않게 한다.
+// 더 긴 주기로 두는 페이지(트레이딩 = 21600)는 인자로 넘긴다.
+export async function getUsdKrw(revalidateSeconds = 3600): Promise<FxRate> {
   try {
     // 호출 자체 캐시는 두지 않는다 — 이 함수를 쓰는 페이지의 revalidate(예: /trading = 15분)가
     // 이미 호출 빈도를 정하므로, 여기서 또 12h 캐시를 겹치면 어느 한쪽이 stale 로 굳어버릴 수 있다.
     const res = await fetch("https://open.er-api.com/v6/latest/USD", {
       // 페이지보다 짧은 주기로 캐시하면 그 페이지의 revalidate 가 이 값으로 끌려 내려간다.
-      // 기본 15분(대부분의 시세 페이지), 더 길게 둘 페이지는 인자로 넘긴다(예: /cards 1시간).
+      // 기본 1시간, 더 길게 둘 페이지는 인자로 넘긴다(예: /trading 6시간).
       next: { revalidate: revalidateSeconds },
     });
     if (!res.ok) throw new Error(String(res.status));

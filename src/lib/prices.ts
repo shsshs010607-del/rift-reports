@@ -11,6 +11,52 @@ import type { CardPrint, PriceSnapshot } from "@/lib/types/database";
 export type PrintWithKo = CardPrint & { ko_name?: string };
 export type PriceRow = PriceSnapshot & { print: PrintWithKo | null };
 
+/**
+ * 시세표(/trading)가 브라우저에 넘기는 최소 필드 행.
+ * PriceRow 전체(스냅샷·프린트 컬럼 전부)를 그대로 클라이언트 컴포넌트에 넘기면
+ * 600행 × 수십 필드가 RSC 페이로드에 실려 HTML 이 690KB까지 불어난다(2026-12-08 감사).
+ * 화면에 쓰는 필드만 남겨 같은 기능(검색·세트 필터·정렬·페이지네이션)을 유지한다.
+ */
+export type PriceBoardRow = {
+  id: string;
+  print_id: string;
+  market_price: number | null;
+  change_7d: number | null;
+  print: {
+    ko_name: string;
+    name: string;
+    name_en: string | null;
+    number: string | null;
+    set_code: string | null;
+    rarity: string | null;
+    art_variant: string | null;
+    language: string;
+    image_url: string | null;
+  } | null;
+};
+
+export function toPriceBoardRows(rows: PriceRow[]): PriceBoardRow[] {
+  return rows.map((r) => ({
+    id: r.id,
+    print_id: r.print_id,
+    market_price: r.market_price,
+    change_7d: r.change_7d,
+    print: r.print
+      ? {
+          ko_name: r.print.ko_name ?? r.print.name,
+          name: r.print.name,
+          name_en: r.print.name_en ?? null,
+          number: r.print.number ?? null,
+          set_code: r.print.set_code ?? null,
+          rarity: r.print.rarity ?? null,
+          art_variant: r.print.art_variant ?? null,
+          language: r.print.language,
+          image_url: r.print.image_url ?? null,
+        }
+      : null,
+  }));
+}
+
 /** print.name(영문) 에 대응하는 한글명을 ko_name 으로 채운다. */
 function localizePrint<T extends { name: string; name_en?: string | null }>(p: T): T & { ko_name: string } {
   return { ...p, ko_name: koCardName(p.name_en ?? p.name) };

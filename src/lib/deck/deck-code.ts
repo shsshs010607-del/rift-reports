@@ -142,6 +142,33 @@ export function isDeckCode(s: string | null | undefined): boolean {
   return typeof s === "string" && s.startsWith(CODE_PREFIX + ".");
 }
 
+/**
+ * 덱 코드를 카드 id 없이 "ref + 수량"으로만 풀어준다.
+ * 서버가 넘긴 ref→이름 표와 함께 쓰면, 카드 전체 목록을 내려받지 않고도
+ * 목록 화면에서 덱 구성을 보여줄 수 있다(/decks 미리보기).
+ */
+export function parseDeckCodeRefs(code: string | null | undefined): {
+  legendRef: string | null;
+  championRef: string | null;
+  main: { ref: string; qty: number }[];
+  side: { ref: string; qty: number }[];
+} | null {
+  if (!isDeckCode(code)) return null;
+  const [, l, c, list = "", sideList = ""] = code!.trim().split(".");
+  const unpack = (s: string) =>
+    s
+      .split("-")
+      .map((tok) => tok.match(/^([A-Z]\d+)q(\d+)$/))
+      .filter((m): m is RegExpMatchArray => Boolean(m))
+      .map((m) => ({ ref: m[1], qty: Math.max(1, Math.min(99, Number(m[2]) || 1)) }));
+  return {
+    legendRef: l && l !== "_" ? l : null,
+    championRef: c && c !== "_" ? c : null,
+    main: unpack(list),
+    side: unpack(sideList),
+  };
+}
+
 export function decodeDeckCode(
   code: string | null | undefined,
   idByRef: Map<string, string>,
@@ -172,8 +199,7 @@ export function decodeDeckCode(
   };
 }
 
-/** 덱의 모든 카드 id (레전드·챔피언·entries·사이드덱) — 서버에서 한 번에 해석할 때. */
-export function deckCardIds(deck: Deck): string[] {
+/** 덱의 모든 카드 id (레전드·챔피언·entries·사이드덱) — 서버에서 한 번에 해석할 때. */export function deckCardIds(deck: Deck): string[] {
   const ids = new Set<string>();
   if (deck.legendId) ids.add(deck.legendId);
   if (deck.championId) ids.add(deck.championId);
