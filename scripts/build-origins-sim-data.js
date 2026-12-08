@@ -4,7 +4,7 @@
 //
 // 카드 이름·이미지는 공식 한글판(ko-kr)을 쓴다 — 이름은 사이트 카드 DB(cardService)와 같은 규칙:
 //  · 레전드는 "챔피언 - 칭호" (챔피언 본명은 tags[0], 한글 챔피언명은 챔피언 유닛 카드에서 조회)
-//  · 야스오·징크스 6종은 기존 리프트나루 번역(data/cards-ko.json) 유지
+//  · 이름은 전부 라이엇 공식 한글(ko-kr) — 비공식(리프트나루) 번역 오버라이드는 제거
 //  · 변형 접미사: (얼터네이트 아트) / (오버넘버드) / (시그니처)
 //
 // 한국판 한정 "아리, 구미호(한복)": 오버넘버드·시그니처 아리(303, 303*)를 대체해 표시하고,
@@ -18,18 +18,9 @@ const { createClient } = require("@supabase/supabase-js");
 
 const ROOT = path.join(__dirname, "..");
 const SRC = path.join(ROOT, "data", "cards.json");
-const KO_OVERRIDE = path.join(ROOT, "data", "cards-ko.json");
 const OUT = path.join(ROOT, "public", "origins-cards.json");
 const FALLBACK_USD_KRW = 1385;
 
-const PRESERVE_RIFTNARU_KO = new Set([
-  "yasuo - remorseful",
-  "yasuo - windrider",
-  "yasuo - unforgiven",
-  "jinx - demolitionist",
-  "jinx - rebel",
-  "jinx - loose cannon",
-]);
 const HANBOK_IMG = {
   overnumbered: "/cards/hanbok-ahri-overnumbered.png",
   signature: "/cards/hanbok-ahri-signature.png",
@@ -97,9 +88,6 @@ async function main() {
 
   const data = JSON.parse(fs.readFileSync(SRC, "utf8"));
   const koById = new Map(data.ko.map((c) => [c.id, c]));
-  const riftnaru = new Map(
-    Object.entries((JSON.parse(fs.readFileSync(KO_OVERRIDE, "utf8")).map) || {}),
-  );
 
   // 영문 챔피언명 → 한글 챔피언명 (챔피언 유닛 카드의 name)
   const championKo = new Map();
@@ -124,8 +112,6 @@ async function main() {
     let koName = ko.name.trim();
     if (legend && tag && championKo.get(tag)) koName = `${championKo.get(tag)} - ${koName}`;
     else if (ko.subtitle) koName = `${koName} - ${ko.subtitle}`;
-    const key = enFull.toLowerCase();
-    if (PRESERVE_RIFTNARU_KO.has(key) && riftnaru.has(key)) koName = riftnaru.get(key).n;
 
     // sim 의 id 규칙: 시그니처 변형은 번호에 '*' (예: ogn-303*-298) — showcaseBucket 이 이걸로 구분한다.
     const id = c.id.replace("-star", "*");
