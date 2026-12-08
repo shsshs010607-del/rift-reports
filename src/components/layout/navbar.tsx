@@ -180,8 +180,9 @@ export function Navbar() {
 }
 
 function subHref(href: string): { url: string; external: boolean; disabled: boolean } {
-  // 정적 HTML 페이지(예: /origins-sim.html)는 앱 라우터가 아니라 새 탭으로 연다.
-  if (href.endsWith(".html")) {
+  // 정적 HTML 페이지(예: /origins-sim.html)와 외부 사이트(예: 한국 시뮬)는
+  // 앱 라우터가 아니라 새 탭으로 연다.
+  if (href.endsWith(".html") || /^https?:\/\//i.test(href)) {
     return { url: href, external: true, disabled: false };
   }
   return { url: href, external: false, disabled: false };
