@@ -189,6 +189,7 @@ export interface SnapshotRow {
 const SET_CODE_MAP: Record<string, string> = {
   Origins: "OGN",
   "Origins: Proving Grounds": "OGS",
+  Spiritforged: "SFD",
   "Riftbound Organized Play Promotional Cards": "OPP",
   "Riftbound Promotional Cards": "PR",
   "Riftbound Judge Promotional Cards": "JDG",

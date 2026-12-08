@@ -4,22 +4,87 @@ import path from "node:path";
 
 /**
  * 영문 카드/프린트명 → 한글 표시명.
- * data/cards-ko.json (riftnaru 번역, 소문자 영문명 → { n: 한글명 }) 를 사용한다.
- * 매칭 실패 시 원문을 그대로 돌려준다.
+ *
+ * 지금은 **라이엇 공식 한글 카드명**만 쓴다. `data/cards.json`(playriftbound 공식 갤러리
+ * 스냅샷, `npm run sync:cards`)의 en/ko 짝에서 이름을 만들고, 매칭 실패 시 원문을 그대로
+ * 돌려준다. 예전의 리프트나루 번역(data/cards-ko.json)은 공식명과 어긋나서 걷어냈다.
+ *
+ * JustTCG 는 카드명을 "Yasuo, Remorseful" 처럼 쉼표로 주기도 해서, 키를 " - "와 ", " 두 형태로
+ * 넣어 둔다(조회 시 둘 다 시도).
  */
 
-type KoMap = Record<string, { n?: string; t?: string }>;
+type RawCard = {
+  id: string;
+  name?: string;
+  subtitle?: string;
+  tags?: { tags?: string[] };
+  cardType?: { type?: { id: string }[]; superType?: { id: string }[] };
+};
 
-let KO: KoMap | null = null;
-function koMap(): KoMap {
-  if (KO) return KO;
+let KO: Map<string, string> | null = null;
+
+const isHangul = (s: string | null | undefined) => !!s && /[가-힣]/.test(s);
+
+/** 앞뒤 공백·대소문자만 맞춘 조회 키. */
+const keyOf = (s: string) => s.trim().toLowerCase();
+/** "이름 - 칭호" 를 "이름 - 칭호" / "이름, 칭호" 두 키로. */
+const addKeys = (map: Map<string, string>, en: string, ko: string) => {
+  map.set(keyOf(en), ko);
+  map.set(keyOf(en.replace(" - ", ", ")), ko);
+};
+
+/** 스냅샷에서 영문 full name → 공식 한글 full name 맵을 만든다. */
+function buildMap(): Map<string, string> {
+  const map = new Map<string, string>();
+  let snapshot: { en?: RawCard[]; ko?: RawCard[] };
   try {
-    const file = path.join(process.cwd(), "data", "cards-ko.json");
-    const parsed = JSON.parse(readFileSync(file, "utf8")) as { map?: KoMap };
-    KO = parsed.map ?? {};
+    snapshot = JSON.parse(
+      readFileSync(path.join(process.cwd(), "data", "cards.json"), "utf8"),
+    ) as { en?: RawCard[]; ko?: RawCard[] };
   } catch {
-    KO = {};
+    return map;
   }
+  const en = snapshot.en ?? [];
+  const koById = new Map((snapshot.ko ?? []).map((c) => [c.id, c]));
+
+  // 레전드는 name 이 칭호뿐이라 챔피언 태그(tags[0])의 한글명이 따로 필요하다.
+  const championKo = new Map<string, string>();
+  for (const c of en) {
+    const isChampionUnit = (c.cardType?.superType ?? []).some((t) => t.id === "champion");
+    const tag = c.tags?.tags?.[0];
+    const koName = koById.get(c.id)?.name;
+    if (!isChampionUnit || !tag || !koName || !isHangul(koName) || championKo.has(tag)) continue;
+    championKo.set(tag, koName);
+  }
+
+  for (const c of en) {
+    const koRaw = koById.get(c.id);
+    if (!koRaw) continue;
+    const isLegend = (c.cardType?.type ?? []).some((t) => t.id === "legend");
+    const tag = c.tags?.tags?.[0];
+
+    let enName = c.name?.trim();
+    let koName = koRaw.name?.trim();
+    if (!enName || !koName) continue;
+
+    if (isLegend && tag) {
+      enName = `${tag} - ${c.name?.trim() ?? tag}`;
+      const tagKo = championKo.get(tag);
+      koName = tagKo ? `${tagKo} - ${koRaw.name?.trim() ?? tagKo}` : (koRaw.name?.trim() ?? "");
+    } else if (c.subtitle) {
+      enName = `${enName} - ${c.subtitle}`;
+      const subKo = koRaw.subtitle?.trim();
+      if (subKo && isHangul(subKo)) koName = `${koName} - ${subKo}`;
+    }
+
+    if (!isHangul(koName)) continue;
+    addKeys(map, enName, koName);
+  }
+  return map;
+}
+
+function koMap(): Map<string, string> {
+  if (!KO) KO = buildMap();
   return KO;
 }
 
@@ -46,11 +111,7 @@ export function koCardName(enName: string | null | undefined): string {
   if (!enName) return "";
   const map = koMap();
   const [base, treatment] = splitTreatment(enName);
-  const lower = base.toLowerCase();
-  const hit =
-    map[lower]?.n ??
-    map[lower.replace(", ", " - ")]?.n ?? // "Ahri, Nine-Tailed Fox" → "ahri - nine-tailed fox"
-    map[lower.replace(",", " -")]?.n;
+  const hit = map.get(keyOf(base));
   if (!hit) return enName;
   if (treatment) {
     const t = TREATMENT_KO[treatment.toLowerCase()] ?? treatment;
