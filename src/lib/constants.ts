@@ -167,6 +167,7 @@ export const NAV_PRIMARY: readonly {
     external: true,
     children: [
       { href: "/origins-sim.html", label: "오리진 언박싱" },
+      { href: "/spiritforged-sim.html", label: "스피릿포지드 언박싱" },
       { href: "/nexus-promo-sim.html", label: "넥서스 나이트 프로모" },
     ],
   },

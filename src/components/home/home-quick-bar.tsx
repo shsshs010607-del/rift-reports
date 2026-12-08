@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Layers, LayoutGrid, Target, TrendingUp } from "lucide-react";
+import { ArrowUpRight, Layers, LayoutGrid, Sparkles, Target, TrendingUp } from "lucide-react";
 
 import { HomeCardSearch } from "@/components/home/home-card-search";
 import { cn } from "@/lib/utils";
@@ -32,6 +32,15 @@ export function HomeQuickBar() {
               <ArrowUpRight className="h-3.5 w-3.5 opacity-70 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           ))}
+          {/* 2탄 스피릿포지드 언박싱 — 신규 세트라 눈에 띄게. */}
+          <a
+            href="/spiritforged-sim.html"
+            className="group inline-flex items-center gap-2 rounded-lg border border-tertiary/40 bg-tertiary/5 px-3.5 py-2 text-label-md font-bold text-tertiary transition hover:border-tertiary/70"
+          >
+            <Sparkles className="h-4 w-4" />
+            2탄 언박싱
+            <ArrowUpRight className="h-3.5 w-3.5 opacity-70 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
           <a
             href={SIM_KR}
             target="_blank"
