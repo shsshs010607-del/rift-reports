@@ -3,7 +3,6 @@ import Image from "next/image";
 import { ArrowRight, Layers, LayoutGrid, Package, TrendingUp, Wallet, Wand2, Newspaper, ExternalLink } from "lucide-react";
 
 import { CarouselClient } from "@/components/home/carousel-client";
-import { T1EditionBanner } from "@/components/home/t1-edition-banner";
 import { getLatestReports } from "@/lib/queries";
 import { fmtKstDate } from "@/lib/datetime";
 import type { Report } from "@/lib/types/database";
@@ -22,7 +21,6 @@ export async function HomeHeroCarousel() {
       <IntroSlide />
       <MbtiSlide />
       <CollectionValueSlide />
-      <T1EditionBanner />
       <ToolsSlide />
     </CarouselClient>
   );
