@@ -3,10 +3,12 @@
 import { useMemo, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   Bookmark,
   Check,
+  ChevronDown,
   Copy,
   Heart,
   Layers,
@@ -17,9 +19,11 @@ import {
 
 import { CARD_DOMAINS, CARD_SETS } from "@/lib/constants";
 import { normLegend } from "@/lib/legend-name";
+import { parseDeckCodeRefs } from "@/lib/deck/deck-code";
 import type { MetaDeckView } from "@/lib/meta-decks";
 import { deleteMetaDeck } from "@/app/admin/actions";
 import { saveDeck } from "@/lib/actions/decks";
+import { useIsStaff } from "@/lib/use-is-staff";
 import { cn } from "@/lib/utils";
 
 const SET_LABEL = Object.fromEntries(CARD_SETS.map((s) => [s.code, s.label]));
@@ -27,31 +31,36 @@ const SET_LABEL = Object.fromEntries(CARD_SETS.map((s) => [s.code, s.label]));
 const DOMAIN = Object.fromEntries(CARD_DOMAINS.map((d) => [d.slug, d]));
 const shortLegend = (name: string | null) => (name ?? "").split(/[,–-]/)[0].trim() || "레전드";
 
+/** 카드 ref(A299) → 미리보기용 이름·타입. 서버가 덱에 쓰인 카드만 골라 넘긴다. */
+export type DeckCardIndex = Record<string, { n: string; t: string }>;
+
 export function MetaDeckBrowser({
   decks,
   images,
-  initialLegend,
-  isStaff = false,
+  cardIndex,
 }: {
   decks: MetaDeckView[];
   images: Record<string, string>;
-  initialLegend?: string;
-  isStaff?: boolean;
+  cardIndex: DeckCardIndex;
 }) {
+  const params = useSearchParams();
+  const isStaff = useIsStaff();
   const [list, setList] = useState(decks);
+
   const legends = useMemo(() => {
     const m = new Map<string, number>();
     for (const d of list) if (d.legend_name) m.set(d.legend_name, (m.get(d.legend_name) ?? 0) + 1);
     return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   }, [list]);
 
-  // initialLegend(영문명 등)를 정규화 매칭으로 실제 legend_name 에 대응
-  const matchedInitial = useMemo(() => {
-    if (!initialLegend) return null;
-    const k = normLegend(initialLegend);
+  // ?legend=Kai'Sa 같은 유입(리포트·티어에서 링크)을 정규화 매칭으로 실제 legend_name 에 대응.
+  const initialLegend = useMemo(() => {
+    const raw = params.get("legend");
+    if (!raw) return null;
+    const k = normLegend(raw);
     const first2 = k.split(" ").slice(0, 2).join(" ");
     return legends.find(([n]) => normLegend(n) === k || normLegend(n).startsWith(first2))?.[0] ?? null;
-  }, [initialLegend, legends]);
+  }, [params, legends]);
 
   // 덱들이 쓰는 확장팩 목록 (CARD_SETS 순서, 실제 등장하는 것만) + 각 개수
   const setCounts = useMemo(() => {
@@ -60,7 +69,7 @@ export function MetaDeckBrowser({
     return CARD_SETS.map((s) => [s.code, m.get(s.code) ?? 0] as const).filter(([, n]) => n > 0);
   }, [list]);
 
-  const [legend, setLegend] = useState<string | null>(matchedInitial);
+  const [legend, setLegend] = useState<string | null>(initialLegend);
   const [set, setSet] = useState<string | null>(null);
   const [tourneyOnly, setTourneyOnly] = useState(false);
   const [deleting, startDelete] = useTransition();
@@ -158,6 +167,8 @@ export function MetaDeckBrowser({
               priority={i < 6}
               deck={d}
               img={d.legend_ref ? images[d.legend_ref] : undefined}
+              cardIndex={cardIndex}
+              showTourneyBadge={!tourneyOnly}
               onDelete={isStaff ? () => onDelete(d) : undefined}
               deleting={deleting}
             />
@@ -168,12 +179,19 @@ export function MetaDeckBrowser({
   );
 }
 
+/**
+ * 가로 스크롤 칩 줄. 예전에는 오른쪽이 그냥 잘려서 "OGS 프루빙 그라운…" 처럼
+ * 글자가 끊긴 채로 보였다 — 양 끝 페이드를 넣어 스크롤 가능하다는 걸 보이게 하고,
+ * 넓은 화면에서는 두 줄로 접어 전부 보이게 한다.
+ */
 function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-2">
-      <span className="shrink-0 text-label-sm font-bold text-ink-soft">{label}</span>
-      <div className="-mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {children}
+    <div className="flex items-start gap-2">
+      <span className="shrink-0 pt-1.5 text-label-sm font-bold text-ink-soft">{label}</span>
+      <div className="relative min-w-0 flex-1">
+        <div className="flex flex-wrap gap-1.5 sm:flex-nowrap sm:overflow-x-auto sm:pb-1 sm:[scrollbar-width:none] sm:[mask-image:linear-gradient(to_right,transparent,black_10px,black_calc(100%-18px),transparent)] sm:[&::-webkit-scrollbar]:hidden">
+          {children}
+        </div>
       </div>
     </div>
   );
@@ -207,6 +225,8 @@ function LegendChip({
 function DeckCard({
   deck,
   img,
+  cardIndex,
+  showTourneyBadge,
   onDelete,
   deleting,
   priority,
@@ -215,10 +235,14 @@ function DeckCard({
   priority?: boolean;
   deck: MetaDeckView;
   img?: string;
+  cardIndex: DeckCardIndex;
+  showTourneyBadge: boolean;
   onDelete?: () => void;
   deleting?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
+  const [open, setOpen] = useState(false);
+
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(deck.deck_code);
@@ -242,113 +266,179 @@ function DeckCard({
     });
   };
 
+  // 덱 코드 → 카드 ref. 이름은 서버가 덱에 쓰인 카드만 골라 넘긴 cardIndex 에서 찾는다.
+  const parsed = useMemo(() => parseDeckCodeRefs(deck.deck_code), [deck.deck_code]);
+  const nameOf = (ref: string) => cardIndex[ref]?.n ?? ref;
+  const mainCount = parsed?.main.reduce((n, e) => n + e.qty, 0) ?? 0;
+
   return (
-    <div className="flex overflow-hidden rounded-2xl border border-line/70 bg-card">
-      {/* 레전드 아트 */}
-      <div className="relative w-[84px] shrink-0 bg-subcanvas sm:w-[104px]">
-        {img ? (
-          <Image
-            src={img}
-            alt=""
-            fill
-            sizes="104px"
-            priority={priority}
-            className="object-cover object-[50%_18%]"
-          />
-        ) : (
-          <div className="absolute inset-0 grid place-items-center">
-            <span className="flex gap-1">
+    <div className="flex flex-col overflow-hidden rounded-2xl border border-line/70 bg-card">
+      <div className="flex">
+        {/* 레전드 아트 */}
+        <div className="relative w-[84px] shrink-0 bg-subcanvas sm:w-[104px]">
+          {img ? (
+            <Image
+              src={img}
+              alt=""
+              fill
+              sizes="104px"
+              priority={priority}
+              className="object-cover object-[50%_18%]"
+            />
+          ) : (
+            <div className="absolute inset-0 grid place-items-center">
+              <span className="flex gap-1">
+                {deck.domains.map((dm) => (
+                  <span
+                    key={dm}
+                    className="h-3 w-3 rounded-full"
+                    style={{ backgroundColor: DOMAIN[dm]?.color ?? "#888" }}
+                  />
+                ))}
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* 정보 */}
+        <div className="flex min-w-0 flex-1 flex-col p-3">
+          <div className="flex items-start gap-1.5">
+            {showTourneyBadge && deck.is_tournament && (
+              <span className="mt-0.5 inline-flex shrink-0 items-center gap-0.5 rounded bg-amber-500/15 px-1 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
+                <Trophy className="h-2.5 w-2.5" />
+                대회
+              </span>
+            )}
+            <h3 className="line-clamp-2 text-body-md font-bold leading-snug text-ink">{deck.name}</h3>
+          </div>
+
+          <div className="mt-1.5 flex items-center gap-1.5 text-[12px] text-ink-soft">
+            <span className="flex shrink-0 gap-0.5">
               {deck.domains.map((dm) => (
                 <span
                   key={dm}
-                  className="h-3 w-3 rounded-full"
+                  className="h-2 w-2 rounded-full"
                   style={{ backgroundColor: DOMAIN[dm]?.color ?? "#888" }}
                 />
               ))}
             </span>
+            <span className="truncate font-semibold text-ink">{shortLegend(deck.legend_name)}</span>
+          </div>
+
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-ink-soft">
+            {deck.author_name && <span className="truncate">{deck.author_name}</span>}
+            <span className="inline-flex items-center gap-0.5 text-coral">
+              <Heart className="h-3 w-3 fill-coral" />
+              {deck.likes}
+            </span>
+            <span className="inline-flex items-center gap-0.5">
+              <Layers className="h-3 w-3" />
+              {deck.card_count}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* 덱 구성 — 예전에는 시뮬레이터로 넘어가야만 덱 내용을 볼 수 있었다. */}
+      <div className="border-t border-line/60 px-3 py-2">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="flex w-full items-center justify-between gap-2 text-left text-label-sm font-bold text-ink-soft transition hover:text-primary-strong"
+        >
+          <span className="truncate">
+            {parsed
+              ? `덱 구성 · 주 덱 ${mainCount}장${parsed.side.length ? ` · 사이드 ${parsed.side.reduce((n, e) => n + e.qty, 0)}장` : ""}`
+              : "덱 구성"}
+          </span>
+          <ChevronDown className={cn("h-4 w-4 shrink-0 transition", open && "rotate-180")} />
+        </button>
+
+        {open && parsed && (
+          <div className="mt-2 flex flex-col gap-2 text-[13px] leading-relaxed text-ink-soft">
+            <div className="flex flex-wrap gap-x-3 gap-y-1">
+              {parsed.legendRef && (
+                <span>
+                  <b className="text-ink">전설</b> {nameOf(parsed.legendRef)}
+                </span>
+              )}
+              {parsed.championRef && (
+                <span>
+                  <b className="text-ink">챔피언</b> {nameOf(parsed.championRef)}
+                </span>
+              )}
+            </div>
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-0.5 sm:grid-cols-3">
+              {parsed.main.map((e) => (
+                <li key={e.ref} className="truncate">
+                  <span className="font-mono text-[11px] text-ink-soft/70">{e.qty}×</span>{" "}
+                  {nameOf(e.ref)}
+                </li>
+              ))}
+            </ul>
+            {parsed.side.length > 0 && (
+              <div>
+                <p className="font-bold text-ink">사이드덱</p>
+                <ul className="grid grid-cols-2 gap-x-3 gap-y-0.5 sm:grid-cols-3">
+                  {parsed.side.map((e) => (
+                    <li key={e.ref} className="truncate">
+                      <span className="font-mono text-[11px] text-ink-soft/70">{e.qty}×</span>{" "}
+                      {nameOf(e.ref)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         )}
       </div>
 
-      {/* 정보 */}
-      <div className="flex min-w-0 flex-1 flex-col p-3">
-        <div className="flex items-start gap-1.5">
-          {deck.is_tournament && (
-            <span className="mt-0.5 inline-flex shrink-0 items-center gap-0.5 rounded bg-amber-500/15 px-1 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
-              <Trophy className="h-2.5 w-2.5" />
-              대회
-            </span>
+      {/* 액션 */}
+      <div className="mt-auto flex items-center gap-1.5 border-t border-line/60 p-2.5">
+        <Link
+          href={`/deck-simulator?d=${encodeURIComponent(deck.deck_code)}`}
+          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-3 py-2 text-label-sm font-bold text-white transition hover:bg-primary-container"
+        >
+          덱 열기 <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+        <button
+          type="button"
+          onClick={copy}
+          title="덱 코드 복사"
+          aria-label="덱 코드 복사"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line text-ink-soft transition hover:border-primary/40 hover:text-ink"
+        >
+          {copied ? <Check className="h-4 w-4 text-emerald" /> : <Copy className="h-4 w-4" />}
+        </button>
+        <button
+          type="button"
+          onClick={save}
+          disabled={saving}
+          title="내 덱에 저장"
+          aria-label="내 덱에 저장"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line text-ink-soft transition hover:border-primary/40 hover:text-ink disabled:opacity-50"
+        >
+          {saving ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : saved ? (
+            <Check className="h-4 w-4 text-emerald" />
+          ) : (
+            <Bookmark className="h-4 w-4" />
           )}
-          <h3 className="line-clamp-2 text-body-md font-bold leading-snug text-ink">{deck.name}</h3>
-        </div>
-
-        <div className="mt-1.5 flex items-center gap-1.5 text-[12px] text-ink-soft">
-          <span className="flex shrink-0 gap-0.5">
-            {deck.domains.map((dm) => (
-              <span
-                key={dm}
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: DOMAIN[dm]?.color ?? "#888" }}
-              />
-            ))}
-          </span>
-          <span className="truncate font-semibold text-ink">{shortLegend(deck.legend_name)}</span>
-        </div>
-
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-ink-soft">
-          {deck.author_name && <span className="truncate">{deck.author_name}</span>}
-          <span className="inline-flex items-center gap-0.5 text-coral">
-            <Heart className="h-3 w-3 fill-coral" />
-            {deck.likes}
-          </span>
-          <span className="inline-flex items-center gap-0.5">
-            <Layers className="h-3 w-3" />
-            {deck.card_count}
-          </span>
-        </div>
-
-        <div className="mt-2.5 flex items-center gap-1.5">
-          <Link
-            href={`/deck-simulator?d=${encodeURIComponent(deck.deck_code)}`}
-            className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-3 py-2 text-label-sm font-bold text-white transition hover:bg-primary-container"
-          >
-            시뮬레이터로 열기 <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+        </button>
+        {onDelete && (
           <button
             type="button"
-            onClick={copy}
-            title="덱 코드 복사"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line text-ink-soft transition hover:border-primary/40 hover:text-ink"
+            onClick={onDelete}
+            disabled={deleting}
+            title="메타 덱 삭제 (운영진)"
+            aria-label="메타 덱 삭제"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line text-ink-soft transition hover:border-error/50 hover:bg-error/10 hover:text-error disabled:opacity-40"
           >
-            {copied ? <Check className="h-4 w-4 text-emerald" /> : <Copy className="h-4 w-4" />}
+            <Trash2 className="h-4 w-4" />
           </button>
-          <button
-            type="button"
-            onClick={save}
-            disabled={saving}
-            title="내 덱에 저장"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line text-ink-soft transition hover:border-primary/40 hover:text-ink disabled:opacity-50"
-          >
-            {saving ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : saved ? (
-              <Check className="h-4 w-4 text-emerald" />
-            ) : (
-              <Bookmark className="h-4 w-4" />
-            )}
-          </button>
-          {onDelete && (
-            <button
-              type="button"
-              onClick={onDelete}
-              disabled={deleting}
-              title="메타 덱 삭제 (운영진)"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line text-ink-soft transition hover:border-error/50 hover:bg-error/10 hover:text-error disabled:opacity-40"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          )}
-        </div>
+        )}
       </div>
     </div>
   );
