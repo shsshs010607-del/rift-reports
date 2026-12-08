@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Search, ArrowUp, ArrowDown, ChevronLeft, ChevronRight } from "lucide-react";
-import type { PriceRow } from "@/lib/prices";
+import type { PriceBoardRow } from "@/lib/prices";
 import type { FxRate } from "@/lib/fx";
 import { PRINT_LANGUAGES } from "@/lib/constants";
 import { deltaUsd, fmtKrw, fmtKrwSigned, fmtPct, fmtUsd } from "@/lib/money";
@@ -28,7 +28,7 @@ const PER_PAGE = 10;
 // 시그니처(수집번호에 "*") · 오버넘버(세트 장수를 넘는 수집번호, 예: "303/298").
 // "시그니처·오버넘버" 태그로 켜고 끈다.
 const OVERNUMBERED_RE = /overnumbered|오버넘버/i;
-function isSpecial(r: PriceRow): boolean {
+function isSpecial(r: PriceBoardRow): boolean {
   const number = r.print?.number ?? "";
   if (number.includes("*")) return true; // 시그니처
   if (OVERNUMBERED_RE.test(r.print?.rarity ?? "") || OVERNUMBERED_RE.test(r.print?.art_variant ?? "")) {
@@ -42,7 +42,7 @@ function isSpecial(r: PriceRow): boolean {
  * 카드 시세표 — 검색·세트·정렬 + 페이지네이션.
  * 행을 누르면 /trading/cards/[printId] 상세로 이동.
  */
-export function PriceBoard({ rows, fx }: { rows: PriceRow[]; fx: FxRate }) {
+export function PriceBoard({ rows, fx }: { rows: PriceBoardRow[]; fx: FxRate }) {
   const [q, setQ] = useState("");
   const [set, setSet] = useState("");
   const [sort, setSort] = useState<SortKey>("price");
@@ -74,19 +74,19 @@ export function PriceBoard({ rows, fx }: { rows: PriceRow[]; fx: FxRate }) {
       const n = Number(v);
       return Number.isFinite(n) ? n : 0;
     };
-    const delta = (r: PriceRow) => {
+    const delta = (r: PriceBoardRow) => {
       const mp = num(r.market_price);
       const p = num(r.change_7d);
       if (!mp || !p || p <= -100) return 0; // -100% 이하 → 0 나눗셈 방지
       return deltaUsd(mp, p);
     };
-    const primary = (a: PriceRow, b: PriceRow) => {
+    const primary = (a: PriceBoardRow, b: PriceBoardRow) => {
       if (sort === "change") return delta(a) - delta(b);
       if (sort === "changePct") return num(a.change_7d) - num(b.change_7d);
       return num(a.market_price) - num(b.market_price);
     };
     // 동점(같은 값)은 방향과 무관하게 이름→id 순으로 고정 — 목록이 매번 뒤바뀌지 않도록.
-    const key = (r: PriceRow) => r.print?.ko_name || r.print?.name || "";
+    const key = (r: PriceBoardRow) => r.print?.ko_name || r.print?.name || "";
     return [...filtered].sort((a, b) => {
       const p = primary(a, b);
       if (p !== 0 && Number.isFinite(p)) return dir * p;
