@@ -8,6 +8,7 @@ import { CardResultList } from "@/components/cards/card-result-list";
 import { CardFilterBar } from "@/components/cards/card-filter-bar";
 import { CardSortBar } from "@/components/cards/card-sort-bar";
 import { CardsQueryView } from "@/components/cards/cards-query-view";
+import { CoupangPick } from "@/components/partner/coupang-pick";
 import { getCardService } from "@/lib/services/cardService";
 import { getPriceIndex } from "@/lib/prices";
 import { getUsdKrw } from "@/lib/fx";
@@ -112,6 +113,9 @@ export default async function CardsPage() {
           <CardsQueryView priceByNumber={priceByNumber} />
         </Suspense>
       </div>
+
+      {/* 쿠팡 파트너스 — 목록 맨 아래 한 줄. 필터 URL 에서도 그대로 보이게 격자 밖에 둔다. */}
+      <CoupangPick className="mt-10" />
     </div>
   );
 }
