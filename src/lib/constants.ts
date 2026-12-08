@@ -310,8 +310,9 @@ export const CARD_TYPES = [
  * 대기 중(미지원, 아직 공식 한글 없음): UNL 언리쉬드 · VEN 벤데타 · RAD 레디언스 · OPP/PR/JDG 프로모
  */
 export const CARD_SETS = [
-  { code: "OGN", label: "오리진스", name: "Origins" },
-  { code: "OGS", label: "프루빙 그라운드", name: "Origins: Proving Grounds" },
+  // label 은 playriftbound 공식 한글 세트명(ko-kr 갤러리): "오리진 - 주 세트" / "오리진 - 증명의 전장".
+  { code: "OGN", label: "오리진", name: "Origins" },
+  { code: "OGS", label: "증명의 전장", name: "Origins: Proving Grounds" },
   { code: "SFD", label: "스피릿포지드", name: "Spiritforged" },
 ] as const;
 
