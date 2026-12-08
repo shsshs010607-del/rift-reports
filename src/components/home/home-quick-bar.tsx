@@ -11,9 +11,6 @@ const QUICK_LINKS = [
   { href: "/trading", label: "카드 시세", icon: TrendingUp },
 ];
 
-/** 외부 사이트 — 한국어 온라인 대전 시뮬레이터(비공식 팬 프로젝트). */
-const SIM_KR = "https://riftboundsimkr.duckdns.org/";
-
 /** 캐러셀 아래 별도 줄 — 카드 검색 + 게임 정보 바로가기. */
 export function HomeQuickBar() {
   return (
@@ -39,16 +36,6 @@ export function HomeQuickBar() {
           >
             <Sparkles className="h-4 w-4" />
             2탄 언박싱
-            <ArrowUpRight className="h-3.5 w-3.5 opacity-70 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
-          <a
-            href={SIM_KR}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3.5 py-2 text-label-md font-bold text-primary-strong transition hover:border-primary/60"
-          >
-            <Layers className="h-4 w-4" />
-            한국 시뮬
             <ArrowUpRight className="h-3.5 w-3.5 opacity-70 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
         </div>

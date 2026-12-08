@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Layers, LayoutGrid, Package, TrendingUp, Wallet, Wand2, Newspaper, ExternalLink } from "lucide-react";
+import { ArrowRight, Layers, LayoutGrid, Package, TrendingUp, Wallet, Wand2, Newspaper } from "lucide-react";
 
 import { CarouselClient } from "@/components/home/carousel-client";
 import { getLatestReports } from "@/lib/queries";
@@ -269,15 +269,6 @@ function ToolsSlide() {
           >
             <Package className="h-4 w-4" />
             2탄 스피릿포지드 언박싱
-          </a>
-          <a
-            href="https://riftboundsimkr.duckdns.org/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-4 py-2 text-label-sm font-bold text-ink-soft transition hover:border-primary/40 hover:text-ink"
-          >
-            <ExternalLink className="h-4 w-4" />
-            한국 시뮬
           </a>
         </div>
       </div>
