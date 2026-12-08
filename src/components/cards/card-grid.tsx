@@ -132,8 +132,8 @@ function CardTile({
         )}
       </div>
 
-      <div className="flex items-center gap-2 p-2">
-        <span className="flex shrink-0 gap-0.5">
+      <div className="flex items-start gap-2 p-2">
+        <span className="mt-0.5 flex shrink-0 gap-0.5">
           {card.domains.length === 0 && (
             <span className="grid h-5 w-5 place-items-center rounded-full bg-line text-[9px] font-bold text-white">
               무
@@ -153,22 +153,27 @@ function CardTile({
           ))}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-label-md font-bold text-ink transition group-hover:text-primary-strong">
-            {ko.name}
+          <span className="flex items-baseline gap-1.5">
+            <span className="truncate text-label-md font-bold text-ink transition group-hover:text-primary-strong">
+              {ko.name}
+            </span>
+            {price != null && (
+              <span className="ml-auto shrink-0 text-label-sm font-bold text-primary-strong">
+                {fmtWon(price)}
+              </span>
+            )}
           </span>
-          <span className="flex items-center gap-1 truncate text-label-sm text-ink-soft">
+          {/* 카드 번호 칩 + 타입 — 모바일 2열 폭에서도 잘리지 않게 줄바꿈 허용 */}
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-label-sm text-ink-soft">
             <span className="rounded bg-subcanvas px-1 py-px font-mono text-[10px] text-ink-soft ring-1 ring-line">
               {num ?? card.setCode}
             </span>
-            <span className="truncate">
+            <span className="min-w-0 truncate">
               {TYPE_LABEL.get(card.type) ?? card.type}
               {typeof card.power === "number" && ` · ⚔ ${card.power}`}
             </span>
           </span>
         </span>
-        {price != null && (
-          <span className="shrink-0 text-label-sm font-bold text-primary-strong">{fmtWon(price)}</span>
-        )}
       </div>
     </button>
   );
