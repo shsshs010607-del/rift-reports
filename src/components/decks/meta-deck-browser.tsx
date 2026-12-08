@@ -1,9 +1,8 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   Bookmark,
@@ -43,7 +42,6 @@ export function MetaDeckBrowser({
   images: Record<string, string>;
   cardIndex: DeckCardIndex;
 }) {
-  const params = useSearchParams();
   const isStaff = useIsStaff();
   const [list, setList] = useState(decks);
 
@@ -53,14 +51,19 @@ export function MetaDeckBrowser({
     return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   }, [list]);
 
-  // ?legend=Kai'Sa 같은 유입(리포트·티어에서 링크)을 정규화 매칭으로 실제 legend_name 에 대응.
+  // ?legend=Kai'Sa 같은 유입(리포트·티어에서 링크)용 — useSearchParams 를 쓰면 덱 목록이
+  // CSR 로 밀려 정적 HTML 이 비므로, 마운트 후 window.location 에서 한 번만 읽는다.
+  const [urlLegend, setUrlLegend] = useState<string | null>(null);
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get("legend");
+    if (raw) setUrlLegend(raw);
+  }, []);
   const initialLegend = useMemo(() => {
-    const raw = params.get("legend");
-    if (!raw) return null;
-    const k = normLegend(raw);
+    if (!urlLegend) return null;
+    const k = normLegend(urlLegend);
     const first2 = k.split(" ").slice(0, 2).join(" ");
     return legends.find(([n]) => normLegend(n) === k || normLegend(n).startsWith(first2))?.[0] ?? null;
-  }, [params, legends]);
+  }, [urlLegend, legends]);
 
   // 덱들이 쓰는 확장팩 목록 (CARD_SETS 순서, 실제 등장하는 것만) + 각 개수
   const setCounts = useMemo(() => {
@@ -69,11 +72,16 @@ export function MetaDeckBrowser({
     return CARD_SETS.map((s) => [s.code, m.get(s.code) ?? 0] as const).filter(([, n]) => n > 0);
   }, [list]);
 
-  const [legend, setLegend] = useState<string | null>(initialLegend);
+  const [legend, setLegend] = useState<string | null>(null);
   const [set, setSet] = useState<string | null>(null);
   const [tourneyOnly, setTourneyOnly] = useState(false);
   const [deleting, startDelete] = useTransition();
   const [err, setErr] = useState<string | null>(null);
+
+  // URL 로 들어온 레전드가 있으면 (처음 한 번) 필터를 맞춘다.
+  useEffect(() => {
+    if (initialLegend) setLegend(initialLegend);
+  }, [initialLegend]);
 
   const shown = list.filter(
     (d) =>
