@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 
 import { PageHeading } from "@/components/ui/page-heading";
 import { MetaDeckBrowser, type DeckCardIndex } from "@/components/decks/meta-deck-browser";
+import { CoupangPick } from "@/components/partner/coupang-pick";
 import { getMetaDecks, type MetaDeckView } from "@/lib/meta-decks";
 import { getCardService } from "@/lib/services/cardService";
 import { buildDeckRefMaps } from "@/lib/deck/deck-code";
@@ -10,7 +11,7 @@ import { resolveCardText } from "@/lib/types/card";
 
 export const metadata: Metadata = {
   title: "메타 덱",
-  description: "한국 스탠다드(OGN·OGS) 카드풀 대회 덱리스트 모음. 덱 시뮬레이터로 바로 열어볼 수 있습니다.",
+  description: "한국 스탠다드(OGN·OGS·SFD) 카드풀 대회 덱리스트 모음. 덱 시뮬레이터로 바로 열어볼 수 있습니다.",
   alternates: { canonical: "/decks" },
 };
 
@@ -67,7 +68,7 @@ export default async function DecksPage() {
     <div>
       <PageHeading
         title="메타 덱"
-        description="한국 스탠다드(OGN·OGS) 카드풀에 맞는 대회 덱리스트. 덱 구성을 펼쳐 보고 시뮬레이터로 바로 열 수 있습니다."
+        description="한국 스탠다드(OGN·OGS·SFD) 카드풀에 맞는 대회 덱리스트. 덱 구성을 펼쳐 보고 시뮬레이터로 바로 열 수 있습니다."
       />
 
       {decks.length === 0 ? (
@@ -81,6 +82,8 @@ export default async function DecksPage() {
           <MetaDeckBrowser decks={decks} images={images} cardIndex={index} />
         </Suspense>
       )}
+
+      <CoupangPick className="mt-10" />
     </div>
   );
 }
