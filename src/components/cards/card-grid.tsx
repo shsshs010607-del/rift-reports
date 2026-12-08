@@ -41,7 +41,8 @@ export function CardGrid({
     <>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {cards.map((card, i) => (
-          <li key={card.id}>
+          // 전장(가로) 카드는 두 칸을 써서 카드 원본 비율 그대로 보여준다.
+          <li key={card.id} className={card.orientation === "landscape" ? "col-span-2" : undefined}>
             <CardTile card={card} onOpen={() => setIndex(i)} priceByNumber={priceByNumber} priority={i < 4} />
           </li>
         ))}
@@ -101,6 +102,7 @@ function CardTile({
           card={card}
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           priority={priority}
+          wideFrame
           className="!rounded-none transition duration-300 group-hover:scale-[1.04]"
         />
         {/* 호버 시 카드 위로 흐르는 광택 */}

@@ -29,6 +29,7 @@ export function LocalizedCard({
   className,
   sizes = "320px",
   priority,
+  wideFrame = false,
 }: {
   card: Card;
   locale?: "ko" | "en";
@@ -36,6 +37,11 @@ export function LocalizedCard({
   className?: string;
   sizes?: string;
   priority?: boolean;
+  /**
+   * 가로(전장) 카드를 세로 프레임에 넣으면 위아래가 크게 비어 잘린 것처럼 보인다.
+   * 이 값이 true 면 세로 비율 대신 카드 원본 비율(7:5) 프레임을 쓴다.
+   */
+  wideFrame?: boolean;
 }) {
   const printing = printingId
     ? card.printings.find((p) => p.id === printingId)
@@ -61,10 +67,11 @@ export function LocalizedCard({
             .join(", ")})`;
 
   const isLandscape = card.orientation === "landscape";
+  const wide = wideFrame && isLandscape;
 
   return (
     <div
-      className={`relative aspect-[744/1039] overflow-hidden rounded-[4.5%] bg-subcanvas ${className ?? ""}`}
+      className={`relative overflow-hidden rounded-[4.5%] bg-subcanvas ${wide ? "aspect-[7/5]" : "aspect-[744/1039]"} ${className ?? ""}`}
       style={{ containerType: "inline-size" }}
     >
       {img ? (
@@ -73,7 +80,7 @@ export function LocalizedCard({
           alt={card.localization.en.name}
           fill
           sizes={sizes}
-          className={isLandscape ? "object-contain" : "object-cover"}
+          className={isLandscape ? (wide ? "object-cover" : "object-contain") : "object-cover"}
           priority={priority}
         />
       ) : (

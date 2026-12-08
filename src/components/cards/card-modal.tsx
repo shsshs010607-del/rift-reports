@@ -154,6 +154,7 @@ export function CardModal({
             locale={locale}
             printingId={printingId}
             sizes="300px"
+            wideFrame
             priority
           />
           {card.printings.length > 1 && (
