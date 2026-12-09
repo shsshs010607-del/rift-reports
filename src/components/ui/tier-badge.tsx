@@ -13,7 +13,7 @@ export function TierHeader({ tier }: { tier: Tier }) {
   return (
     <div
       className={cn(
-        "grid h-full min-h-[72px] w-14 shrink-0 place-items-center rounded-xl font-display text-headline-md font-extrabold text-white sm:w-20",
+        "grid h-full min-h-[72px] w-14 shrink-0 place-items-center rounded-md font-display text-headline-md font-extrabold sm:w-16",
         s.headerBg,
       )}
     >
