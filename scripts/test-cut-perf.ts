@@ -24,5 +24,5 @@ const r = runCutSimulation(
 console.log("ms", Date.now() - t0);
 console.log("cutProb", r.cutProbability.toFixed(3));
 console.log("cutPoints", r.cutPoints);
-console.log("outcomes", r.outcomeTable.map((o) => `${o.remainingWins}-${o.remainingLosses}: ${(o.inRate * 100).toFixed(1)}%`));
+console.log("outcomes", r.outcomeTable.map((o) => `+${o.remainingPoints} (=${o.finalPoints}): ${(o.inRate * 100).toFixed(1)}%`));
 console.log("tiebreak", r.tiebreak);
