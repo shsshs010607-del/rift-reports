@@ -1,4 +1,12 @@
-export type NavItem = { href: string; label: string; labelEn: string; desc?: string; descEn?: string };
+export type NavItem = {
+  href: string;
+  label: string;
+  labelEn: string;
+  desc?: string;
+  descEn?: string;
+  /** 드롭다운에서 이 항목 앞에 구분선을 넣는다(같은 메뉴 안의 다른 성격 묶음). */
+  divider?: boolean;
+};
 export type NavGroup = { label: string; labelEn: string; items: readonly NavItem[] };
 
 /**
@@ -13,11 +21,14 @@ export const STATIC_SIM_PAGES: readonly string[] = [
   "/sim/mbti",
 ];
 
-/** 상단바 — 같은 기능끼리 묶은 메뉴. href 가 ".html" 이거나 STATIC_SIM_PAGES 면 새 탭. */
+/**
+ * 상단바 — 큰 메뉴 4개. 라벨은 짧게(2~4자) 유지만 하고, 세부 페이지는
+ * 드롭다운에 그대로 남긴다. href 가 ".html" 이거나 STATIC_SIM_PAGES 면 새 탭.
+ */
 export const NAV_GROUPS: readonly NavGroup[] = [
   {
-    label: "리포트·가이드",
-    labelEn: "Reports & guides",
+    label: "가이드",
+    labelEn: "Guides",
     items: [
       { href: "/reports", label: "리포트", labelEn: "Reports", desc: "메타 분석 · 대회 후기", descEn: "Meta analysis & event recaps" },
       { href: "/rules", label: "초보자 가이드", labelEn: "Beginner guide", desc: "규칙 · 진행", descEn: "Rules & flow" },
@@ -32,19 +43,13 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { href: "/decks", label: "메타 덱", labelEn: "Meta decks", desc: "대회 덱리스트", descEn: "Tournament decklists" },
       { href: "/tiers", label: "덱 티어리스트", labelEn: "Tier list", desc: "레전드별 티어", descEn: "Tiers by legend" },
       { href: "/sim/deck", label: "덱 빌더", labelEn: "Deck builder", desc: "덱 구성 · 샘플 핸드", descEn: "Build & sample hand" },
-    ],
-  },
-  {
-    label: "컬렉션·거래",
-    labelEn: "Collection & trade",
-    items: [
-      { href: "/collection", label: "내 컬렉션", labelEn: "My collection", desc: "보유 카드 관리", descEn: "Manage your cards" },
+      { href: "/collection", label: "내 컬렉션", labelEn: "My collection", desc: "보유 카드 관리", descEn: "Manage your cards", divider: true },
       { href: "/trading", label: "트레이딩", labelEn: "Trading", desc: "시세 · 가격 추이", descEn: "Prices & trends" },
     ],
   },
   {
-    label: "도구·재미",
-    labelEn: "Tools & fun",
+    label: "도구",
+    labelEn: "Tools",
     items: [
       { href: "/sim/cut-calculator", label: "스위스 컷 계산기", labelEn: "Swiss cut calculator", desc: "컷 확률 · OMW", descEn: "Cut odds & OMW" },
       { href: "/cards/proxy", label: "프록시 출력", labelEn: "Proxy print", desc: "덱 프록시 인쇄", descEn: "Print deck proxies" },
@@ -56,7 +61,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   },
   {
     label: "매장·대회",
-    labelEn: "Stores & events",
+    labelEn: "Events",
     items: [
       { href: "/shops", label: "주변 매장", labelEn: "Local stores", desc: "카드샵 찾기", descEn: "Find card shops" },
       { href: "/tournaments", label: "다가오는 대회", labelEn: "Upcoming events", desc: "매장 대회 일정", descEn: "Store event schedule" },
@@ -65,13 +70,17 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 ];
 
 /** 언어에 맞는 메뉴 묶음. */
-export function navGroups(lang: "ko" | "en"): { label: string; items: { href: string; label: string; desc?: string }[] }[] {
+export function navGroups(lang: "ko" | "en"): {
+  label: string;
+  items: { href: string; label: string; desc?: string; divider?: boolean }[];
+}[] {
   return NAV_GROUPS.map((g) => ({
     label: lang === "en" ? g.labelEn : g.label,
     items: g.items.map((i) => ({
       href: i.href,
       label: lang === "en" ? i.labelEn : i.label,
       desc: lang === "en" ? i.descEn : i.desc,
+      divider: i.divider,
     })),
   }));
 }
