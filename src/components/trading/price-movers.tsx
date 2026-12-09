@@ -15,12 +15,15 @@ function MoverList({
   rows,
   fx,
   up,
+  lang = "ko",
 }: {
   title: string;
   rows: PriceRow[];
   fx: FxRate;
   up: boolean;
+  lang?: "ko" | "en";
 }) {
+  const en = lang === "en";
   return (
     <div className="surface note-card p-4">
       <h3 className="mb-3 flex items-center gap-1.5 font-display text-title-md text-ink">
@@ -32,7 +35,7 @@ function MoverList({
         {title}
       </h3>
       {rows.length === 0 ? (
-        <p className="py-4 text-center text-body-sm text-ink-soft">데이터 없음</p>
+        <p className="py-4 text-center text-body-sm text-ink-soft">{en ? "No data" : "데이터 없음"}</p>
       ) : (
         <ol className="flex flex-col">
           {rows.map((r, i) => {
@@ -43,7 +46,7 @@ function MoverList({
             return (
               <li key={r.id}>
                 <Link
-                  href={`/trading/cards/${r.print_id}`}
+                  href={`${en ? "/en" : ""}/trading/cards/${r.print_id}`}
                   className="flex items-center gap-3 rounded-lg px-1.5 py-2 hover:bg-subcanvas/60"
                 >
                   <span className="w-4 text-center text-label-sm text-ink-soft">{i + 1}</span>
@@ -54,10 +57,11 @@ function MoverList({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-body-md text-ink">
-                      {r.print?.ko_name || r.print?.name || "—"}
+                      {(en ? r.print?.name_en || r.print?.name : r.print?.ko_name || r.print?.name) || "—"}
                     </span>
                     <span className="block text-body-sm text-ink-soft">
-                      {r.print && `${langLabel(r.print.language)} · ${r.print.rarity ?? ""}`}
+                      {r.print &&
+                        `${en ? r.print.language?.toUpperCase() : langLabel(r.print.language)} · ${r.print.rarity ?? ""}`}
                     </span>
                   </span>
                   <span className="shrink-0 text-right">
@@ -89,21 +93,24 @@ export function PriceMovers({
   losers,
   fx,
   layout = "grid",
+  lang = "ko",
 }: {
   gainers: PriceRow[];
   losers: PriceRow[];
   fx: FxRate;
   layout?: "grid" | "stacked";
+  lang?: "ko" | "en";
 }) {
+  const en = lang === "en";
   return (
     <section>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-        <h2 className="text-title-md font-bold text-ink">시세 변동 (7일)</h2>
+        <h2 className="text-title-md font-bold text-ink">{en ? "Price moves (7d)" : "시세 변동 (7일)"}</h2>
         {layout === "grid" && <FxNote fx={fx} />}
       </div>
       <div className={layout === "stacked" ? "flex flex-col gap-4" : "grid gap-4 sm:grid-cols-2"}>
-        <MoverList title="급등 Top 5" rows={gainers} fx={fx} up />
-        <MoverList title="급락 Top 5" rows={losers} fx={fx} up={false} />
+        <MoverList title={en ? "Top 5 gainers" : "급등 Top 5"} rows={gainers} fx={fx} up lang={lang} />
+        <MoverList title={en ? "Top 5 losers" : "급락 Top 5"} rows={losers} fx={fx} up={false} lang={lang} />
       </div>
     </section>
   );

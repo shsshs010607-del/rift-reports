@@ -9,6 +9,7 @@ import type { FxRate } from "@/lib/fx";
 import { PRINT_LANGUAGES } from "@/lib/constants";
 import { deltaUsd, fmtKrw, fmtKrwSigned, fmtPct, fmtUsd } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/lib/i18n/use-lang";
 
 const langLabel = (s: string) =>
   PRINT_LANGUAGES.find((l) => l.slug === s)?.label ?? s.toUpperCase();
@@ -17,10 +18,10 @@ const pct = fmtPct;
 
 type SortKey = "price" | "change" | "changePct";
 
-const SORTS: { key: SortKey; label: string }[] = [
-  { key: "price", label: "시세" },
-  { key: "change", label: "7일 변동액" },
-  { key: "changePct", label: "7일 변동%" },
+const SORTS: { key: SortKey; label: string; labelEn: string }[] = [
+  { key: "price", label: "시세", labelEn: "Price" },
+  { key: "change", label: "7일 변동액", labelEn: "7-day change" },
+  { key: "changePct", label: "7일 변동%", labelEn: "7-day %" },
 ];
 
 const PER_PAGE = 10;
@@ -43,6 +44,9 @@ function isSpecial(r: PriceBoardRow): boolean {
  * 행을 누르면 /trading/cards/[printId] 상세로 이동.
  */
 export function PriceBoard({ rows, fx }: { rows: PriceBoardRow[]; fx: FxRate }) {
+  const lang = useLang();
+  const en = lang === "en";
+  const T = (ko: string, english: string) => (en ? english : ko);
   const [q, setQ] = useState("");
   const [set, setSet] = useState("");
   const [sort, setSort] = useState<SortKey>("price");
@@ -100,7 +104,7 @@ export function PriceBoard({ rows, fx }: { rows: PriceBoardRow[]; fx: FxRate }) 
   if (rows.length === 0) {
     return (
       <p className="rounded-2xl border border-line/70 bg-card p-8 text-center text-body-md text-ink-soft">
-        아직 시세 데이터가 없습니다. 잠시 후 다시 확인해 주세요.
+        {T("아직 시세 데이터가 없습니다. 잠시 후 다시 확인해 주세요.", "No price data yet. Please check back in a moment.")}
       </p>
     );
   }
@@ -118,13 +122,13 @@ export function PriceBoard({ rows, fx }: { rows: PriceBoardRow[]; fx: FxRate }) 
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="카드명 · 수집번호 검색"
+            placeholder={T("카드명 · 수집번호 검색", "Search name or collector number")}
             className="w-full rounded-full border border-line bg-card py-2 pl-9 pr-4 text-body-md text-ink placeholder:text-ink-soft/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
           />
         </div>
         <div className="flex flex-wrap gap-1">
           <FilterChip on={set === ""} onClick={() => setSet("")}>
-            전체
+            {T("전체", "All")}
           </FilterChip>
           {sets.map((s) => (
             <FilterChip key={s} on={set === s} onClick={() => setSet(set === s ? "" : s)}>
@@ -132,14 +136,16 @@ export function PriceBoard({ rows, fx }: { rows: PriceBoardRow[]; fx: FxRate }) 
             </FilterChip>
           ))}
           <FilterChip on={showSpecial} onClick={() => setShowSpecial((v) => !v)}>
-            {showSpecial ? "시그니처·오버넘버 ✓" : "시그니처·오버넘버"}
+            {showSpecial
+              ? T("시그니처·오버넘버 ✓", "Signature · Overnumbered ✓")
+              : T("시그니처·오버넘버", "Signature · Overnumbered")}
           </FilterChip>
         </div>
       </div>
 
       {/* 정렬 */}
       <div className="flex flex-wrap items-center gap-1 text-label-sm">
-        <span className="text-ink-soft">정렬</span>
+        <span className="text-ink-soft">{T("정렬", "Sort")}</span>
         {SORTS.map((s) => (
           <button
             key={s.key}
@@ -152,25 +158,28 @@ export function PriceBoard({ rows, fx }: { rows: PriceBoardRow[]; fx: FxRate }) 
                 : "text-ink-soft hover:bg-subcanvas hover:text-ink",
             )}
           >
-            {s.label}
+            {en ? s.labelEn : s.label}
           </button>
         ))}
         <button
           type="button"
           onClick={() => setAsc((v) => !v)}
-          aria-label={asc ? "오름차순" : "내림차순"}
+          aria-label={asc ? T("오름차순", "Ascending") : T("내림차순", "Descending")}
           className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 font-semibold text-ink-soft transition hover:bg-subcanvas hover:text-ink"
         >
           {asc ? <ArrowUp className="h-3.5 w-3.5" /> : <ArrowDown className="h-3.5 w-3.5" />}
-          {asc ? "오름차순" : "내림차순"}
+          {asc ? T("오름차순", "Asc") : T("내림차순", "Desc")}
         </button>
-        <span className="ml-auto text-ink-soft">{view.length.toLocaleString("ko-KR")}장</span>
+        <span className="ml-auto text-ink-soft">
+          {view.length.toLocaleString("en-US")}
+          {T("장", " cards")}
+        </span>
       </div>
 
       {/* 표 */}
       {shown.length === 0 ? (
         <p className="rounded-2xl border border-line/70 bg-card p-8 text-center text-body-sm text-ink-soft">
-          조건에 맞는 카드가 없습니다.
+          {T("조건에 맞는 카드가 없습니다.", "No cards match these filters.")}
         </p>
       ) : (
         <ul className="divide-y divide-line/50 overflow-hidden rounded-2xl border border-line/70 bg-card">
@@ -179,7 +188,7 @@ export function PriceBoard({ rows, fx }: { rows: PriceBoardRow[]; fx: FxRate }) 
             return (
               <li key={r.id}>
                 <Link
-                  href={`/trading/cards/${r.print_id}`}
+                  href={`${en ? "/en" : ""}/trading/cards/${r.print_id}`}
                   className="flex items-center gap-3 p-3 transition-colors hover:bg-subcanvas/50"
                 >
                   <span className="relative h-12 w-9 shrink-0 overflow-hidden rounded bg-subcanvas">
@@ -189,11 +198,11 @@ export function PriceBoard({ rows, fx }: { rows: PriceBoardRow[]; fx: FxRate }) 
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="line-clamp-2 break-keep text-body-md font-medium leading-snug text-ink sm:block sm:truncate">
-                      {r.print?.ko_name || r.print?.name || "—"}
+                      {(en ? r.print?.name_en || r.print?.name : r.print?.ko_name || r.print?.name) || "—"}
                     </span>
                     <span className="block truncate text-[13px] text-ink-soft">
                       {[
-                        r.print && langLabel(r.print.language),
+                        r.print && (en ? r.print.language?.toUpperCase() : langLabel(r.print.language)),
                         r.print?.rarity,
                         r.print?.set_code && `${r.print.set_code} ${r.print.number ?? ""}`.trim(),
                       ]
