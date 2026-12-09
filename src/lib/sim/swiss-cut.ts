@@ -68,13 +68,12 @@ export type CutCalcResult = {
   myRank: Percentiles & { top: number };
   /** 승점별 진출 확률 + 그 승점에 몰리는 평균 인원. */
   pointsTable: { points: number; inRate: number; avgPlayers: number; count: number }[];
-  /** 남은 라운드 성적(무승부 0)별 컷 확률. */
+  /** 남은 라운드에서 딴 승점별 컷 확률 (무승부·ID 포함). */
   outcomeTable: {
-    remainingWins: number;
-    remainingLosses: number;
-    finalWins: number;
-    finalLosses: number;
-    points: number;
+    /** 남은 라운드에서 추가한 승점. */
+    remainingPoints: number;
+    /** 그때 내 최종 승점. */
+    finalPoints: number;
     inRate: number;
     avgOmw: number;
     count: number;
@@ -457,9 +456,6 @@ export class CutSimulation {
     const K = input.cut;
     const lastRound = R - 1;
 
-    // 이미 모든 라운드를 치렀다면 내 전적만 반영하고 끝낸다.
-    if (P >= R) applyMyRecord(st, input);
-
     for (let r = 0; r < R; r++) {
       // 지난 라운드가 끝나면 내 전적을 입력값으로 고정한다.
       if (r === P) applyMyRecord(st, input);
@@ -480,6 +476,10 @@ export class CutSimulation {
       }
       pairAndPlay(st, input, r, isLast, cutPtsBefore, rng);
     }
+
+    // 이미 모든 라운드를 치렀다면(남은 라운드 0) 필드 라운드를 돌린 뒤
+    // 내 전적을 입력값으로 확정한다. (루프 안에서 같이 더하면 승점이 두 번 쌓인다.)
+    if (P >= R) applyMyRecord(st, input);
 
     // ── 최종 순위 계산 ──
     const maxPts = R * 3;
@@ -546,7 +546,7 @@ export class CutSimulation {
     if (inCut) pa.in++;
     this.pointsAgg.set(myPts, pa);
 
-    const key = `${st.myRemW}-${st.myRemL}-${st.myRemD}`;
+    const key = String(st.myRemW * 3 + st.myRemD);
     const oa = this.outcomeAgg.get(key) ?? { in: 0, total: 0, omw: 0 };
     oa.total++;
     if (inCut) oa.in++;
@@ -623,16 +623,14 @@ export class CutSimulation {
 
     const remaining = Math.max(0, input.rounds - this.playedRounds);
     const outcomeTable: CutCalcResult["outcomeTable"] = [];
-    for (let rw = remaining; rw >= 0; rw--) {
-      const rl = remaining - rw;
-      const v = this.outcomeAgg.get(`${rw}-${rl}-0`);
+    // 남은 라운드에서 딴 승점(0~3×남은 라운드) 기준. 무승부·ID 경로도 그대로 포함된다.
+    const myPointsSoFar = input.wins * 3 + input.draws;
+    for (let remPts = 0; remPts <= remaining * 3; remPts++) {
+      const v = this.outcomeAgg.get(String(remPts));
       if (!v) continue;
       outcomeTable.push({
-        remainingWins: rw,
-        remainingLosses: rl,
-        finalWins: input.wins + rw,
-        finalLosses: input.losses + rl,
-        points: (input.wins + rw) * 3 + input.draws,
+        remainingPoints: remPts,
+        finalPoints: myPointsSoFar + remPts,
         inRate: v.total > 0 ? v.in / v.total : 0,
         avgOmw: v.total > 0 ? (v.omw / v.total) * 100 : 0,
         count: v.total,

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Menu, X, Search, Home, ChevronDown } from "lucide-react";
 import { STATIC_SIM_PAGES, navGroups } from "@/lib/nav-groups";
 import { NotificationBell } from "@/components/layout/notification-bell";
@@ -14,6 +14,9 @@ import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { localePath, splitLocale, type Lang } from "@/lib/i18n";
 import { useLang } from "@/lib/i18n/use-lang";
 import type { User } from "@supabase/supabase-js";
+
+type Group = ReturnType<typeof navGroups>[number];
+type Item = Group["items"][number];
 
 export function Navbar() {
   const pathname = usePathname();
@@ -46,7 +49,7 @@ export function Navbar() {
     .filter((h) => h.startsWith("/") && !h.endsWith(".html") && isActive(h))
     .sort((a, b) => b.length - a.length)[0];
   const itemActive = (href: string) => !!bestPath && href.split("?")[0] === bestPath;
-  const groupActive = (g: { items: { href: string }[] }) => g.items.some((i) => itemActive(i.href));
+  const groupActive = (g: Group) => g.items.some((i) => itemActive(i.href));
 
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,12 +69,13 @@ export function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 bg-surface/95 shadow-header backdrop-blur-xl">
-      <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-2 px-4 sm:gap-4 sm:px-gutter-desktop">
-        <Link href={L("/")} aria-label={t.logo} className="flex shrink-0 items-center">
+      <div className="mx-auto flex h-[68px] max-w-[1280px] items-center px-4 sm:px-gutter-desktop">
+        <Link href={L("/")} aria-label={t.logo} className="mr-2 flex shrink-0 items-center xl:mr-3">
           <LogoMark className="shadow-e1" />
         </Link>
 
-        <nav className="hidden flex-1 items-center gap-0.5 xl:flex">
+        {/* 큰 메뉴 4개 — 로고 옆에 붙여 시선이 왼쪽에서 오른쪽으로 한 번에 흐르게 한다. */}
+        <nav className="hidden items-center gap-0.5 min-[1140px]:flex">
           {groups.map((g) => (
             <GroupMenu
               key={g.label}
@@ -83,17 +87,21 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="flex flex-1 items-center justify-end gap-1.5 sm:gap-2.5 xl:flex-none">
-          <form onSubmit={submitSearch} className="relative hidden items-center xl:flex">
+        <div className="ml-auto flex items-center gap-1.5">
+          <form onSubmit={submitSearch} className="relative hidden items-center lg:flex">
             <Search className="pointer-events-none absolute left-3 h-4 w-4 text-outline" />
             <input
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={t.search}
-              className="w-36 rounded-full bg-surface-container-lowest py-2 pl-9 pr-3 text-body-sm text-on-surface shadow-xs placeholder:text-outline-variant focus:outline-none focus:ring-2 focus:ring-primary-container 2xl:w-52"
+              aria-label={t.search}
+              className="w-36 rounded-full bg-surface-container-lowest py-2 pl-9 pr-3 text-body-sm text-on-surface shadow-xs transition-[width] duration-200 placeholder:text-outline-variant focus:w-52 focus:outline-none focus:ring-2 focus:ring-primary-container 2xl:w-44 2xl:focus:w-60"
             />
           </form>
+
+          <span className="mx-0.5 hidden h-6 w-px bg-outline-variant/70 lg:block" aria-hidden />
+
           <LangToggle lang={lang} path={bare} />
           <ThemeToggle />
           <NotificationBell />
@@ -101,19 +109,17 @@ export function Navbar() {
           {user ? (
             <Link
               href={L("/me")}
-              className="flex items-center gap-2 rounded-full bg-surface-container-lowest py-1 pl-1 pr-3 shadow-xs"
+              aria-label={t.profile}
+              className="flex items-center gap-2 rounded-full bg-surface-container-lowest p-0.5 shadow-xs ring-1 ring-outline-variant/50 transition hover:ring-outline-variant"
             >
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-primary-fixed text-body-md font-bold text-on-primary-fixed-variant ring-1 ring-outline-variant">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-primary-fixed text-body-md font-bold text-on-primary-fixed-variant">
                 {(user.email ?? "U")[0].toUpperCase()}
-              </span>
-              <span className="hidden text-body-md font-bold leading-tight text-on-surface lg:block xl:hidden 2xl:block">
-                {t.profile}
               </span>
             </Link>
           ) : (
             <Link
               href={L("/login")}
-              className="hidden rounded-lg bg-surface-container-high px-4 py-2.5 text-body-md font-bold text-primary transition hover:bg-surface-container-highest sm:inline-flex"
+              className="hidden rounded-full bg-surface-container-high px-3.5 py-2 text-body-sm font-bold text-primary transition hover:bg-surface-container-highest sm:inline-flex"
             >
               {t.login}
             </Link>
@@ -122,8 +128,9 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="grid h-11 w-11 place-items-center rounded-full border-2 border-outline-variant xl:hidden"
+            className="grid h-10 w-10 place-items-center rounded-full border border-outline-variant text-on-surface-variant transition hover:bg-surface-container min-[1140px]:hidden"
             aria-label={t.menu}
+            aria-expanded={open}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -132,7 +139,7 @@ export function Navbar() {
 
       {/* ── 모바일 메뉴: 기능별 묶음 ── */}
       {open && (
-        <div className="max-h-[calc(100vh-68px)] overflow-y-auto border-t border-outline-variant/60 bg-surface xl:hidden">
+        <div className="max-h-[calc(100vh-68px)] overflow-y-auto border-t border-outline-variant/60 bg-surface min-[1140px]:hidden">
           <div className="mx-auto flex max-w-[1280px] flex-col gap-1 px-gutter-desktop py-3">
             <form onSubmit={submitSearch} className="relative mb-1 flex items-center">
               <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-outline" />
@@ -141,6 +148,7 @@ export function Navbar() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={t.search}
+                aria-label={t.search}
                 className="w-full rounded-full bg-surface-container-lowest py-2.5 pl-10 pr-4 text-body-md text-on-surface shadow-xs placeholder:text-outline-variant focus:outline-none focus:ring-2 focus:ring-primary-container"
               />
             </form>
@@ -164,14 +172,17 @@ export function Navbar() {
                 </div>
                 {g.items.map((item) => {
                   const { url, external, disabled } = subHref(item.href);
+                  const rule = item.divider ? (
+                    <div className="my-1 ml-space-sm border-t border-outline-variant/50" />
+                  ) : null;
                   if (disabled)
                     return (
-                      <span
-                        key={item.href}
-                        className="block px-space-sm py-2 text-body-md text-on-surface-variant/60"
-                      >
-                        {item.label} · {t.comingSoon}
-                      </span>
+                      <Fragment key={item.href}>
+                        {rule}
+                        <span className="block px-space-sm py-2 text-body-md text-on-surface-variant/60">
+                          {item.label} · {t.comingSoon}
+                        </span>
+                      </Fragment>
                     );
                   const cls = cn(
                     "block rounded-xl px-space-sm py-2.5 text-body-lg transition-colors",
@@ -179,20 +190,24 @@ export function Navbar() {
                       ? "bg-surface-container-high font-bold text-primary"
                       : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface",
                   );
-                  return external ? (
-                    <a
-                      key={item.href}
-                      href={L(url)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={cls}
-                    >
-                      {item.label}
-                    </a>
-                  ) : (
-                    <Link key={item.href} href={L(url)} onClick={() => setOpen(false)} className={cls}>
-                      {item.label}
-                    </Link>
+                  return (
+                    <Fragment key={item.href}>
+                      {rule}
+                      {external ? (
+                        <a
+                          href={L(url)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={cls}
+                        >
+                          {item.label}
+                        </a>
+                      ) : (
+                        <Link href={L(url)} onClick={() => setOpen(false)} className={cls}>
+                          {item.label}
+                        </Link>
+                      )}
+                    </Fragment>
                   );
                 })}
               </div>
@@ -231,7 +246,7 @@ function LangToggle({ lang, path }: { lang: Lang; path: string }) {
         onClick={() => go("ko")}
         aria-pressed={lang === "ko"}
         className={cn(
-          "rounded-full px-2 py-1 transition",
+          "rounded-full px-1.5 py-1 transition",
           lang === "ko" ? "bg-primary text-white" : "text-on-surface-variant hover:text-on-surface",
         )}
       >
@@ -242,7 +257,7 @@ function LangToggle({ lang, path }: { lang: Lang; path: string }) {
         onClick={() => go("en")}
         aria-pressed={lang === "en"}
         className={cn(
-          "rounded-full px-2 py-1 transition",
+          "rounded-full px-1.5 py-1 transition",
           lang === "en" ? "bg-primary text-white" : "text-on-surface-variant hover:text-on-surface",
         )}
       >
@@ -267,7 +282,7 @@ function GroupMenu({
   itemActive,
   lang,
 }: {
-  group: { label: string; items: { href: string; label: string; desc?: string }[] };
+  group: Group;
   active: boolean;
   itemActive: (href: string) => boolean;
   lang: Lang;
@@ -294,28 +309,32 @@ function GroupMenu({
         aria-expanded={open}
         aria-haspopup="menu"
         className={cn(
-          "flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-body-md transition-all 2xl:px-4",
+          "flex items-center gap-0.5 whitespace-nowrap rounded-full px-2.5 py-2 text-body-md transition-colors",
           active
             ? "bg-surface-container-high font-bold text-primary"
             : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface",
         )}
       >
         {group.label}
-        <ChevronDown className={cn("h-3.5 w-3.5 transition", open && "rotate-180")} />
+        <ChevronDown
+          className={cn("h-3.5 w-3.5 text-outline transition", open && "rotate-180 text-primary")}
+        />
       </button>
 
       {open && (
         // pt-2 = 버튼과 메뉴 사이를 hover 가능한 다리로 만들어 메뉴가 닫히지 않게 한다.
         <div className="absolute left-0 top-full z-50 pt-2">
-          <div className="min-w-[210px] overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-container-lowest py-1 shadow-e2">
+          <div className="min-w-[230px] overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-container-lowest py-1 shadow-e2">
             {group.items.map((item) => (
-              <MenuItem
-                key={item.href}
-                item={item}
-                active={itemActive(item.href)}
-                onNavigate={() => setOpen(false)}
-                lang={lang}
-              />
+              <Fragment key={item.href}>
+                {item.divider && <div className="my-1 border-t border-outline-variant/50" />}
+                <MenuItem
+                  item={item}
+                  active={itemActive(item.href)}
+                  onNavigate={() => setOpen(false)}
+                  lang={lang}
+                />
+              </Fragment>
             ))}
           </div>
         </div>
@@ -330,7 +349,7 @@ function MenuItem({
   onNavigate,
   lang,
 }: {
-  item: { href: string; label: string; desc?: string };
+  item: Item;
   active: boolean;
   onNavigate: () => void;
   lang: Lang;
