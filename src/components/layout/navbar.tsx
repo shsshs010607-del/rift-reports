@@ -44,11 +44,14 @@ export function Navbar() {
     href === "/" ? bare === "/" : bare === href || bare.startsWith(href + "/");
 
   // /cards 와 /cards/proxy 처럼 접두사가 겹치면 가장 긴 경로만 활성으로 본다.
+  // 쿼리만 다른 항목(/tiers?quiz=1 등)은 경로 활성 판정에서 뺀다.
+  // 안 빼면 /tiers 에서 '카드·덱'과 '도구'가 동시에 켜진다.
   const bestPath = groups
-    .flatMap((g) => g.items.map((i) => i.href.split("?")[0]))
+    .flatMap((g) => g.items.filter((i) => !i.href.includes("?")).map((i) => i.href))
     .filter((h) => h.startsWith("/") && !h.endsWith(".html") && isActive(h))
     .sort((a, b) => b.length - a.length)[0];
-  const itemActive = (href: string) => !!bestPath && href.split("?")[0] === bestPath;
+  const itemActive = (href: string) =>
+    !href.includes("?") && !!bestPath && href.split("?")[0] === bestPath;
   const groupActive = (g: Group) => g.items.some((i) => itemActive(i.href));
 
   const submitSearch = (e: React.FormEvent) => {

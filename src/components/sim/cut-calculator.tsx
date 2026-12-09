@@ -72,7 +72,7 @@ const STR = {
     medianRank: "중간값 {rank}위 (10~90%: {p10}~{p90}위)",
     recBadge: "지금 {rec} · {pts}점 · 남은 {left}경기",
     recBadgeDone: "최종 {rec} · {pts}점 · 스위스 종료",
-    actReach: "남은 {left}경기에서 {need} 하면 최종 {final}, {pts}점. 컷 확률 {rate}.",
+    actReach: "남은 {left}경기에서 {need} 최종 {final}, {pts}점. 컷 확률 {rate}.",
     actAbove: "지금 {pts}점이면 이미 컷 라인을 넘었습니다.",
     actOut: "남은 {left}경기를 모두 이겨도 최대 {max}점입니다. 이번 컷 승점에는 닿기 어렵습니다.",
     actSafe: "지금 페이스면 컷이 거의 확정입니다.",
