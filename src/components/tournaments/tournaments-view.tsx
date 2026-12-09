@@ -4,18 +4,22 @@ import { useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
 
 import type { Tournament } from "@/lib/types/database";
-import { KR_SIDO } from "@/lib/constants";
+import { KR_SIDO, KR_SIDO_EN } from "@/lib/constants";
+import { useLang } from "@/lib/i18n/use-lang";
 import { cn } from "@/lib/utils";
 import {
   TournamentCard,
   STATUS_LABEL,
+  STATUS_LABEL_EN,
   CATEGORY_LABEL,
+  CATEGORY_LABEL_EN,
   categoryOf,
   EVENT_TYPES,
   eventTypeOf,
   type EventType,
 } from "@/components/tournaments/tournament-card";
 import { TournamentCalendar } from "@/components/tournaments/tournament-calendar";
+import { EVENT_TYPES_EN } from "@/components/tournaments/tournament-card";
 
 const STATUS_ORDER: Tournament["status"][] = ["ongoing", "upcoming", "finished"];
 const CATEGORIES = ["all", "official", "shop", "community"] as const;
@@ -29,6 +33,9 @@ function regionOf(t: Tournament): string {
 }
 
 export function TournamentsView({ tournaments }: { tournaments: Tournament[] }) {
+  const lang = useLang();
+  const en = lang === "en";
+  const T = (ko: string, english: string) => (en ? english : ko);
   const [cat, setCat] = useState<Cat>("all");
   const [region, setRegion] = useState<string>("all");
   const [evType, setEvType] = useState<EvType>("all");
@@ -71,34 +78,34 @@ export function TournamentsView({ tournaments }: { tournaments: Tournament[] }) 
       {/* 필터 */}
       <div className="flex flex-col gap-2.5 rounded-2xl border border-line/70 bg-card p-3.5">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-label-sm font-bold text-ink-soft">유형</span>
+          <span className="mr-1 text-label-sm font-bold text-ink-soft">{T("유형", "Type")}</span>
           {CATEGORIES.map((c) => (
             <Chip key={c} on={cat === c} onClick={() => setCat(c)}>
-              {c === "all" ? "전체" : CATEGORY_LABEL[c]}
+              {c === "all" ? T("전체", "All") : en ? CATEGORY_LABEL_EN[c] : CATEGORY_LABEL[c]}
             </Chip>
           ))}
         </div>
         {eventTypes.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-label-sm font-bold text-ink-soft">대회 종류</span>
+            <span className="mr-1 text-label-sm font-bold text-ink-soft">{T("대회 종류", "Event series")}</span>
             <Chip on={evType === "all"} onClick={() => setEvType("all")}>
-              전체
+              {T("전체", "All")}
             </Chip>
             {eventTypes.map((et) => (
               <Chip key={et} on={evType === et} onClick={() => setEvType(et)}>
-                {et}
+                {en ? EVENT_TYPES_EN[et] : et}
               </Chip>
             ))}
           </div>
         )}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-label-sm font-bold text-ink-soft">지역</span>
+          <span className="mr-1 text-label-sm font-bold text-ink-soft">{T("지역", "Region")}</span>
           <Chip on={region === "all"} onClick={() => setRegion("all")}>
-            전체
+            {T("전체", "All")}
           </Chip>
           {regions.map((r) => (
             <Chip key={r} on={region === r} onClick={() => setRegion(r)}>
-              {r}
+              {en ? (KR_SIDO_EN[r] ?? (r === "온라인" ? "Online" : "Other")) : r}
             </Chip>
           ))}
         </div>
@@ -113,7 +120,7 @@ export function TournamentsView({ tournaments }: { tournaments: Tournament[] }) 
           aria-expanded={calendarOpen ?? undefined}
           className="section-title mb-3 flex w-full items-center gap-1.5 text-left"
         >
-          달력
+          {T("달력", "Calendar")}
           <ChevronDown
             className={cn(
               "h-4 w-4 text-ink-soft transition-transform",
@@ -128,19 +135,19 @@ export function TournamentsView({ tournaments }: { tournaments: Tournament[] }) 
 
       {groups.length === 0 ? (
         <p className="rounded-2xl border border-line bg-card p-10 text-center text-body-md text-ink-soft">
-          조건에 맞는 대회가 없습니다.
+          {T("조건에 맞는 대회가 없습니다.", "No events match these filters.")}
         </p>
       ) : (
         groups.map((g) => (
           <section key={g.status}>
             <h2 className="section-title mb-3">
-              {STATUS_LABEL[g.status]}
+              {en ? STATUS_LABEL_EN[g.status] : STATUS_LABEL[g.status]}
               <span className="ml-2 text-body-sm font-normal text-ink-soft">{g.items.length}</span>
             </h2>
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {g.items.map((t) => (
                 <li key={t.id}>
-                  <TournamentCard t={t} />
+                  <TournamentCard t={t} lang={lang} />
                 </li>
               ))}
             </ul>
