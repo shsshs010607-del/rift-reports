@@ -3,6 +3,7 @@ import { ArrowRight, Newspaper } from "lucide-react";
 
 import { getLatestReports } from "@/lib/queries";
 import { fmtKstDate, fmtKstRelative } from "@/lib/datetime";
+import { pick, type Lang } from "@/lib/i18n";
 
 /**
  * 홈 히어로 바로 아래 — 최신 리포트 1 + 최근 글 3.
@@ -12,7 +13,7 @@ import { fmtKstDate, fmtKstRelative } from "@/lib/datetime";
  * 그 순서를 뒤집어, 첫 화면에서 가장 먼저 보이는 콘텐츠를 최신 글로 둔다.
  * 표지 이미지가 없는 글도 깨져 보이지 않도록 텍스트 중심 카드로 만든다.
  */
-export async function HomeLatestReports() {
+export async function HomeLatestReports({ lang }: { lang: Lang }) {
   const reports = await getLatestReports(4);
   if (reports.length === 0) return null;
 
@@ -24,31 +25,31 @@ export async function HomeLatestReports() {
         <div>
           <h2 id="home-reports-title" className="section-title flex items-center gap-1.5">
             <Newspaper className="h-4 w-4 text-primary" />
-            리포트
+            {pick(lang, "리포트", "Reports")}
           </h2>
           <p className="mt-0.5 text-body-sm text-ink-soft">
-            메타 분석 · 대회 후기 · 카드 리뷰 — 직접 겪은 것만 씁니다.
+            {pick(lang, "메타 분석 · 대회 후기 · 카드 리뷰 — 직접 겪은 것만 씁니다.", "Meta analysis, event recaps and card reviews — only what we played ourselves.")}
           </p>
         </div>
         <Link
-          href="/reports"
+          href={lang === "en" ? "/en/reports" : "/reports"}
           className="inline-flex items-center gap-1 text-label-md font-bold text-primary-strong hover:underline"
         >
-          전체 리포트
+          {pick(lang, "전체 리포트", "All reports")}
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <Link
-          href={`/reports/${lead.slug}`}
+          href={`${lang === "en" ? "/en" : ""}/reports/${lead.slug}`}
           className="group flex flex-col gap-2 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary-wash/70 via-card to-card p-5 transition hover:border-primary/50 hover:shadow-e2"
         >
           <div className="flex flex-wrap items-center gap-2">
             {lead.tag && <span className="chip">{lead.tag}</span>}
             {lead.published_at && (
               <span className="text-label-sm font-bold text-primary-strong">
-                {fmtKstRelative(lead.published_at)}
+                {lang === "en" ? fmtKstDate(lead.published_at) : fmtKstRelative(lead.published_at)}
               </span>
             )}
           </div>
@@ -59,7 +60,7 @@ export async function HomeLatestReports() {
             <p className="line-clamp-2 text-body-md leading-relaxed text-ink-soft">{lead.excerpt}</p>
           )}
           <span className="mt-auto inline-flex items-center gap-1 pt-1 text-label-md font-bold text-primary-strong">
-            읽기 <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+            {pick(lang, "읽기", "Read")} <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
           </span>
         </Link>
 
@@ -67,7 +68,7 @@ export async function HomeLatestReports() {
           {rest.map((r) => (
             <li key={r.id} className="flex-1">
               <Link
-                href={`/reports/${r.slug}`}
+                href={`${lang === "en" ? "/en" : ""}/reports/${r.slug}`}
                 className="group flex h-full flex-col justify-center gap-0.5 px-4 py-3 transition hover:bg-subcanvas/50"
               >
                 <span className="flex items-center gap-2">
@@ -85,7 +86,9 @@ export async function HomeLatestReports() {
             </li>
           ))}
           {rest.length === 0 && (
-            <li className="px-4 py-6 text-center text-body-sm text-ink-soft">새 글이 쌓이는 중입니다.</li>
+            <li className="px-4 py-6 text-center text-body-sm text-ink-soft">
+              {pick(lang, "새 글이 쌓이는 중입니다.", "More posts are on the way.")}
+            </li>
           )}
         </ul>
       </div>

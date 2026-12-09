@@ -2,6 +2,7 @@
 
 import { Children, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/lib/i18n/use-lang";
 
 /**
  * 프로모 캐러셀 — 한 번에 1장, 번호로 넘긴다.
@@ -10,6 +11,7 @@ import { cn } from "@/lib/utils";
 export function CarouselClient({ children }: { children: React.ReactNode }) {
   const slides = Children.toArray(children);
   const trackRef = useRef<HTMLDivElement>(null);
+  const lang = useLang();
   const [active, setActive] = useState(0);
 
   function go(i: number) {
@@ -75,7 +77,7 @@ export function CarouselClient({ children }: { children: React.ReactNode }) {
               key={i}
               type="button"
               onClick={() => go(i)}
-              aria-label={`${i + 1}번 배너`}
+              aria-label={lang === "en" ? `Banner ${i + 1}` : `${i + 1}번 배너`}
               aria-current={active === i}
               className={cn(
                 "grid h-7 w-7 place-items-center rounded-full text-label-sm font-bold transition",

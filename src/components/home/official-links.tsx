@@ -2,6 +2,7 @@ import { Youtube, Globe, Newspaper, ArrowUpRight } from "lucide-react";
 import { SITE, RIFTBOUND_NEWS } from "@/lib/constants";
 import { fmtKstDate } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
+import { pick, type Lang } from "@/lib/i18n";
 
 function XIcon({ className }: { className?: string }) {
   return (
@@ -18,7 +19,7 @@ const TAG_STYLE: Record<string, string> = {
 };
 
 /** 리프트바운드 공식 새소식 (수동 큐레이션) — 홈에서는 최신 3건만 짧게 + 공식 채널 바로가기. */
-export function OfficialLinks({ className }: { className?: string }) {
+export function OfficialLinks({ className, lang }: { className?: string; lang: Lang }) {
   // 9월에 큐레이션한 고정 목록이다. 최신 글이 위로 올라온 뒤로는 홈에서 큰 카드로
   // 보여줄 이유가 없어져 링크 3줄로 축소했다(감사 §1-2 F).
   const news = RIFTBOUND_NEWS.slice(0, 3);
@@ -27,7 +28,7 @@ export function OfficialLinks({ className }: { className?: string }) {
       <div className="mb-3 flex items-end justify-between">
         <h2 className="section-title flex items-center gap-1.5">
           <Newspaper className="h-4 w-4 text-primary" />
-          공식 소식
+          {pick(lang, "공식 소식", "Official news")}
         </h2>
         <a
           href={SITE.officialSite}
@@ -55,10 +56,10 @@ export function OfficialLinks({ className }: { className?: string }) {
                   TAG_STYLE[n.tag] ?? "bg-surface-container text-on-surface-variant",
                 )}
               >
-                {n.tag}
+                {pick(lang, n.tag, n.tagEn)}
               </span>
               <span className="min-w-0 flex-1 truncate text-body-md text-ink group-hover:text-primary-strong">
-                {n.title}
+                {pick(lang, n.title, n.titleEn)}
               </span>
               <time className="shrink-0 text-label-sm text-ink-soft">{fmtKstDate(n.date)}</time>
             </a>
@@ -67,16 +68,16 @@ export function OfficialLinks({ className }: { className?: string }) {
       </ul>
 
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        <OfficialLink href={SITE.officialSite} icon={<Globe className="h-4 w-4" />} label="공식 홈페이지" />
+        <OfficialLink href={SITE.officialSite} icon={<Globe className="h-4 w-4" />} label={pick(lang, "공식 홈페이지", "Official site")} />
         <OfficialLink
           href={SITE.officialTwitter}
           icon={<XIcon className="h-3.5 w-3.5" />}
-          label="공식 트위터 (X)"
+          label={pick(lang, "공식 트위터 (X)", "Official X")}
         />
         <OfficialLink
           href={SITE.officialYoutube}
           icon={<Youtube className="h-4 w-4" />}
-          label="공식 유튜브"
+          label={pick(lang, "공식 유튜브", "Official YouTube")}
         />
       </div>
     </section>

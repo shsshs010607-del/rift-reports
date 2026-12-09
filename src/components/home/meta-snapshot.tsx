@@ -5,9 +5,10 @@ import { ArrowRight } from "lucide-react";
 import { getCardService } from "@/lib/services/cardService";
 import type { Card } from "@/lib/types/card";
 import { TIER_DECKS } from "@/lib/data/tier-list";
+import { pick, type Lang } from "@/lib/i18n";
 
 /** 홈 — 추천 메타(S 티어) 압축. 전체는 /tiers. */
-export async function MetaSnapshot() {
+export async function MetaSnapshot({ lang }: { lang: Lang }) {
   let legendByName = new Map<string, Card>();
   try {
     const legends = await getCardService().searchCards({ type: "legend" });
@@ -26,13 +27,13 @@ export async function MetaSnapshot() {
           <span className="grid h-5 w-5 place-items-center rounded bg-rose-500 text-[11px] font-black text-white">
             S
           </span>
-          추천 메타
+          {lang === "en" ? "Top meta" : "추천 메타"}
         </h2>
         <Link
-          href="/tiers"
+          href={lang === "en" ? "/en/tiers" : "/tiers"}
           className="inline-flex shrink-0 items-center gap-0.5 text-label-sm font-bold text-primary-strong hover:underline"
         >
-          티어리스트 <ArrowRight className="h-3.5 w-3.5" />
+          {pick(lang, "티어리스트", "Tier list")} <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
 
@@ -43,14 +44,14 @@ export async function MetaSnapshot() {
           return (
             <li key={deck.id}>
               <Link
-                href={`/decks?legend=${encodeURIComponent(deck.legendEn)}`}
+                href={`${lang === "en" ? "/en" : ""}/decks?legend=${encodeURIComponent(deck.legendEn)}`}
                 className="note-card group flex h-full flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-e2"
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-subcanvas">
                   {art ? (
                     <Image
                       src={art}
-                      alt={deck.keyCard}
+                      alt={pick(lang, deck.keyCard, deck.legendEn.split(" - ")[0])}
                       fill
                       sizes="(max-width:640px) 33vw, 240px"
                       className="object-cover object-top transition group-hover:scale-[1.04]"
@@ -63,9 +64,11 @@ export async function MetaSnapshot() {
                 </div>
                 <div className="min-w-0 flex-1 px-2 py-1.5">
                   <p className="truncate text-label-md font-bold leading-tight text-ink">
-                    {deck.name}
+                    {pick(lang, deck.name, deck.legendEn.split(" - ")[0])}
                   </p>
-                  <p className="line-clamp-1 text-[11px] text-ink-soft">{deck.subtitle}</p>
+                  {lang === "ko" && (
+                    <p className="line-clamp-1 text-[11px] text-ink-soft">{deck.subtitle}</p>
+                  )}
                 </div>
               </Link>
             </li>
