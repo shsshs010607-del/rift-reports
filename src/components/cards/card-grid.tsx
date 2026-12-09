@@ -103,7 +103,7 @@ function CardTile({
       type="button"
       onClick={onOpen}
       style={{ ["--accent" as string]: accent, ["--ring" as string]: rarity.ring }}
-      className="group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-line bg-card text-left shadow-xs transition duration-200 hover:-translate-y-1 hover:shadow-[0_18px_36px_-14px_rgba(30,27,75,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+      className="group relative flex h-full w-full flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest text-left transition duration-150 hover:border-primary/50 hover:shadow-e1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
     >
       {/* 영역 색 상단 스트립 */}
       <span
@@ -112,7 +112,7 @@ function CardTile({
         style={{ background: accent }}
       />
 
-      <div className="relative overflow-hidden bg-subcanvas">
+      <div className="relative overflow-hidden bg-surface-container">
         <LocalizedCard
           card={card}
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
@@ -123,7 +123,7 @@ function CardTile({
         {/* 호버 시 카드 위로 흐르는 광택 */}
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-0 translate-x-[-120%] bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-500 group-hover:translate-x-[120%]"
+          className="pointer-events-none absolute inset-0 hidden"
         />
         {typeof card.cost === "number" && (
           <span className="absolute left-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-black/70 text-label-sm font-bold text-white ring-1 ring-white/30">

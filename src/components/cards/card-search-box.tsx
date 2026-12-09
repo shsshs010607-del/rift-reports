@@ -40,7 +40,7 @@ export function CardSearchBox({ initial = "" }: { initial?: string }) {
       }}
       className="group relative"
     >
-      <Search className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-soft transition group-focus-within:text-primary" />
+      <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-outline transition group-focus-within:text-primary" />
       <input
         type="search"
         value={value}
@@ -50,7 +50,7 @@ export function CardSearchBox({ initial = "" }: { initial?: string }) {
             ? "Search card name, text or term (e.g. Ahri, Ganking, Conquer)"
             : "카드명 · 효과 · 용어 검색 (예: 아리, Ganking, 정복)"
         }
-        className="w-full rounded-2xl border-2 border-line bg-card py-4 pl-14 pr-32 text-body-lg text-ink shadow-e1 outline-none transition placeholder:text-ink-soft/60 focus:border-primary focus:shadow-e2 focus:ring-4 focus:ring-primary/10"
+        className="w-full rounded-md border border-outline-variant bg-surface-container-lowest py-3 pl-11 pr-32 text-[14px] text-on-surface outline-none transition placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/10"
       />
       {value && (
         <button
@@ -59,7 +59,7 @@ export function CardSearchBox({ initial = "" }: { initial?: string }) {
             setValue("");
             go("");
           }}
-          className="absolute right-[92px] top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-ink-soft transition hover:bg-subcanvas hover:text-ink"
+          className="absolute right-[88px] top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-[3px] text-outline transition hover:bg-surface-container hover:text-on-surface"
           aria-label={lang === "en" ? "Clear" : "지우기"}
         >
           <X className="h-4 w-4" />
@@ -67,7 +67,7 @@ export function CardSearchBox({ initial = "" }: { initial?: string }) {
       )}
       <button
         type="submit"
-        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-xl bg-primary px-5 py-2.5 text-label-lg font-bold text-white shadow-[0_4px_14px_rgba(70,72,212,0.3)] transition hover:bg-primary-container"
+        className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-[4px] bg-primary px-4 py-2 text-[12px] font-bold text-white transition hover:bg-primary-container"
       >
         {lang === "en" ? "Search" : "검색"}
       </button>
