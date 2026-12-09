@@ -5,14 +5,15 @@ import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { CardSortKey } from "@/lib/cards/query";
+import { useLang } from "@/lib/i18n/use-lang";
 
 export type { CardSortKey };
 
-const SORTS: { key: CardSortKey; label: string }[] = [
-  { key: "cost", label: "코스트" },
-  { key: "number", label: "수집번호" },
-  { key: "power", label: "위력" },
-  { key: "name", label: "이름" },
+const SORTS: { key: CardSortKey; label: string; labelEn: string }[] = [
+  { key: "cost", label: "코스트", labelEn: "Cost" },
+  { key: "number", label: "수집번호", labelEn: "Number" },
+  { key: "power", label: "위력", labelEn: "Might" },
+  { key: "name", label: "이름", labelEn: "Name" },
 ];
 
 /**
@@ -23,6 +24,8 @@ const SORTS: { key: CardSortKey; label: string }[] = [
  */
 export function CardSortBar({ search = "" }: { search?: string }) {
   const router = useRouter();
+  const lang = useLang();
+  const base = lang === "en" ? "/en/cards" : "/cards";
   const [pending, start] = useTransition();
   const params = new URLSearchParams(search);
 
@@ -37,7 +40,7 @@ export function CardSortBar({ search = "" }: { search?: string }) {
     if (nextDir === "asc") next.delete("dir");
     else next.set("dir", nextDir);
     const qs = next.toString();
-    start(() => router.push(qs ? `/cards?${qs}` : "/cards", { scroll: false }));
+    start(() => router.push(qs ? `${base}?${qs}` : base, { scroll: false }));
   };
 
   return (
@@ -48,7 +51,7 @@ export function CardSortBar({ search = "" }: { search?: string }) {
         pending && "opacity-60",
       )}
     >
-      <span className="mr-0.5 text-ink-soft">정렬</span>
+      <span className="mr-0.5 text-ink-soft">{lang === "en" ? "Sort" : "정렬"}</span>
       {SORTS.map((s) => (
         <button
           key={s.key}
@@ -61,17 +64,19 @@ export function CardSortBar({ search = "" }: { search?: string }) {
               : "text-ink-soft hover:bg-subcanvas hover:text-ink",
           )}
         >
-          {s.label}
+          {lang === "en" ? s.labelEn : s.label}
         </button>
       ))}
       <button
         type="button"
         onClick={() => push(sort, dir === "asc" ? "desc" : "asc")}
-        aria-label={dir === "asc" ? "오름차순" : "내림차순"}
+        aria-label={
+          lang === "en" ? (dir === "asc" ? "Ascending" : "Descending") : dir === "asc" ? "오름차순" : "내림차순"
+        }
         className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 font-semibold text-ink-soft transition hover:bg-subcanvas hover:text-ink"
       >
         {dir === "asc" ? <ArrowUp className="h-3.5 w-3.5" /> : <ArrowDown className="h-3.5 w-3.5" />}
-        {dir === "asc" ? "오름차순" : "내림차순"}
+        {lang === "en" ? (dir === "asc" ? "Asc" : "Desc") : dir === "asc" ? "오름차순" : "내림차순"}
       </button>
     </div>
   );

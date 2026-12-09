@@ -18,6 +18,7 @@ import { findGlossaryMatches } from "@/content/glossary";
 import { CardFilterBar } from "@/components/cards/card-filter-bar";
 import { CardSortBar } from "@/components/cards/card-sort-bar";
 import { CardResultList } from "@/components/cards/card-result-list";
+import { useLang } from "@/lib/i18n/use-lang";
 
 /**
  * `/cards` 의 필터 목록 (클라이언트).
@@ -32,6 +33,8 @@ import { CardResultList } from "@/components/cards/card-result-list";
  */
 export function CardsQueryView({ priceByNumber }: { priceByNumber?: Record<string, number> }) {
   const params = useSearchParams();
+  const lang = useLang();
+  const en = lang === "en";
   const search = params.toString();
   const active = search.length > 0;
   const view = useMemo(() => parseCardView(new URLSearchParams(search)), [search]);
@@ -80,19 +83,19 @@ export function CardsQueryView({ priceByNumber }: { priceByNumber?: Record<strin
           <div className="mb-4 rounded-2xl border border-primary/20 bg-primary-wash/60 p-4">
             <p className="mb-2 flex items-center gap-1.5 text-label-lg text-primary-strong">
               <BookMarked className="h-4 w-4" />
-              &ldquo;{Q}&rdquo; 관련 용어
+              &ldquo;{Q}&rdquo; {en ? "related terms" : "관련 용어"}
             </p>
             <ul className="flex flex-col gap-2">
               {termHits.map((t) => (
                 <li key={t.en} className="text-body-sm text-ink-soft">
                   <Link
-                    href={`/glossary#term-${t.en}`}
+                    href={`${en ? "/en" : ""}/glossary#term-${t.en}`}
                     className="font-semibold text-ink hover:text-primary-strong"
                   >
-                    {t.term} <span className="text-ink-soft">({t.en})</span>
+                    {en ? t.en : t.term} <span className="text-ink-soft">({en ? t.term : t.en})</span>
                   </Link>
                   {" — "}
-                  {t.definition.slice(0, 80)}…
+                  {(en ? t.definitionEn : t.definition).slice(0, 80)}…
                 </li>
               ))}
             </ul>
@@ -103,7 +106,9 @@ export function CardsQueryView({ priceByNumber }: { priceByNumber?: Record<strin
 
         {failed ? (
           <div className="rounded-2xl border border-error/30 bg-error/5 p-6 text-center text-body-sm text-ink-soft">
-            카드 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
+            {en
+              ? "Could not load card data. Please try again in a moment."
+              : "카드 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."}
           </div>
         ) : pageItems ? (
           <CardResultList
@@ -111,8 +116,9 @@ export function CardsQueryView({ priceByNumber }: { priceByNumber?: Record<strin
             total={sorted?.length ?? 0}
             page={view.page}
             perPage={CARDS_PER_PAGE}
-            hrefFor={(page) => cardViewHref({ ...view, page })}
+            hrefFor={(page) => cardViewHref({ ...view, page }, lang)}
             priceByNumber={priceByNumber}
+            lang={lang}
           />
         ) : (
           <ResultsSkeleton />

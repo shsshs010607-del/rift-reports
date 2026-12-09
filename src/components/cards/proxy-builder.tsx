@@ -16,6 +16,7 @@ import type { Deck } from "@/lib/types/deck";
 import { renderProxySheets, type ProxyEntry } from "@/lib/cards/proxy-sheet";
 import { LocalizedCard } from "@/components/cards/localized-card";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/lib/i18n/use-lang";
 
 const COSTS = ["0", "1", "2", "3", "4", "5", "6", "7+"] as const;
 const SHOW_STEP = 60;
@@ -33,6 +34,9 @@ const TYPE_TABS: { key: string; label: string }[] = [
 ];
 
 export function ProxyBuilder() {
+  const lang = useLang();
+  const en = lang === "en";
+  const T = (ko: string, english: string) => (en ? english : ko);
   const [all, setAll] = useState<Card[]>([]);
   const [q, setQ] = useState("");
   const [domain, setDomain] = useState("");
@@ -125,7 +129,7 @@ export function ProxyBuilder() {
     let s = deckInput.trim();
     const urlMatch = s.match(/[?&](?:d|deck)=([^&\s]+)/);
     if (urlMatch) s = decodeURIComponent(urlMatch[1]);
-    if (!s) return setImportMsg("덱 코드를 붙여넣으세요.");
+    if (!s) return setImportMsg(T("덱 코드를 붙여넣으세요.", "Paste a deck code."));
 
     let deck: Deck | null = null;
     if (isDeckCode(s)) {
@@ -134,7 +138,7 @@ export function ProxyBuilder() {
     } else {
       deck = decodeDeck(s);
     }
-    if (!deck) return setImportMsg("덱 코드를 해석할 수 없습니다.");
+    if (!deck) return setImportMsg(T("덱 코드를 해석할 수 없습니다.", "Could not parse the deck code."));
 
     const add: Record<string, number> = {};
     const inc = (id: string | null | undefined, n = 1) => {
@@ -146,7 +150,7 @@ export function ProxyBuilder() {
     for (const e of deck.side ?? []) inc(e.id, e.qty);
 
     const resolved = Object.entries(add).filter(([id]) => byId.has(id));
-    if (resolved.length === 0) return setImportMsg("이 덱의 카드를 찾지 못했습니다.");
+    if (resolved.length === 0) return setImportMsg(T("이 덱의 카드를 찾지 못했습니다.", "Could not find this deck's cards."));
 
     setPicks((p) => {
       const copy = { ...p };
@@ -177,7 +181,7 @@ export function ProxyBuilder() {
       });
       setNote(`${blobs.length}장 저장 완료 · A4 실제 크기로 인쇄하세요`);
     } catch {
-      setNote("이미지 생성에 실패했어요.");
+      setNote(T("이미지 생성에 실패했어요.", "Could not create the image."));
     } finally {
       setBusy(false);
     }
@@ -194,7 +198,7 @@ export function ProxyBuilder() {
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="카드명 · 효과 · 번호로 검색"
+              placeholder={T("카드명 · 효과 · 번호로 검색", "Search by name, text or number")}
               className="w-full rounded-2xl border-2 border-primary-fixed bg-card py-3 pl-10 pr-10 text-body-md text-ink shadow-e1 placeholder:text-ink-soft/70 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
             />
             {q && (
@@ -283,7 +287,7 @@ export function ProxyBuilder() {
                 if ((e.metaKey || e.ctrlKey) && e.key === "Enter") importDeck();
               }}
               rows={2}
-              placeholder="rr1.… 또는 ?d= / ?deck= 링크 (덱 시뮬레이터 → 덱 코드)"
+              placeholder={T("rr1.… 또는 ?d= / ?deck= 링크 (덱 시뮬레이터 → 덱 코드)", "rr1.… or a ?d= / ?deck= link (deck builder → deck code)")}
               className="w-full resize-y rounded-xl border border-line bg-subcanvas/50 px-3 py-2 font-mono text-[13px] text-ink placeholder:text-ink-soft/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
             />
             <div className="flex items-center gap-2">
@@ -305,7 +309,7 @@ export function ProxyBuilder() {
 
         <div className="mt-3 flex items-center justify-between text-label-sm text-ink-soft">
           <span>
-            {all.length === 0 ? "카드 불러오는 중…" : `${filtered.length.toLocaleString()}장`}
+            {all.length === 0 ? T("카드 불러오는 중…", "Loading cards…") : `${filtered.length.toLocaleString()}장`}
           </span>
           {filtersOn && (
             <button
@@ -440,7 +444,7 @@ export function ProxyBuilder() {
           className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-label-md font-bold text-white transition hover:bg-primary-container disabled:opacity-50"
         >
           <Printer className="h-4 w-4" />
-          {busy ? "만드는 중…" : "인쇄 시트 저장 (PNG)"}
+          {busy ? T("만드는 중…", "Creating…") : T("인쇄 시트 저장 (PNG)", "Save print sheet (PNG)")}
         </button>
         {note && <p className="mt-2 text-center text-label-sm text-ink-soft">{note}</p>}
         <p className="mt-2 text-label-sm text-ink-soft/70">
