@@ -7,6 +7,7 @@ import { getPublicReport, getReports } from "@/lib/queries";
 import { ViewCounter } from "@/components/community/view-counter";
 import { PostBody } from "@/components/community/post-body";
 import { pick, type Lang } from "@/lib/i18n";
+import { reportExcerpt, reportTag, reportTitle } from "@/lib/i18n/reports";
 
 export async function ReportDetailView({ slug, lang }: { slug: string; lang: Lang }) {
   const [report, all] = await Promise.all([getPublicReport(slug), getReports()]);
@@ -41,13 +42,13 @@ export async function ReportDetailView({ slug, lang }: { slug: string; lang: Lan
               href={`${L("/reports")}?tag=${encodeURIComponent(report.tag)}`}
               className="chip hover:brightness-95"
             >
-              {report.tag}
+              {reportTag(report.tag, lang)}
             </Link>
           </>
         )}
       </div>
 
-      <h1 className="font-display text-headline-lg leading-snug text-ink">{report.title}</h1>
+      <h1 className="font-display text-headline-lg font-bold leading-snug tracking-[-0.02em] text-on-surface">{reportTitle(report, lang)}</h1>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-body-sm text-ink-soft">
         <span className="font-semibold text-ink">{report.author?.username ?? "RIBA.GG"}</span>
@@ -62,13 +63,12 @@ export async function ReportDetailView({ slug, lang }: { slug: string; lang: Lan
       {en && (
         <p className="mt-4 flex items-start gap-2 rounded-xl border border-line/70 bg-subcanvas/50 px-3.5 py-3 text-body-sm leading-relaxed text-ink-soft">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-          This report is written in Korean. The summary below the title is ours; the full text is the
-          original Korean piece.
+          This report is written in Korean. The English title and summary are ours; the full text is the original Korean piece.
         </p>
       )}
 
       {report.cover_image_url && (
-        <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-2xl bg-subcanvas">
+        <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-lg bg-surface-container">
           <Image
             src={report.cover_image_url}
             alt=""
@@ -80,9 +80,9 @@ export async function ReportDetailView({ slug, lang }: { slug: string; lang: Lan
         </div>
       )}
 
-      {report.excerpt && (
-        <p className="mt-6 border-l-4 border-primary/40 pl-4 text-body-lg leading-relaxed text-ink-soft">
-          {report.excerpt}
+      {reportExcerpt(report, lang) && (
+        <p className="mt-5 border-l-[3px] border-primary/50 pl-4 text-body-lg leading-relaxed text-on-surface-variant">
+          {reportExcerpt(report, lang)}
         </p>
       )}
 
@@ -103,7 +103,7 @@ export async function ReportDetailView({ slug, lang }: { slug: string; lang: Lan
                 <ArrowLeft className="h-3.5 w-3.5" /> {pick(lang, "다음 글", "Newer")}
               </span>
               <span className="mt-1 block line-clamp-2 text-body-md font-bold text-ink group-hover:text-primary-strong">
-                {newer.title}
+                {reportTitle(newer, lang)}
               </span>
             </Link>
           ) : (
@@ -118,7 +118,7 @@ export async function ReportDetailView({ slug, lang }: { slug: string; lang: Lan
                 {pick(lang, "이전 글", "Older")} <ArrowRight className="h-3.5 w-3.5" />
               </span>
               <span className="mt-1 block line-clamp-2 text-body-md font-bold text-ink group-hover:text-primary-strong">
-                {older.title}
+                {reportTitle(older, lang)}
               </span>
             </Link>
           )}
@@ -141,9 +141,9 @@ export async function ReportDetailView({ slug, lang }: { slug: string; lang: Lan
                   href={L(`/reports/${r.slug}`)}
                   className="group flex h-full flex-col gap-1 rounded-xl border border-line/70 bg-card p-3 transition hover:-translate-y-0.5 hover:border-primary/40"
                 >
-                  {r.tag && <span className="chip w-fit">{r.tag}</span>}
+                  {reportTag(r.tag, lang) && <span className="chip w-fit">{reportTag(r.tag, lang)}</span>}
                   <span className="line-clamp-2 text-body-md font-bold leading-snug text-ink group-hover:text-primary-strong">
-                    {r.title}
+                    {reportTitle(r, lang)}
                   </span>
                   {r.published_at && (
                     <time className="mt-auto text-label-sm text-ink-soft" dateTime={r.published_at}>
