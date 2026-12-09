@@ -9,20 +9,22 @@ import { matchesIdentity, matchesLegendChampion, planAdd } from "@/lib/deck/deck
 import { CARD_DOMAINS, CARD_RARITIES, CARD_SETS, CARD_TYPES } from "@/lib/constants";
 import { LocalizedCard } from "@/components/cards/localized-card";
 import { cn } from "@/lib/utils";
+import { resolveCardText } from "@/lib/types/card";
+import { useLang } from "@/lib/i18n/use-lang";
 
 type ApiResponse = { count: number; cards: Card[] };
 
 export type PoolTab =
   "all" | "legend" | "champion" | "main" | "battlefield" | "rune" | "side";
 
-const TABS: { key: PoolTab; label: string; apiType?: CardType }[] = [
-  { key: "all", label: "전체" },
-  { key: "legend", label: "전설", apiType: "legend" },
-  { key: "champion", label: "선발 챔피언", apiType: "champion" },
-  { key: "main", label: "주 덱" },
-  { key: "battlefield", label: "전장", apiType: "battlefield" },
-  { key: "rune", label: "룬", apiType: "rune" },
-  { key: "side", label: "사이드덱" },
+const TABS: { key: PoolTab; label: string; labelEn: string; apiType?: CardType }[] = [
+  { key: "all", label: "전체", labelEn: "All" },
+  { key: "legend", label: "전설", labelEn: "Legend", apiType: "legend" },
+  { key: "champion", label: "선발 챔피언", labelEn: "Champion", apiType: "champion" },
+  { key: "main", label: "주 덱", labelEn: "Main deck" },
+  { key: "battlefield", label: "전장", labelEn: "Battlefield", apiType: "battlefield" },
+  { key: "rune", label: "룬", labelEn: "Runes", apiType: "rune" },
+  { key: "side", label: "사이드덱", labelEn: "Side deck" },
 ];
 
 const MAIN_TYPES: CardType[] = ["champion", "unit", "spell", "gear"];
@@ -33,11 +35,11 @@ const RARITY_LABEL = Object.fromEntries(CARD_RARITIES.map((r) => [r.slug, r.labe
 const DOMAIN_LABEL = Object.fromEntries(CARD_DOMAINS.map((d) => [d.slug, d.label])) as Record<string, string>;
 
 type SortKey = "default" | "costAsc" | "costDesc" | "name";
-const SORTS: { key: SortKey; label: string }[] = [
-  { key: "default", label: "기본" },
-  { key: "costAsc", label: "코스트 낮은순" },
-  { key: "costDesc", label: "코스트 높은순" },
-  { key: "name", label: "이름순" },
+const SORTS: { key: SortKey; label: string; labelEn: string }[] = [
+  { key: "default", label: "기본", labelEn: "Default" },
+  { key: "costAsc", label: "코스트 낮은순", labelEn: "Cost ↑" },
+  { key: "costDesc", label: "코스트 높은순", labelEn: "Cost ↓" },
+  { key: "name", label: "이름순", labelEn: "Name" },
 ];
 
 type Filters = {
@@ -126,6 +128,9 @@ export function CardPool({
   onRemove: (card: Card) => void;
   onResults: (cards: Card[]) => void;
 }) {
+  const lang = useLang();
+  const en = lang === "en";
+  const T = (ko: string, english: string) => (en ? english : ko);
   const [q, setQ] = useState("");
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [sort, setSort] = useState<SortKey>("default");
@@ -195,7 +200,7 @@ export function CardPool({
         onResultsRef.current(data.cards);
       } catch (err) {
         if ((err as Error).name !== "AbortError")
-          setError("카드를 불러오지 못했습니다.");
+          setError(en ? "Could not load cards." : "카드를 불러오지 못했습니다.");
       } finally {
         setLoading(false);
       }
@@ -237,11 +242,12 @@ export function CardPool({
     if (sort === "default") return list;
     const byCost = (a: Card, b: Card) => (a.cost ?? 99) - (b.cost ?? 99);
     const sorted = [...list];
-    if (sort === "costAsc") sorted.sort((a, b) => byCost(a, b) || a.name.localeCompare(b.name, "ko"));
-    else if (sort === "costDesc") sorted.sort((a, b) => -byCost(a, b) || a.name.localeCompare(b.name, "ko"));
-    else sorted.sort((a, b) => a.name.localeCompare(b.name, "ko"));
+    const nm = (c: Card) => resolveCardText(c, lang).name;
+    if (sort === "costAsc") sorted.sort((a, b) => byCost(a, b) || nm(a).localeCompare(nm(b)));
+    else if (sort === "costDesc") sorted.sort((a, b) => -byCost(a, b) || nm(a).localeCompare(nm(b)));
+    else sorted.sort((a, b) => nm(a).localeCompare(nm(b)));
     return sorted;
-  }, [baseCards, filters, sort, kwAll]);
+  }, [baseCards, filters, sort, kwAll, lang]);
 
   // 패싯: 다른 필터를 적용한 상태에서 각 칩을 켜면 남는 장수.
   const facets = useMemo(() => {
@@ -316,7 +322,7 @@ export function CardPool({
                 : "text-ink-soft hover:bg-subcanvas hover:text-ink",
             )}
           >
-            {t.label}
+            {en ? t.labelEn : t.label}
           </button>
         ))}
       </div>
@@ -327,7 +333,7 @@ export function CardPool({
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="카드명 또는 효과 검색"
+          placeholder={T("카드명 또는 효과 검색", "Search name or text")}
           className="field pl-9"
         />
       </div>
@@ -345,7 +351,7 @@ export function CardPool({
               onClick={() => toggleIn("domains", d.slug)}
               aria-pressed={on}
               disabled={empty}
-              title={`${d.label} ${n}장`}
+              title={`${en ? d.en : d.label} ${n}`}
               className={cn(
                 "group flex min-w-[46px] flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 transition",
                 on ? "bg-primary/10 ring-1 ring-primary/40" : "hover:bg-subcanvas",
@@ -364,7 +370,7 @@ export function CardPool({
                 )}
               />
               <span className={cn("text-[10px] font-bold", on ? "text-primary-strong" : "text-ink-soft")}>
-                {d.label}
+                {en ? d.en : d.label}
                 <span className="ml-0.5 font-normal text-ink-soft/70">{n}</span>
               </span>
             </button>
@@ -373,17 +379,17 @@ export function CardPool({
         {hasCollection && (
           <PoolChip on={ownedOnly} onClick={() => setOwnedOnly((v) => !v)}>
             <Layers className="h-3 w-3" />
-            내 컬렉션만
+            {T("내 컬렉션만", "Owned only")}
           </PoolChip>
         )}
       </div>
 
       {/* 정렬 — 자주 써서 상세 필터 밖에 항상 노출 */}
       <div className="flex flex-wrap items-center gap-1">
-        <span className="mr-0.5 text-label-sm font-bold text-ink-soft">정렬</span>
+        <span className="mr-0.5 text-label-sm font-bold text-ink-soft">{T("정렬", "Sort")}</span>
         {SORTS.map((s) => (
           <PoolChip key={s.key} on={sort === s.key} onClick={() => setSort(s.key)}>
-            {s.label}
+            {en ? s.labelEn : s.label}
           </PoolChip>
         ))}
       </div>
@@ -396,7 +402,7 @@ export function CardPool({
           className="flex w-full items-center gap-1.5 text-label-md font-bold text-ink-soft transition hover:text-ink"
         >
           <SlidersHorizontal className="h-3.5 w-3.5 text-primary" />
-          상세 필터
+          {T("상세 필터", "More filters")}
           {advCount > 0 && (
             <span className="grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-black text-white">
               {advCount}
@@ -408,7 +414,7 @@ export function CardPool({
         {showAdv && (
           <div className="mt-3 flex flex-col gap-3">
             {showCost && (
-              <PoolSection title="코스트">
+              <PoolSection title={T("코스트", "Cost")}>
                 <div className="flex items-end gap-1">
                   {(() => {
                     const max = Math.max(1, ...COSTS.map((c) => facets.costs[c] ?? 0));
@@ -424,7 +430,7 @@ export function CardPool({
                           onClick={() => toggleIn("costs", c)}
                           aria-pressed={on}
                           disabled={empty}
-                          title={`코스트 ${c === "7" ? "7+" : c} · ${n}장`}
+                          title={`${T("코스트", "Cost")} ${c === "7" ? "7+" : c} · ${n}`}
                           className={cn(
                             "flex flex-1 flex-col items-center gap-0.5 rounded-lg pt-0.5 transition",
                             empty ? "cursor-not-allowed opacity-35" : "hover:bg-subcanvas",
@@ -457,14 +463,14 @@ export function CardPool({
             )}
 
             {typeOptions.length > 1 && (
-              <PoolSection title="유형">
+              <PoolSection title={T("유형", "Type")}>
                 <div className="flex flex-wrap gap-1">
                   {typeOptions.map((t) => {
                     const on = filters.types.includes(t);
                     const n = facets.types[t] ?? 0;
                     return (
                       <PoolChip key={t} on={on} disabled={!on && n === 0} onClick={() => toggleIn("types", t)}>
-                        {TYPE_LABEL[t] ?? t}
+                        {(en ? Object.fromEntries(CARD_TYPES.map((x) => [x.slug, x.en])) : TYPE_LABEL)[t] ?? t}
                         <span className="tabular-nums text-ink-soft/60">{n}</span>
                       </PoolChip>
                     );
@@ -474,7 +480,7 @@ export function CardPool({
             )}
 
             {showPower && (
-              <PoolSection title="위력">
+              <PoolSection title={T("위력", "Might")}>
                 <div className="flex flex-wrap gap-1">
                   {POWERS.map((p) => {
                     const on = filters.powers.includes(p);
@@ -491,10 +497,14 @@ export function CardPool({
             )}
 
             {keywordOptions.length > 0 && (
-              <PoolSection title="키워드">
+              <PoolSection title={T("키워드", "Keyword")}>
                 <div className="mb-1 flex gap-1">
-                  <PoolChip on={!kwAll} onClick={() => setKwAll(false)}>하나라도</PoolChip>
-                  <PoolChip on={kwAll} onClick={() => setKwAll(true)}>모두 포함</PoolChip>
+                  <PoolChip on={!kwAll} onClick={() => setKwAll(false)}>
+                    {T("하나라도", "Any")}
+                  </PoolChip>
+                  <PoolChip on={kwAll} onClick={() => setKwAll(true)}>
+                    {T("모두 포함", "All")}
+                  </PoolChip>
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {keywordOptions.map((k) => {
@@ -512,7 +522,7 @@ export function CardPool({
             )}
 
             {tagOptions.length > 0 && (
-              <PoolSection title="지역 · 종족">
+              <PoolSection title={T("지역 · 종족", "Region · species")}>
                 <div className="flex flex-wrap gap-1">
                   {(showAllTags ? tagOptions : tagOptions.slice(0, 10)).map((t) => {
                     const on = filters.tags.includes(t);
@@ -530,21 +540,25 @@ export function CardPool({
                       onClick={() => setShowAllTags((v) => !v)}
                       className="px-1.5 text-label-sm font-bold text-primary-strong"
                     >
-                      {showAllTags ? "접기" : `+${tagOptions.length - 10}개 더보기`}
+                      {showAllTags
+                        ? T("접기", "Collapse")
+                        : en
+                          ? `+${tagOptions.length - 10} more`
+                          : `+${tagOptions.length - 10}개 더보기`}
                     </button>
                   )}
                 </div>
               </PoolSection>
             )}
 
-            <PoolSection title="희귀도">
+            <PoolSection title={T("희귀도", "Rarity")}>
               <div className="flex flex-wrap gap-1">
                 {CARD_RARITIES.map((r) => {
                   const on = filters.rarities.includes(r.slug);
                   const n = facets.rarities[r.slug] ?? 0;
                   return (
                     <PoolChip key={r.slug} on={on} disabled={!on && n === 0} onClick={() => toggleIn("rarities", r.slug)}>
-                      {r.label}
+                      {en ? r.en : r.label}
                       <span className="tabular-nums text-ink-soft/60">{n}</span>
                     </PoolChip>
                   );
@@ -552,7 +566,7 @@ export function CardPool({
               </div>
             </PoolSection>
 
-            <PoolSection title="확장팩">
+            <PoolSection title={T("확장팩", "Set")}>
               <div className="flex flex-wrap gap-1">
                 {CARD_SETS.map((s) => (
                   <PoolChip
@@ -562,7 +576,7 @@ export function CardPool({
                     title={s.name}
                   >
                     <span className="font-mono text-[11px] font-bold">{s.code}</span>
-                    {s.label}
+                    {en ? s.name : s.label}
                   </PoolChip>
                 ))}
               </div>
@@ -575,33 +589,57 @@ export function CardPool({
       {activeCount > 0 && (
         <div className="flex flex-wrap items-center gap-1">
           {filters.domains.map((d) => (
-            <ActiveTag key={`d-${d}`} label={`영역 · ${DOMAIN_LABEL[d] ?? d}`} onClear={() => toggleIn("domains", d)} />
+            <ActiveTag
+              key={`d-${d}`}
+              label={`${T("영역", "Domain")} · ${(en ? CARD_DOMAINS.find((x) => x.slug === d)?.en : DOMAIN_LABEL[d]) ?? d}`}
+              onClear={() => toggleIn("domains", d)}
+            />
           ))}
           {filters.costs.map((c) => (
-            <ActiveTag key={`c-${c}`} label={`코스트 · ${c === "7" ? "7+" : c}`} onClear={() => toggleIn("costs", c)} />
+            <ActiveTag
+              key={`c-${c}`}
+              label={`${T("코스트", "Cost")} · ${c === "7" ? "7+" : c}`}
+              onClear={() => toggleIn("costs", c)}
+            />
           ))}
           {filters.types.map((t) => (
-            <ActiveTag key={`t-${t}`} label={`유형 · ${TYPE_LABEL[t] ?? t}`} onClear={() => toggleIn("types", t)} />
+            <ActiveTag
+              key={`t-${t}`}
+              label={`${T("유형", "Type")} · ${
+                (en ? CARD_TYPES.find((x) => x.slug === t)?.en : TYPE_LABEL[t]) ?? t
+              }`}
+              onClear={() => toggleIn("types", t)}
+            />
           ))}
           {filters.rarities.map((r) => (
-            <ActiveTag key={`r-${r}`} label={`희귀도 · ${RARITY_LABEL[r] ?? r}`} onClear={() => toggleIn("rarities", r)} />
+            <ActiveTag
+              key={`r-${r}`}
+              label={`${T("희귀도", "Rarity")} · ${
+                (en ? CARD_RARITIES.find((x) => x.slug === r)?.en : RARITY_LABEL[r]) ?? r
+              }`}
+              onClear={() => toggleIn("rarities", r)}
+            />
           ))}
           {filters.powers.map((p) => (
-            <ActiveTag key={`p-${p}`} label={`위력 · ${p === "7" ? "7+" : p}`} onClear={() => toggleIn("powers", p)} />
+            <ActiveTag
+              key={`p-${p}`}
+              label={`${T("위력", "Might")} · ${p === "7" ? "7+" : p}`}
+              onClear={() => toggleIn("powers", p)}
+            />
           ))}
           {filters.keywords.map((k) => (
-            <ActiveTag key={`k-${k}`} label={`키워드 · ${k}`} onClear={() => toggleIn("keywords", k)} />
+            <ActiveTag key={`k-${k}`} label={`${T("키워드", "Keyword")} · ${k}`} onClear={() => toggleIn("keywords", k)} />
           ))}
           {filters.tags.map((t) => (
-            <ActiveTag key={`g-${t}`} label={`태그 · ${t}`} onClear={() => toggleIn("tags", t)} />
+            <ActiveTag key={`g-${t}`} label={`${T("태그", "Tag")} · ${t}`} onClear={() => toggleIn("tags", t)} />
           ))}
-          {setCode && <ActiveTag label={`확장팩 · ${setCode}`} onClear={() => setSetCode("")} />}
+          {setCode && <ActiveTag label={`${T("확장팩", "Set")} · ${setCode}`} onClear={() => setSetCode("")} />}
           <button
             type="button"
             onClick={resetFilters}
             className="ml-1 text-label-sm font-bold text-ink-soft transition hover:text-error"
           >
-            전체 해제
+            {T("전체 해제", "Clear all")}
           </button>
         </div>
       )}
@@ -609,14 +647,16 @@ export function CardPool({
       <div className="flex items-center justify-between gap-2">
         <p className="text-label-sm text-ink-soft">
           {loading
-            ? "검색 중…"
+            ? T("검색 중…", "Searching…")
             : error
               ? error
-              : `${visibleCards.length.toLocaleString("ko-KR")}장 일치`}
+              : en
+                ? `${visibleCards.length.toLocaleString("en-US")} cards`
+                : `${visibleCards.length.toLocaleString("ko-KR")}장 일치`}
         </p>
         {idLabels.length > 0 && (
           <p className="flex items-center gap-1 text-label-sm text-ink-soft">
-            덱 색:
+            {T("덱 색:", "Deck colours:")}
             {idLabels.map((d) => (
               <span
                 key={d.slug}
@@ -626,7 +666,7 @@ export function CardPool({
                   className="h-2 w-2 rounded-full"
                   style={{ backgroundColor: d.color }}
                 />
-                {d.label}
+                {en ? d.en : d.label}
               </span>
             ))}
           </p>
@@ -637,10 +677,10 @@ export function CardPool({
       <ul className="grid max-h-[62vh] grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
         {visibleCards.length === 0 && !loading && !error && (
           <li className="col-span-full py-8 text-center text-body-sm text-ink-soft">
-            조건에 맞는 카드가 없어요.
+            {T("조건에 맞는 카드가 없어요.", "No cards match these filters.")}
             {activeCount > 0 && (
               <button type="button" onClick={resetFilters} className="ml-1 font-bold text-primary-strong underline">
-                필터 해제
+                {T("필터 해제", "Clear filters")}
               </button>
             )}
           </li>
@@ -657,12 +697,12 @@ export function CardPool({
             const plusTitle = blocked
               ? plan.reason
               : plan.kind === "legend"
-                ? "전설로 선택"
+                ? T("전설로 선택", "Set as legend")
                 : plan.kind === "champion"
-                  ? "선발 챔피언으로 선택"
+                  ? T("선발 챔피언으로 선택", "Set as chosen champion")
                   : plan.kind === "side"
-                    ? "사이드덱에 한 장 추가"
-                    : "한 장 추가";
+                    ? T("사이드덱에 한 장 추가", "Add one to the side deck")
+                    : T("한 장 추가", "Add one");
             return (
               <li key={card.id}>
                 <div
@@ -700,11 +740,13 @@ export function CardPool({
                       )}
                       {owned > 0 && (
                         <span className="absolute left-1 bottom-1 rounded bg-emerald/90 px-1 text-[10px] font-bold text-white">
-                          보유 {owned}
+                          {T("보유", "Owned")} {owned}
                         </span>
                       )}
                     </div>
-                    <p className="truncate px-1.5 py-1 text-label-sm text-ink">{card.name}</p>
+                    <p className="truncate px-1.5 py-1 text-label-sm text-ink">
+                      {resolveCardText(card, lang).name}
+                    </p>
                   </button>
                   {/* 카드 이미지 위 -/+ — 모바일에서도 손가락으로 바로 넣고 뺄 수 있게 항상 노출 */}
                   <div className="pointer-events-none absolute inset-x-1 bottom-8 flex items-center justify-between">
@@ -712,7 +754,7 @@ export function CardPool({
                       type="button"
                       onClick={() => onRemove(card)}
                       disabled={inDeck === 0}
-                      title="한 장 빼기"
+                      title={T("한 장 빼기", "Remove one")}
                       className={cn(
                         "pointer-events-auto grid h-7 w-7 place-items-center rounded-full bg-black/70 text-white shadow-xs transition",
                         inDeck > 0 ? "hover:bg-error active:scale-95" : "invisible",

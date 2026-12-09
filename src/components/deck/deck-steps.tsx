@@ -4,6 +4,7 @@ import { Check, ChevronRight, Sparkles } from "lucide-react";
 import type { PoolTab } from "@/components/deck/card-pool";
 import type { zoneCounts } from "@/lib/deck/deck-model";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/lib/i18n/use-lang";
 
 type Counts = ReturnType<typeof zoneCounts>;
 
@@ -13,6 +14,8 @@ type Step = {
   done: (c: Counts) => boolean;
   progress: (c: Counts) => string;
   hint: string;
+  labelEn: string;
+  hintEn: string;
 };
 
 const STEPS: Step[] = [
@@ -22,6 +25,8 @@ const STEPS: Step[] = [
     done: (c) => c.legend === 1,
     progress: (c) => `${c.legend}/1`,
     hint: "전설을 골라 덱의 색(영역)을 정하세요.",
+    labelEn: "Legend",
+    hintEn: "Pick a legend to set your deck's domain colours.",
   },
   {
     tab: "champion",
@@ -29,6 +34,8 @@ const STEPS: Step[] = [
     done: (c) => c.champion === 1,
     progress: (c) => `${c.champion}/1`,
     hint: "전설과 같은 이름의 챔피언을 선발 챔피언으로 넣으세요.",
+    labelEn: "Chosen champ",
+    hintEn: "Add the champion with the same name as your legend as your chosen champion.",
   },
   {
     tab: "main",
@@ -36,6 +43,8 @@ const STEPS: Step[] = [
     done: (c) => c.main === 39,
     progress: (c) => `${c.main}/39`,
     hint: "유닛·주문·도구로 주 덱을 39장 채우세요 (같은 카드 최대 3장).",
+    labelEn: "Main deck",
+    hintEn: "Fill the 39-card main deck with units, spells and gear (max 3 of a name).",
   },
   {
     tab: "battlefield",
@@ -43,6 +52,8 @@ const STEPS: Step[] = [
     done: (c) => c.battlefield === 3,
     progress: (c) => `${c.battlefield}/3`,
     hint: "전장 카드를 3장 고르세요.",
+    labelEn: "Battlefields",
+    hintEn: "Choose three battlefield cards.",
   },
   {
     tab: "rune",
@@ -50,6 +61,8 @@ const STEPS: Step[] = [
     done: (c) => c.rune === 12,
     progress: (c) => `${c.rune}/12`,
     hint: "룬은 전설 색에 맞춰 12장 자동으로 채워집니다.",
+    labelEn: "Runes",
+    hintEn: "Runes are auto-filled with 12 matching your legend's domains.",
   },
 ];
 
@@ -64,6 +77,8 @@ export function DeckSteps({
   valid: boolean;
   onGoto: (tab: PoolTab) => void;
 }) {
+  const lang = useLang();
+  const en = lang === "en";
   // 현재 안내할 단계: 아직 안 끝난 첫 단계
   const currentIdx = STEPS.findIndex((s) => !s.done(counts));
   const current = currentIdx === -1 ? null : STEPS[currentIdx];
@@ -101,7 +116,7 @@ export function DeckSteps({
                 >
                   {done ? <Check className="h-2.5 w-2.5" /> : i + 1}
                 </span>
-                {s.label}
+                {en ? s.labelEn : s.label}
                 <span className={cn("tabular-nums", done ? "text-emerald/70" : "opacity-70")}>
                   {s.progress(counts)}
                 </span>
@@ -122,8 +137,11 @@ export function DeckSteps({
       >
         <Sparkles className="h-3.5 w-3.5 shrink-0" />
         {valid
-          ? "덱 완성! 샘플 핸드로 시험해 보거나 저장하세요."
-          : (current?.hint ?? "규칙 위반을 확인하세요. 오른쪽 덱 목록에 표시됩니다.")}
+          ? en
+            ? "Deck complete! Try a sample hand or save it."
+            : "덱 완성! 샘플 핸드로 시험해 보거나 저장하세요."
+          : (en ? current?.hintEn : current?.hint) ??
+            (en ? "Check the rule issues shown in the deck list." : "규칙 위반을 확인하세요. 오른쪽 덱 목록에 표시됩니다.")}
       </p>
     </div>
   );

@@ -8,6 +8,8 @@ import { type DrawState, openingDraw, mulligan, drawOne, buildLibrary } from "@/
 import { DECK_RULES, CARD_DOMAINS, CARD_TYPES } from "@/lib/constants";
 import { LocalizedCard } from "@/components/cards/localized-card";
 import { cn } from "@/lib/utils";
+import { resolveCardText } from "@/lib/types/card";
+import { useLang } from "@/lib/i18n/use-lang";
 
 const DOMAIN_COLOR = new Map(CARD_DOMAINS.map((d) => [d.slug, d.color]));
 const TYPE_LABEL = new Map(CARD_TYPES.map((t) => [t.slug, t.label]));
@@ -22,6 +24,9 @@ export function SampleHand({
   mainEntries: ResolvedEntry[];
   deckName: string;
 }) {
+  const lang = useLang();
+  const en = lang === "en";
+  const T = (ko: string, english: string) => (en ? english : ko);
   const libSize = buildLibrary(mainEntries).length;
   const [state, setState] = useState<DrawState | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -56,7 +61,7 @@ export function SampleHand({
   if (libSize === 0) {
     return (
       <p className="rounded-xl border-2 border-dashed border-line bg-subcanvas/40 p-8 text-center text-body-sm text-ink-soft">
-        주 덱에 카드를 넣으면 오프닝 핸드를 뽑을 수 있습니다.
+        {T("주 덱에 카드를 넣으면 오프닝 핸드를 뽑을 수 있습니다.", "Add cards to the main deck to draw an opening hand.")}
       </p>
     );
   }
@@ -65,15 +70,19 @@ export function SampleHand({
     <div className="flex flex-col gap-3">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-label-lg font-bold text-ink">오프닝 핸드 · {DECK_RULES.openingHand}장</p>
+          <p className="text-label-lg font-bold text-ink">
+            {T("오프닝 핸드", "Opening hand")} · {DECK_RULES.openingHand}
+            {en ? "" : "장"}
+          </p>
           <p className="text-label-sm text-ink-soft">
-            {deckName} · 주 덱 {libSize}장
-            {libSize < DECK_RULES.openingHand && ` (${DECK_RULES.openingHand}장 미만)`}
+            {deckName} · {T("주 덱", "main deck")} {libSize}
+            {en ? " cards" : "장"}
+            {libSize < DECK_RULES.openingHand && (en ? ` (under ${DECK_RULES.openingHand})` : ` (${DECK_RULES.openingHand}장 미만)`)}
           </p>
         </div>
         <button type="button" onClick={redraw} className="btn-ghost !py-1.5 !text-label-md">
           <RotateCcw className="h-4 w-4" />
-          {state ? "새로 섞기" : "뽑기"}
+          {state ? T("새로 섞기", "Shuffle again") : T("뽑기", "Draw")}
         </button>
       </div>
 
@@ -123,13 +132,17 @@ export function SampleHand({
                     </span>
                     {picked && (
                       <span className="absolute inset-x-0 bottom-0 bg-primary/90 py-0.5 text-center text-label-sm font-bold text-white">
-                        교체
+                        {T("교체", "Swap")}
                       </span>
                     )}
                   </div>
                   <div className="p-1.5">
-                    <p className="truncate text-label-md font-semibold text-ink">{card.name}</p>
-                    <p className="text-label-sm text-ink-soft">{TYPE_LABEL.get(card.type) ?? card.type}</p>
+                    <p className="truncate text-label-md font-semibold text-ink">
+                      {resolveCardText(card, lang).name}
+                    </p>
+                    <p className="text-label-sm text-ink-soft">
+                      {(en ? CARD_TYPES.find((t) => t.slug === card.type)?.en : TYPE_LABEL.get(card.type)) ?? card.type}
+                    </p>
                   </div>
                 </button>
               );
@@ -139,12 +152,18 @@ export function SampleHand({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-label-sm text-ink-soft">
               {drewExtra
-                ? `손 ${state.hand.length}장 · 남은 덱 ${state.library.length}장`
+                ? en
+                  ? `Hand ${state.hand.length} · deck ${state.library.length}`
+                  : `손 ${state.hand.length}장 · 남은 덱 ${state.library.length}장`
                 : state.mulliganed
-                  ? `멀리건 완료 · 남은 덱 ${state.library.length}장`
+                  ? en
+                    ? `Mulligan done · deck ${state.library.length}`
+                    : `멀리건 완료 · 남은 덱 ${state.library.length}장`
                   : selected.size > 0
-                    ? `${selected.size}장 교체 예정`
-                    : "교체할 카드 선택 (안 하고 확정하면 킵)"}
+                    ? en
+                      ? `${selected.size} to swap`
+                      : `${selected.size}장 교체 예정`
+                    : T("교체할 카드 선택 (안 하고 확정하면 킵)", "Pick cards to swap (confirm with none to keep)")}
             </p>
             <div className="flex gap-1.5">
               {!mulliganLocked && (
@@ -154,7 +173,7 @@ export function SampleHand({
                   className="btn-ghost !py-1.5 !text-label-md"
                 >
                   <Shuffle className="h-4 w-4" />
-                  멀리건 확정
+                  {T("멀리건 확정", "Confirm mulligan")}
                 </button>
               )}
               <button
@@ -163,7 +182,7 @@ export function SampleHand({
                 disabled={state.library.length === 0}
                 className="btn-primary !py-1.5 !text-label-md disabled:opacity-40"
               >
-                <Plus className="h-4 w-4" />한 장 더
+                <Plus className="h-4 w-4" />{T("한 장 더", "Draw one")}
                 {state.library.length > 0 && (
                   <span className="opacity-80">({state.library.length})</span>
                 )}

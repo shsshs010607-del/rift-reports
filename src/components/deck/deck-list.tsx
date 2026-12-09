@@ -14,6 +14,7 @@ import { LocalizedCard } from "@/components/cards/localized-card";
 import { CardText } from "@/components/cards/card-text";
 import type { PoolTab } from "@/components/deck/card-pool";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/lib/i18n/use-lang";
 
 const DOMAIN_COLOR = new Map(CARD_DOMAINS.map((d) => [d.slug, d.color]));
 
@@ -21,8 +22,9 @@ type Peek = (card: Card | null) => void;
 
 /** 마우스를 올린 카드를 화면 좌측에 크게 미리보기 (데스크톱). */
 function CardPeek({ card }: { card: Card | null }) {
+  const lang = useLang();
   if (!card) return null;
-  const ko = resolveCardText(card, "ko");
+  const ko = resolveCardText(card, lang);
   return (
     <div className="pointer-events-none fixed left-3 top-1/2 z-50 hidden w-[270px] -translate-y-1/2 lg:block xl:left-6 xl:w-[300px]">
       <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-e3">
@@ -61,6 +63,9 @@ export function DeckList({
   onClearChampion: () => void;
   onFocusPool: (tab: PoolTab) => void;
 }) {
+  const lang = useLang();
+  const en = lang === "en";
+  const T = (ko: string, english: string) => (en ? english : ko);
   const c = zoneCounts(rd);
   const sideN = sideCount(rd);
   const [peek, setPeek] = useState<Card | null>(null);
@@ -73,32 +78,35 @@ export function DeckList({
       <CardPeek card={peek} />
 
       {/* 전설 */}
-      <Section title="전설" n={c.legend} target="1" ok={c.legend === 1}>
+      <Section title={T("전설", "Legend")} n={c.legend} target="1" ok={c.legend === 1}>
         {rd.legend ? (
           <SlotRow card={rd.legend} onRemove={onClearLegend} onPeek={setPeek} />
         ) : (
-          <EmptySlot label="전설 선택" onClick={() => onFocusPool("legend")} />
+          <EmptySlot label={T("전설 선택", "Pick a legend")} onClick={() => onFocusPool("legend")} />
         )}
       </Section>
 
       {/* 챔피언 */}
-      <Section title="선발 챔피언" n={c.champion} target="1" ok={c.champion === 1}>
+      <Section title={T("선발 챔피언", "Chosen champion")} n={c.champion} target="1" ok={c.champion === 1}>
         {rd.champion ? (
           <SlotRow card={rd.champion} onRemove={onClearChampion} onPeek={setPeek} />
         ) : (
-          <EmptySlot label="선발 챔피언 선택" onClick={() => onFocusPool("champion")} />
+          <EmptySlot
+            label={T("선발 챔피언 선택", "Pick a chosen champion")}
+            onClick={() => onFocusPool("champion")}
+          />
         )}
       </Section>
 
       {/* 주 덱 */}
       <EntrySection
-        title={ZONE_META.main.label}
-        subtitle="유닛 · 도구 · 주문"
+        title={en ? ZONE_META.main.labelEn : ZONE_META.main.label}
+        subtitle={T("유닛 · 도구 · 주문", "Units · gear · spells")}
         n={c.main}
         target={ZONE_META.main.targetLabel}
         ok={c.main >= ZONE_META.main.target}
         entries={rd.sections.main}
-        emptyLabel="카드 추가"
+        emptyLabel={T("카드 추가", "Add cards")}
         onEmpty={() => onFocusPool("main")}
         onChange={onChangeEntry}
         onPeek={setPeek}
@@ -106,12 +114,12 @@ export function DeckList({
 
       {/* 전장 */}
       <EntrySection
-        title={ZONE_META.battlefield.label}
+        title={en ? ZONE_META.battlefield.labelEn : ZONE_META.battlefield.label}
         n={c.battlefield}
         target={ZONE_META.battlefield.targetLabel}
         ok={c.battlefield === ZONE_META.battlefield.target}
         entries={rd.sections.battlefield}
-        emptyLabel="전장 추가"
+        emptyLabel={T("전장 추가", "Add battlefields")}
         onEmpty={() => onFocusPool("battlefield")}
         onChange={onChangeEntry}
         onPeek={setPeek}
@@ -119,12 +127,12 @@ export function DeckList({
 
       {/* 룬 */}
       <EntrySection
-        title={ZONE_META.rune.label}
+        title={en ? ZONE_META.rune.labelEn : ZONE_META.rune.label}
         n={c.rune}
         target={ZONE_META.rune.targetLabel}
         ok={c.rune === ZONE_META.rune.target}
         entries={rd.sections.rune}
-        emptyLabel="룬 추가"
+        emptyLabel={T("룬 추가", "Add runes")}
         onEmpty={() => onFocusPool("rune")}
         onChange={onChangeEntry}
         onPeek={setPeek}
@@ -132,13 +140,13 @@ export function DeckList({
 
       {/* 사이드덱 — 0~10장 자유 */}
       <EntrySection
-        title="사이드덱"
-        subtitle={`0~${DECK_RULES.sideCount}장`}
+        title={T("사이드덱", "Side deck")}
+        subtitle={en ? `0–${DECK_RULES.sideCount} cards` : `0~${DECK_RULES.sideCount}장`}
         n={sideN}
         target={`0~${DECK_RULES.sideCount}`}
         ok={sideN <= DECK_RULES.sideCount}
         entries={rd.side}
-        emptyLabel="사이드덱 추가 (선택)"
+        emptyLabel={T("사이드덱 추가 (선택)", "Add side cards (optional)")}
         onEmpty={() => onFocusPool("side")}
         onChange={onChangeSide}
         onPeek={setPeek}
@@ -155,7 +163,7 @@ export function DeckList({
               )}
             >
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              {it.message}
+              {en ? it.messageEn : it.message}
             </p>
           ))}
         </div>

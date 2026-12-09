@@ -9,6 +9,7 @@ import { decodeDeck, decodeDeckCode, buildDeckRefMaps } from "@/lib/deck/deck-co
 import { deckCardIds } from "@/lib/deck/deck-code";
 import { parseDecklist, type TextSection } from "@/lib/deck/deck-text";
 import { DECK_RULES } from "@/lib/constants";
+import { useLang } from "@/lib/i18n/use-lang";
 
 /**
  * 덱 가져오기: 공유 URL / 덱 코드 / 텍스트 디코드 붙여넣기.
@@ -25,6 +26,8 @@ export function ImportDialog({
   onApply: (deck: Deck) => void;
   onClose: () => void;
 }) {
+  const lang = useLang();
+  const en = lang === "en";
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<string | null>(null);
@@ -137,15 +140,18 @@ export function ImportDialog({
     deck.side = [...sideById].map(([id, qty]) => ({ id, qty: Math.min(qty, DECK_RULES.maxCopies) }));
 
     if (deck.entries.length === 0 && deck.side.length === 0 && !deck.legendId && !deck.championId) {
-      setReport("덱을 해석하지 못했습니다. 형식을 확인하세요.");
+      setReport(en ? "Could not parse the deck. Check the format." : "덱을 해석하지 못했습니다. 형식을 확인하세요.");
       setBusy(false);
       return;
     }
 
     const notes: string[] = [];
-    if (missing.length) notes.push(`못 찾음: ${missing.slice(0, 6).join(", ")}${missing.length > 6 ? " 외" : ""}`);
+    if (missing.length)
+      notes.push(
+        `${en ? "Not found" : "못 찾음"}: ${missing.slice(0, 6).join(", ")}${missing.length > 6 ? (en ? " +more" : " 외") : ""}`,
+      );
     if (notes.length) {
-      setReport(notes.join(" · ") + " — 나머지는 적용합니다.");
+      setReport(notes.join(" · ") + (en ? " — applying the rest." : " — 나머지는 적용합니다."));
       // 잠깐 보여주고 적용
       setTimeout(() => onApply(deck), 1200);
       return;
@@ -161,8 +167,14 @@ export function ImportDialog({
       >
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="font-display text-title-md font-bold text-ink">덱 가져오기</h2>
-            <p className="text-body-sm text-ink-soft">공유 링크, 덱 코드, 또는 텍스트 덱리스트를 붙여넣으세요.</p>
+            <h2 className="font-display text-title-md font-bold text-ink">
+              {en ? "Import deck" : "덱 가져오기"}
+            </h2>
+            <p className="text-body-sm text-ink-soft">
+              {en
+                ? "Paste a share link, a deck code, or a text decklist."
+                : "공유 링크, 덱 코드, 또는 텍스트 덱리스트를 붙여넣으세요."}
+            </p>
           </div>
           <button type="button" onClick={onClose} className="grid h-8 w-8 place-items-center rounded-full bg-subcanvas text-ink-soft hover:text-ink">
             <X className="h-4 w-4" />
@@ -173,7 +185,11 @@ export function ImportDialog({
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={10}
-          placeholder={"전설: Jinx - Loose Cannon\n챔피언: Jinx - Demolitionist\n룬:\n6 Fury Rune\n6 Chaos Rune\n주 덱:\n3 ...\n\n또는 https://.../deck-simulator?deck=..."}
+          placeholder={
+            en
+              ? "Legend: Jinx - Loose Cannon\nChampion: Jinx - Demolitionist\nRunes:\n6 Fury Rune\n6 Chaos Rune\nMain deck:\n3 ...\n\nOr https://.../en/sim/deck?deck=..."
+              : "전설: Jinx - Loose Cannon\n챔피언: Jinx - Demolitionist\n룬:\n6 Fury Rune\n6 Chaos Rune\n주 덱:\n3 ...\n\n또는 https://.../sim/deck?deck=..."
+          }
           className="w-full resize-none rounded-xl border border-line bg-subcanvas/50 p-3 font-mono text-body-sm text-ink focus:border-primary focus:outline-none"
         />
 
@@ -181,7 +197,7 @@ export function ImportDialog({
 
         <div className="flex justify-end gap-1.5">
           <button type="button" onClick={onClose} className="btn-ghost !py-2 !text-label-md">
-            취소
+            {en ? "Cancel" : "취소"}
           </button>
           <button
             type="button"
@@ -190,7 +206,7 @@ export function ImportDialog({
             className="btn-primary !py-2 !text-label-md disabled:opacity-40"
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-            가져오기
+            {en ? "Import" : "가져오기"}
           </button>
         </div>
       </div>
