@@ -14,7 +14,7 @@ async function requireUser() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login?next=/deck-simulator");
+  if (!user) redirect("/login?next=/sim/deck");
   return { supabase, userId: user.id };
 }
 
