@@ -20,7 +20,7 @@ export function adsAllowedHere(): boolean {
  *  - /tournaments, /shops (공식·매장 공지를 모은 목록)
  *  - /decks (외부에서 가져온 덱 목록), 홈(목록·링크 모음), 로그인·내 정보 등 서비스 화면
  */
-const AD_UNIT_PREFIXES = ["/cards", "/deck-simulator", "/tiers", "/rules", "/glossary", "/reports", "/trading"];
+const AD_UNIT_PREFIXES = ["/cards", "/sim/deck", "/tiers", "/rules", "/glossary", "/reports", "/trading"];
 
 export function adUnitsAllowedAt(pathname: string): boolean {
   if (!adsAllowedHere()) return false;
