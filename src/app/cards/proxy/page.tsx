@@ -4,10 +4,12 @@ import { ChevronLeft } from "lucide-react";
 
 import { PageHeading } from "@/components/ui/page-heading";
 import { ProxyBuilder } from "@/components/cards/proxy-builder";
+import { pageAlternates } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "프록시 출력",
   description: "리프트바운드 카드를 인쇄용 프록시 시트(A4·실물 규격)로 뽑습니다.",
+  alternates: pageAlternates("/cards/proxy"),
 };
 
 export default function ProxyPage() {
