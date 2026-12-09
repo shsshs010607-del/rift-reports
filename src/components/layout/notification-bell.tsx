@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { clearAllNotifications } from "@/app/notifications/actions";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/lib/i18n/use-lang";
 import type { Notification } from "@/lib/types/database";
 
 type Feed = { items: Notification[]; unread: number; signedIn: boolean };
@@ -20,6 +21,8 @@ const KIND_ICON = {
 } as const;
 
 export function NotificationBell() {
+  const lang = useLang();
+  const en = lang === "en";
   const [feed, setFeed] = useState<Feed>({ items: [], unread: 0, signedIn: false });
   const [open, setOpen] = useState(false);
   const [clearing, startClear] = useTransition();
@@ -96,7 +99,7 @@ export function NotificationBell() {
     <div ref={ref} className="relative">
       <button
         type="button"
-        aria-label="알림"
+        aria-label={en ? "Notifications" : "알림"}
         onClick={toggle}
         className="relative grid h-10 w-10 place-items-center rounded-full bg-surface-container-lowest text-on-surface-variant shadow-xs transition-colors hover:text-on-surface"
       >
@@ -111,7 +114,9 @@ export function NotificationBell() {
       {open && (
         <div className="absolute right-0 top-[calc(100%+10px)] z-50 w-[min(94vw,400px)] overflow-hidden rounded-2xl border border-outline-variant bg-surface shadow-e3">
           <div className="flex items-center justify-between border-b border-outline-variant/60 px-4 py-3">
-            <span className="font-display text-headline-sm font-bold text-on-surface">알림</span>
+            <span className="font-display text-headline-sm font-bold text-on-surface">
+              {en ? "Notifications" : "알림"}
+            </span>
             {feed.signedIn && feed.items.length > 0 && (
               <span className="flex items-center gap-3">
                 <button
@@ -138,7 +143,7 @@ export function NotificationBell() {
           <div className="max-h-[60vh] overflow-y-auto">
             {feed.items.length === 0 ? (
               <p className="px-4 py-10 text-center text-body-sm text-on-surface-variant">
-                새 알림이 없습니다.
+                {en ? "No new notifications." : "새 알림이 없습니다."}
               </p>
             ) : (
               <ul className="divide-y divide-outline-variant/40">
@@ -191,7 +196,7 @@ export function NotificationBell() {
                 onClick={() => setOpen(false)}
                 className="text-label-md font-bold text-primary"
               >
-                전체 보기 · 알림 관리 →
+                {en ? "See all · manage →" : "전체 보기 · 알림 관리 →"}
               </Link>
             ) : (
               <Link
@@ -199,7 +204,7 @@ export function NotificationBell() {
                 onClick={() => setOpen(false)}
                 className="text-label-md font-bold text-primary"
               >
-                로그인하고 알림 받기
+                {en ? "Sign in to get notifications" : "로그인하고 알림 받기"}
               </Link>
             )}
           </div>

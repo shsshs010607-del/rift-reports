@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import { useLang } from "@/lib/i18n/use-lang";
 
 const KEY = "rr:theme";
 
 /** 라이트/다크 전환. 선택은 localStorage 에 저장, <html data-theme> 로 반영. */
 export function ThemeToggle() {
+  const lang = useLang();
+  const en = lang === "en";
   const [dark, setDark] = useState(false);
   const [ready, setReady] = useState(false);
 
@@ -30,8 +33,8 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={dark ? "라이트 모드로" : "다크 모드로"}
-      title={dark ? "라이트 모드" : "다크 모드"}
+      aria-label={dark ? (en ? "Switch to light mode" : "라이트 모드로") : en ? "Switch to dark mode" : "다크 모드로"}
+      title={dark ? (en ? "Light mode" : "라이트 모드") : en ? "Dark mode" : "다크 모드"}
       className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-on-surface-variant transition hover:bg-surface-container hover:text-on-surface"
     >
       {ready && dark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
