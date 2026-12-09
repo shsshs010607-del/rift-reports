@@ -10,6 +10,7 @@ import { TIER_DECKS } from "@/lib/data/tier-list";
 import { MBTI_TYPES, QUIZ_QUESTIONS, scoreQuiz, type QuizResult } from "@/lib/data/deck-quiz";
 import { renderQuizResultImage, type QuizImageTheme } from "@/lib/quiz/quiz-image";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/lib/i18n/use-lang";
 
 const listHref = (d: { legendEn: string }) => `/decks?legend=${encodeURIComponent(d.legendEn)}`;
 const deckOf = (id: string) => TIER_DECKS.find((d) => d.id === id) ?? null;
@@ -22,6 +23,7 @@ const THEME_SWATCH: { id: QuizImageTheme; label: string; cls: string }[] = [
 
 /** "내 MBTI 덱 찾기" — /tiers 안에서 전체 화면 오버레이로 뜬다. `?quiz` 파라미터가 있으면 자동 오픈. */
 export function DeckQuiz({ images = {} }: { images?: Record<string, string> }) {
+  const lang = useLang();
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -161,6 +163,19 @@ export function DeckQuiz({ images = {} }: { images?: Record<string, string> }) {
     setStep((s) => s + 1);
   }
 
+  // 영어판은 정적 MBTI 페이지(/en/sim/mbti)로 보낸다 — 같은 문항·결과를 영어 UI 로 제공.
+  if (lang === "en" && !open) {
+    return (
+      <Link
+        href="/en/sim/mbti"
+        className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-label-md font-bold text-white shadow-[0_4px_14px_rgba(70,72,212,0.3)] transition hover:bg-primary-container"
+      >
+        <Wand2 className="h-4 w-4" />
+        Find my MBTI deck
+      </Link>
+    );
+  }
+
   return (
     <>
       <button
@@ -172,7 +187,7 @@ export function DeckQuiz({ images = {} }: { images?: Record<string, string> }) {
         className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-label-md font-bold text-white shadow-[0_4px_14px_rgba(70,72,212,0.3)] transition hover:bg-primary-container"
       >
         <Wand2 className="h-4 w-4" />
-        내 MBTI 덱 찾기
+        {lang === "en" ? "Find my MBTI deck" : "내 MBTI 덱 찾기"}
       </button>
 
       {open && (
