@@ -48,7 +48,7 @@ export function DeckShowcase({ code }: { code: string }) {
     return decodeDeck(code);
   }, [cards, code]);
 
-  const openHref = `/deck-simulator?${isDeckCode(code) ? "d" : "deck"}=${encodeURIComponent(code)}`;
+  const openHref = `/sim/deck?${isDeckCode(code) ? "d" : "deck"}=${encodeURIComponent(code)}`;
 
   const copy = async () => {
     try {
