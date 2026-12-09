@@ -12,6 +12,8 @@ const config: Config = {
     "./src/app/**/*.{ts,tsx}",
     "./src/components/**/*.{ts,tsx}",
     "./src/lib/**/*.{ts,tsx}",
+    "./src/views/**/*.{ts,tsx}",
+    "./src/content/**/*.{ts,tsx}",
   ],
   theme: {
     container: {
