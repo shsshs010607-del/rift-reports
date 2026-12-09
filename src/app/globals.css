@@ -3,112 +3,111 @@
 @tailwind utilities;
 
 /*
- * RIBA.GG (리바지지) 디자인 시스템 (Material 3 · Neo-Arcade).
- * 값은 "R G B" (공백 구분). Tailwind <alpha-value> 호환. 라이트 전용.
+ * RIBA.GG 디자인 토큰 — 게이밍 정보 포털(OP.GG / U.GG) 톤.
+ * 값은 "R G B" (공백 구분). Tailwind <alpha-value> 호환.
+ * 원칙: 쿨그레이 배경 위 선명한 흰 카드, 1px 보더, 블루 액센트, 좁은 모서리.
  */
 :root {
   /* 표면 사다리 */
-  --background: 252 248 255;              /* #fcf8ff */
-  --surface: 252 248 255;
-  --surface-container-lowest: 255 255 255;/* #ffffff */
-  --surface-container-low: 246 242 255;   /* #f6f2ff */
-  --surface-container: 239 235 255;       /* #efebff */
-  --surface-container-high: 233 229 255;  /* #e9e5ff */
-  --surface-container-highest: 227 223 255;
-  --surface-variant: 227 223 255;         /* #e3dfff */
-  --surface-dim: 218 214 255;             /* #dad6ff */
-  --inverse-surface: 45 42 91;            /* #2d2a5b */
-  --inverse-on-surface: 243 238 255;
+  --background: 244 246 248;              /* #f4f6f8 — 페이지 바탕 */
+  --surface: 244 246 248;
+  --surface-container-lowest: 255 255 255;/* #ffffff — 카드 */
+  --surface-container-low: 248 250 252;   /* #f8fafc */
+  --surface-container: 241 245 249;       /* #f1f5f9 */
+  --surface-container-high: 233 238 245;  /* #e9eef5 */
+  --surface-container-highest: 226 232 240;/* #e2e8f0 */
+  --surface-variant: 226 232 240;
+  --surface-dim: 203 213 225;             /* #cbd5e1 */
+  --inverse-surface: 15 23 42;            /* #0f172a */
+  --inverse-on-surface: 241 245 249;
 
-  --on-surface: 24 20 69;                 /* #181445 */
-  --on-surface-variant: 70 69 84;         /* #464554 */
-  --outline: 118 117 134;                 /* #767586 */
-  --outline-variant: 199 196 215;         /* #c7c4d7 */
+  --on-surface: 17 24 39;                 /* #111827 — 본문 */
+  --on-surface-variant: 71 85 105;        /* #475569 — 보조 텍스트 */
+  --outline: 148 163 184;                 /* #94a3b8 */
+  --outline-variant: 226 232 240;         /* #e2e8f0 — 보더 */
 
-  /* Primary — 인디고 */
-  --primary: 70 72 212;                   /* #4648d4 */
-  --primary-container: 96 99 238;         /* #6063ee */
+  /* Primary — 게이밍 블루 */
+  --primary: 37 99 235;                   /* #2563eb */
+  --primary-container: 29 78 216;         /* #1d4ed8 (호버) */
   --on-primary: 255 255 255;
-  --primary-fixed: 225 224 255;           /* #e1e0ff */
-  --primary-fixed-dim: 192 193 255;       /* #c0c1ff */
-  --on-primary-fixed: 7 0 108;
-  --on-primary-fixed-variant: 47 46 190;  /* #2f2ebe */
-  --inverse-primary: 192 193 255;
+  --primary-fixed: 238 244 255;           /* #eef4ff — 옅은 블루 */
+  --primary-fixed-dim: 191 219 254;       /* #bfdbfe */
+  --on-primary-fixed: 15 23 42;
+  --on-primary-fixed-variant: 29 78 216;  /* #1d4ed8 — 링크/강조 */
+  --inverse-primary: 191 219 254;
 
-  /* Secondary — 골드/앰버 (SSR·S티어·상금) */
-  --secondary: 133 83 0;                  /* #855300 */
-  --secondary-container: 254 166 25;      /* #fea619 */
-  --secondary-fixed: 255 221 184;         /* #ffddb8 */
-  --secondary-fixed-dim: 255 185 95;
-  --on-secondary-fixed: 42 23 0;
-  --on-secondary-fixed-variant: 101 62 0;
-  --on-secondary-container: 104 64 0;
+  /* Secondary — 골드/앰버 (S티어·상금·주의) */
+  --secondary: 180 83 9;                  /* #b45309 */
+  --secondary-container: 245 158 11;      /* #f59e0b */
+  --secondary-fixed: 254 243 199;         /* #fef3c7 */
+  --secondary-fixed-dim: 253 230 138;
+  --on-secondary-fixed: 69 26 3;
+  --on-secondary-fixed-variant: 146 64 14;
+  --on-secondary-container: 120 53 15;
 
-  /* Tertiary — 에메랄드 (활성·긍정·완료) */
-  --tertiary: 0 108 73;                   /* #006c49 */
-  --tertiary-container: 0 136 93;
-  --tertiary-fixed: 111 251 190;          /* #6ffbbe */
-  --tertiary-fixed-dim: 78 222 163;
-  --on-tertiary-fixed: 0 33 19;
+  /* Tertiary — 그린 (상승·완료) */
+  --tertiary: 4 120 87;                   /* #047857 */
+  --tertiary-container: 5 150 105;        /* #059669 */
+  --tertiary-fixed: 209 250 229;          /* #d1fae5 */
+  --tertiary-fixed-dim: 110 231 183;
+  --on-tertiary-fixed: 2 44 34;
 
-  /* Error */
-  --error: 186 26 26;                     /* #ba1a1a */
-  --error-container: 255 218 214;
-  --on-error-container: 147 0 10;
+  /* Error — 하락·경고 */
+  --error: 220 38 38;                     /* #dc2626 */
+  --error-container: 254 226 226;         /* #fee2e2 */
+  --on-error-container: 153 27 27;
 
-  /* 스크림(모달 배경) — 모드 무관 항상 어둡게 */
-  --scrim: 10 9 20;
+  /* 스크림(모달 배경) */
+  --scrim: 15 23 42;
 
   color-scheme: light;
 }
 
-/*
- * 다크 모드 — <html data-theme="dark"> 로 토글. (라이트가 기본, 자동 감지는 하지 않음)
- */
+/* 다크 모드 — <html data-theme="dark"> 로 토글. */
 :root[data-theme="dark"] {
-  --background: 18 17 27;                 /* #12111b */
-  --surface: 18 17 27;
-  --surface-container-lowest: 28 27 40;   /* 카드 */
-  --surface-container-low: 34 33 48;
-  --surface-container: 41 39 58;
-  --surface-container-high: 51 48 70;
-  --surface-container-highest: 61 58 84;
-  --surface-variant: 55 52 76;
-  --surface-dim: 13 12 20;
-  --inverse-surface: 230 226 250;
-  --inverse-on-surface: 40 37 62;
+  --background: 17 19 24;                 /* #111318 */
+  --surface: 17 19 24;
+  --surface-container-lowest: 26 29 36;   /* #1a1d24 — 카드 */
+  --surface-container-low: 31 35 43;      /* #1f232b */
+  --surface-container: 36 41 50;
+  --surface-container-high: 45 51 62;
+  --surface-container-highest: 52 59 71;
+  --surface-variant: 52 59 71;
+  --surface-dim: 12 14 18;
+  --inverse-surface: 226 232 240;
+  --inverse-on-surface: 15 23 42;
 
-  --on-surface: 233 229 250;              /* 본문 */
-  --on-surface-variant: 181 177 200;      /* 보조 텍스트 */
-  --outline: 138 135 160;
-  --outline-variant: 64 61 86;            /* 테두리 */
+  --on-surface: 226 232 240;              /* #e2e8f0 */
+  --on-surface-variant: 148 163 184;      /* #94a3b8 */
+  --outline: 100 116 139;
+  --outline-variant: 45 52 64;            /* #2d3440 */
 
-  --primary: 124 126 240;                /* #7c7ef0 — 어두운 배경에서 흰 글씨와 대비 */
-  --primary-container: 100 102 230;
+  --primary: 96 149 250;                  /* #6095fa */
+  --primary-container: 59 130 246;        /* #3b82f6 */
   --on-primary: 255 255 255;
-  --primary-fixed: 49 47 92;             /* 다크 인디고 컨테이너 */
-  --primary-fixed-dim: 74 72 128;
-  --on-primary-fixed: 225 224 255;
-  --on-primary-fixed-variant: 197 198 255;
-  --inverse-primary: 70 72 212;
+  --primary-fixed: 30 41 59;              /* #1e293b */
+  --primary-fixed-dim: 51 65 85;
+  --on-primary-fixed: 219 234 254;
+  --on-primary-fixed-variant: 147 197 253;
+  --inverse-primary: 37 99 235;
 
-  --secondary: 255 199 122;
-  --secondary-container: 254 176 60;
-  --secondary-fixed: 92 60 12;
-  --secondary-fixed-dim: 150 100 30;
-  --on-secondary-fixed: 255 232 205;
-  --on-secondary-fixed-variant: 255 214 165;
-  --on-secondary-container: 255 224 190;
+  --secondary: 251 191 36;                /* #fbbf24 */
+  --secondary-container: 245 158 11;
+  --secondary-fixed: 69 45 5;
+  --secondary-fixed-dim: 146 96 10;
+  --on-secondary-fixed: 254 243 199;
+  --on-secondary-fixed-variant: 253 230 138;
+  --on-secondary-container: 254 243 199;
 
-  --tertiary: 90 230 172;
-  --tertiary-container: 40 170 120;
-  --tertiary-fixed: 22 74 52;
-  --tertiary-fixed-dim: 46 130 96;
-  --on-tertiary-fixed: 168 255 216;
+  --tertiary: 52 211 153;                 /* #34d399 */
+  --tertiary-container: 16 185 129;
+  --tertiary-fixed: 6 78 59;
+  --tertiary-fixed-dim: 16 120 90;
+  --on-tertiary-fixed: 209 250 229;
 
-  --error: 255 138 128;
-  --error-container: 104 32 28;
-  --on-error-container: 255 205 200;
+  --error: 248 113 113;                   /* #f87171 */
+  --error-container: 69 26 26;
+  --on-error-container: 254 202 202;
 
   color-scheme: dark;
 }
@@ -123,8 +122,8 @@ h1, h2, h3, h4 {
   @apply font-display text-on-surface;
 }
 ::selection {
-  background: rgb(var(--primary-fixed));
-  color: rgb(var(--on-primary-fixed));
+  background: rgb(var(--primary-fixed-dim));
+  color: rgb(var(--on-surface));
 }
 
 * { scrollbar-width: thin; scrollbar-color: rgb(var(--outline-variant)) transparent; }
@@ -132,95 +131,58 @@ h1, h2, h3, h4 {
 *::-webkit-scrollbar-thumb { background: rgb(var(--outline-variant)); border-radius: 9999px; }
 
 @layer components {
-  /* Tier 1 표면 (흰 카드 + 인디고 틴트 앰비언트) */
+  /* 기본 카드 — 흰 서피스 + 1px 보더. 그림자는 최소한으로. */
   .surface {
-    @apply rounded-xl border border-outline-variant/60 bg-surface-container-lowest shadow-e1;
+    @apply rounded-lg border border-outline-variant bg-surface-container-lowest;
   }
   .surface-hover {
-    @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-e2;
+    @apply transition duration-150 hover:border-outline hover:shadow-e1;
   }
 
   /*
-   * 메모지 카드 — 오른쪽 위가 접힌 종이 느낌 (리포트 모티프).
-   * 주요 콘텐츠 패널에만 쓴다. overflow-hidden 요소에는 쓰지 말 것(접힘이 잘림).
+   * note-card — 예전 메모지(접힌 모서리) 카드 자리를 그대로 쓰는 기본 패널.
+   * 이름만 남기고 모양은 일반 카드로 통일했다.
    */
   .note-card {
-    position: relative;
-    border-radius: 0.875rem;
-    border-top-right-radius: 0;
-    border: 1px solid rgb(var(--outline-variant) / 0.55);
-    background-color: rgb(var(--surface-container-lowest));
-  }
-  /* 잘려나간 모서리 — 뒤 배경이 비쳐 보이는 삼각형 */
-  .note-card::before {
-    content: "";
-    position: absolute;
-    top: -1px;
-    right: -1px;
-    width: 16px;
-    height: 16px;
-    background-color: rgb(var(--background));
-    border-left: 1px solid rgb(var(--outline-variant) / 0.55);
-    clip-path: polygon(0 0, 100% 0, 100% 100%);
-  }
-  /* 접힌 종이 조각 — 크레아스 기준으로 살짝 들린 느낌 */
-  .note-card::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 15px;
-    height: 15px;
-    background-image: linear-gradient(
-      to top right,
-      rgb(var(--surface-dim)),
-      rgb(var(--surface-container-low))
-    );
-    clip-path: polygon(0 0, 100% 100%, 0 100%);
-    border-bottom-left-radius: 3px;
-    filter: drop-shadow(-1px 1px 1px rgb(30 27 75 / 0.16));
+    @apply rounded-lg border border-outline-variant bg-surface-container-lowest;
   }
 
+  /* 섹션 제목 */
   .section-title {
-    @apply font-display text-headline-sm font-bold text-on-surface;
+    @apply font-display text-title-md font-bold tracking-[-0.01em] text-on-surface;
   }
 
-  /* 태그/메타 칩 */
+  /* 태그/메타 칩 — 각진 소형 배지 */
   .chip {
-    @apply inline-flex items-center gap-1 rounded-full bg-primary-fixed px-2.5 py-1 text-body-sm font-bold text-on-primary-fixed-variant;
+    @apply inline-flex items-center gap-1 rounded-[3px] bg-primary-fixed px-1.5 py-[3px] text-[11px] font-semibold leading-none text-on-primary-fixed-variant;
   }
 
-  /* 티어/레어도 캡슐 */
+  /* 티어/레어도 배지 */
   .tier-badge {
-    @apply inline-flex items-center justify-center rounded-full px-2.5 py-0.5 text-label-sm font-black uppercase;
+    @apply inline-flex items-center justify-center rounded-[3px] px-1.5 py-0.5 text-[11px] font-extrabold uppercase leading-none tracking-wide;
   }
   .tier-badge-s { @apply bg-secondary-fixed text-on-secondary-fixed-variant; }
   .tier-badge-a { @apply bg-primary-fixed text-on-primary-fixed-variant; }
   .tier-badge-b { @apply bg-tertiary-fixed text-on-tertiary-fixed; }
   .tier-badge-c { @apply bg-surface-container text-on-surface-variant; }
 
-  /*
-   * 모양 체계 — 전부 알약(pill)으로 통일하면 "AI가 만든 UI" 느낌이 난다.
-   * 버튼은 각진 사각형(rounded-lg)으로 무게감을 주고, 알약 모양은 칩·배지·
-   * 아바타·아이콘 원형 버튼처럼 "원래 원이어야 하는" 요소에만 남겨둔다.
-   */
-  /* 버튼 — 물리적 푸시 (하단 베벨) */
+  /* 버튼 — 납작한 사각형. 알약/그라데이션/글로우 없음. */
   .btn {
-    @apply inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 py-2.5 text-label-lg font-bold transition active:translate-y-0.5 disabled:opacity-50;
+    @apply inline-flex select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-4 py-2 text-label-md font-bold transition-colors disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-primary text-on-primary shadow-[0_4px_14px_rgba(70,72,212,0.3)] hover:bg-primary-container;
+    @apply btn bg-primary text-on-primary hover:bg-primary-container;
   }
   .btn-ghost {
-    @apply btn bg-surface-container-high text-primary hover:bg-surface-container-highest;
+    @apply btn border border-outline-variant bg-surface-container-lowest text-on-surface hover:border-outline hover:bg-surface-container-low;
   }
   .btn-loot {
-    @apply btn bg-gradient-to-r from-secondary-container to-error text-white shadow-md;
+    @apply btn bg-secondary-container text-on-secondary-container hover:brightness-95;
   }
 
   /* 입력 */
   .field {
-    @apply w-full rounded-xl border-2 border-primary-fixed bg-surface-container-lowest px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-outline-variant focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15;
+    @apply w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10;
   }
 }
 

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
 import { SITE, ADSENSE } from "@/lib/constants";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
@@ -8,15 +8,9 @@ import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { LocaleSync } from "@/components/i18n/locale-sync";
 import "./globals.css";
 
-const display = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-display",
-  display: "swap",
-});
-
 const body = Inter({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-sans",
   display: "swap",
 });
@@ -74,14 +68,14 @@ const JSON_LD = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fcf8ff" },
-    { media: "(prefers-color-scheme: dark)", color: "#12111b" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f6f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#111318" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={`${display.variable} ${body.variable}`}>
+    <html lang="ko" className={`${body.variable}`}>
       <body className="flex min-h-screen flex-col bg-background">
         {/* 테마 — 페인트 전 적용해 깜빡임 방지 */}
         <script
@@ -116,8 +110,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <Navbar />
-        <main id="main" className="w-full flex-1 pt-[68px] xl:pt-[68px]">
-          <div className="mx-auto w-full max-w-[1280px] px-gutter-desktop py-space-xl">{children}</div>
+        <main id="main" className="w-full flex-1 pt-[60px]">
+          <div className="mx-auto w-full max-w-[1280px] px-gutter-desktop py-5">{children}</div>
         </main>
         <Footer />
         <BackToTop />
