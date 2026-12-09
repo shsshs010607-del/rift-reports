@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { useLang } from "@/lib/i18n/use-lang";
 
-/** 홈 히어로 우측 — 카드 DB 빠른 검색. */
+/** 홈 상단 — 카드 DB 빠른 검색. */
 export function HomeCardSearch() {
   const router = useRouter();
   const lang = useLang();
@@ -19,26 +19,22 @@ export function HomeCardSearch() {
   }
 
   return (
-    <form onSubmit={submit} className="w-full">
-      <label className="mb-1.5 block text-label-sm font-bold uppercase tracking-wide text-primary-strong">
-        {lang === "en" ? "Card search" : "카드 검색"}
-      </label>
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={lang === "en" ? "Card name · text · term" : "카드명 · 효과 · 용어"}
-          className="w-full rounded-2xl border-2 border-primary-fixed bg-card py-3 pl-10 pr-20 text-body-md text-ink shadow-e1 placeholder:text-ink-soft/70 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
-        />
-        <button
-          type="submit"
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-xl bg-primary px-3.5 py-1.5 text-label-sm font-bold text-white transition hover:bg-primary-container"
-        >
-          {lang === "en" ? "Search" : "검색"}
-        </button>
-      </div>
+    <form onSubmit={submit} className="relative flex w-full items-center">
+      <Search className="pointer-events-none absolute left-3 h-4 w-4 text-outline" />
+      <input
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder={lang === "en" ? "Search cards by name or text" : "카드명, 효과 텍스트로 검색"}
+        aria-label={lang === "en" ? "Search cards" : "카드 검색"}
+        className="h-10 w-full rounded-md border border-outline-variant bg-surface-container-low pl-9 pr-[68px] text-[13px] text-on-surface placeholder:text-outline focus:border-primary focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/10"
+      />
+      <button
+        type="submit"
+        className="absolute right-1 top-1 grid h-8 place-items-center rounded-[4px] bg-primary px-3 text-[12px] font-bold text-white transition hover:bg-primary-container"
+      >
+        {lang === "en" ? "Search" : "검색"}
+      </button>
     </form>
   );
 }
