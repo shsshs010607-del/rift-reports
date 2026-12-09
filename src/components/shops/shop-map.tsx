@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { KAKAO_MAP_KEY } from "@/lib/constants";
+import { useLang } from "@/lib/i18n/use-lang";
 import type { Shop } from "@/lib/types/database";
 
 declare global {
@@ -54,6 +55,8 @@ function loadSdk(): Promise<void> {
 
 /** 카카오맵에 매장을 마커로 표시. 좌표 없는 매장은 키워드 검색으로 위치를 찾아 캐시. */
 export function ShopMap({ shops }: { shops: Shop[] }) {
+  const lang = useLang();
+  const en = lang === "en";
   const boxRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [placed, setPlaced] = useState(0);
@@ -100,7 +103,7 @@ export function ShopMap({ shops }: { shops: Shop[] }) {
             infowindow.setContent(
               `<div style="padding:6px 10px;font-size:12px;line-height:1.5;max-width:200px">
                  <b>${s.name}</b><br/>${s.sido} ${s.sigungu ?? ""}<br/>
-                 <a href="https://map.kakao.com/?q=${q}" target="_blank" rel="noopener" style="color:#4648d4">카카오맵에서 보기 ↗</a>
+                 <a href="https://map.kakao.com/?q=${q}" target="_blank" rel="noopener" style="color:#4648d4">${en ? "Open in Kakao Map ↗" : "카카오맵에서 보기 ↗"}</a>
                </div>`,
             );
             infowindow.open(map, marker);
@@ -165,12 +168,15 @@ export function ShopMap({ shops }: { shops: Shop[] }) {
     return () => {
       cancelled = true;
     };
-  }, [shops]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shops, en]);
 
   if (status === "error") {
     return (
       <div className="grid place-items-center rounded-2xl border border-line/70 bg-card p-10 text-center text-body-sm text-ink-soft">
-        지도를 불러오지 못했습니다. 목록 보기를 이용해 주세요.
+        {en
+          ? "Could not load the map. Please use the list view."
+          : "지도를 불러오지 못했습니다. 목록 보기를 이용해 주세요."}
       </div>
     );
   }
@@ -179,7 +185,11 @@ export function ShopMap({ shops }: { shops: Shop[] }) {
     <div className="relative overflow-hidden rounded-2xl border border-line/70">
       <div ref={boxRef} className="h-[420px] w-full bg-subcanvas sm:h-[520px]" />
       <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-scrim/70 px-2.5 py-1 text-label-sm font-bold text-white">
-        {status === "loading" ? "지도 불러오는 중…" : `매장 ${placed} / ${shops.length}`}
+        {status === "loading"
+          ? en
+            ? "Loading map…"
+            : "지도 불러오는 중…"
+          : `${en ? "Shops" : "매장"} ${placed} / ${shops.length}`}
       </div>
     </div>
   );
