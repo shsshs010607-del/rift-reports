@@ -246,7 +246,7 @@ export function parseCardView(sp: URLSearchParams): CardView {
 }
 
 /** 목록 상태 → `/cards?...` 주소 (기본값은 주소에서 생략). */
-export function cardViewHref(view: CardView): string {
+export function cardViewHref(view: CardView, lang: "ko" | "en" = "ko"): string {
   const sp = new URLSearchParams();
   const { query, page, sort, dir } = view;
   if (query.q) sp.set("q", query.q);
@@ -258,5 +258,6 @@ export function cardViewHref(view: CardView): string {
   if (dir !== "asc") sp.set("dir", dir);
   if (page > 1) sp.set("page", String(page));
   const qs = sp.toString();
-  return qs ? `/cards?${qs}` : "/cards";
+  const base = lang === "en" ? "/en/cards" : "/cards";
+  return qs ? `${base}?${qs}` : base;
 }
