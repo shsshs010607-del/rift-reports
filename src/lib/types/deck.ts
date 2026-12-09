@@ -31,6 +31,8 @@ export const ZONE_ORDER: readonly DeckZone[] = ["legend", "champion", "battlefie
 
 export interface ZoneMeta {
   label: string;
+  /** 영문 라벨 (/en 덱 빌더). */
+  labelEn: string;
   /** 목표 장수(검증 기준). */
   target: number;
   /** 표시용 목표 문자열. */
@@ -40,11 +42,11 @@ export interface ZoneMeta {
 }
 
 export const ZONE_META: Record<DeckZone, ZoneMeta> = {
-  legend: { label: "레전드", target: 1, targetLabel: "1", exact: true },
-  champion: { label: "챔피언", target: 1, targetLabel: "1", exact: true },
-  battlefield: { label: "전장", target: 3, targetLabel: "3", exact: true },
-  rune: { label: "룬", target: 12, targetLabel: "12", exact: true },
-  main: { label: "주 덱", target: 39, targetLabel: "39", exact: true },
+  legend: { label: "레전드", labelEn: "Legend", target: 1, targetLabel: "1", exact: true },
+  champion: { label: "챔피언", labelEn: "Champion", target: 1, targetLabel: "1", exact: true },
+  battlefield: { label: "전장", labelEn: "Battlefield", target: 3, targetLabel: "3", exact: true },
+  rune: { label: "룬", labelEn: "Runes", target: 12, targetLabel: "12", exact: true },
+  main: { label: "주 덱", labelEn: "Main deck", target: 39, targetLabel: "39", exact: true },
 };
 
 /** entries 카드 타입 → 존 (레전드/챔피언 슬롯은 별도라 여기선 안 나온다). */
