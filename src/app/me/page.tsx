@@ -156,7 +156,7 @@ export default async function MePage() {
         count={decks.length}
         empty={
           <>
-            <Link href="/deck-simulator" className="font-bold text-primary-strong">
+            <Link href="/sim/deck" className="font-bold text-primary-strong">
               덱 시뮬레이터
             </Link>
             에서 덱을 만들고 저장해 보세요.
@@ -166,7 +166,7 @@ export default async function MePage() {
         {decks.map((d) => (
           <Row
             key={d.id}
-            href={`/deck-simulator?d=${encodeURIComponent(d.code)}`}
+            href={`/sim/deck?d=${encodeURIComponent(d.code)}`}
             when={d.updated_at}
           >
             <span className="min-w-0 flex-1">
