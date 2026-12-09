@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#08060f" />
+<script>
+/* GA4 — 이 페이지는 public/ 밑 정적 HTML이라 Next.js 레이아웃의 GoogleAnalytics 컴포넌트를
+ * 안 거친다. public/sim/origins.html 과 같은 방식으로 허용 호스트(riba.gg)에서만 전송. */
+(function(){
+  var GA_ID = 'G-YRZTJHB12X';
+  var ALLOWED_HOSTS = ['riba.gg', 'www.riba.gg'];
+  if (ALLOWED_HOSTS.indexOf(location.hostname.toLowerCase()) === -1) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('js', new Date());
+  gtag('config', GA_ID);
+})();
+</script>
+<script>
+/* AdSense 로더 — 정적 HTML 이라 layout.tsx 의 AdSenseScript 를 안 거친다. 광고칸은 본문 하단. */
+(function(){
+  var ADS_CLIENT = 'ca-pub-5310171214105326';
+  var ALLOWED_HOSTS = ['riba.gg', 'www.riba.gg'];
+  if (ALLOWED_HOSTS.indexOf(location.hostname.toLowerCase()) === -1) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADS_CLIENT;
+  s.crossOrigin = 'anonymous';
+  document.head.appendChild(s);
+  window.__adsAllowed = true;
+})();
+</script>
+<title>리프트바운드 스피릿포지드 언박싱 시뮬레이터 — 2탄 부스터 개봉</title>
+<meta name="description" content="리프트바운드 2탄 스피릿포지드(SFD) 부스터 팩·박스·카톤 개봉 시뮬레이터 — 라이엇 공식 한국어 카드 288장을 뜯어보고 해외 시세 기준 예상가로 손익까지 확인합니다." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://cmsassets.rgpub.io" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+  :root{
+    --bg:#08060f;
+    --bg-2:#0d0a18;
+    --glass:rgba(255,255,255,.045);
+    --glass-2:rgba(255,255,255,.075);
+    --line:rgba(167,139,250,.18);
+    --line-soft:rgba(255,255,255,.08);
+    --text:#f6f2ff;
+    --text-dim:#a79fc0;
+    --text-faint:#6f6889;
+    --soul:#a78bfa;
+    --soul-bright:#e2d6ff;
+    --soul-deep:#4b2f96;
+    --gold:#f2c96b;
+    --gold-bright:#fff0c2;
+    --c-common:#98a2b8;
+    --c-uncommon:#56d99a;
+    --c-rare:#5fa8ff;
+    --c-epic:#b477ff;
+    --c-showcase:#f5bd4a;
+    --c-overnumbered:#ff8a3d;
+    --c-signature:#ff3757;
+    --c-token:#cdbbea;
+    --font-display:'Black Han Sans','Noto Sans KR',sans-serif;
+    --font-body:'Noto Sans KR',sans-serif;
+    --font-mono:'Chakra Petch',sans-serif;
+    --cw:142px;
+  }
+  *{box-sizing:border-box;}
+  html{color-scheme:dark;scroll-behavior:smooth;}
+  body{
+    margin:0;min-height:100vh;color:var(--text);font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(1100px 620px at 50% -14%, rgba(120,84,255,.32), transparent 62%),
+      radial-gradient(680px 520px at 92% 8%, rgba(242,201,107,.10), transparent 60%),
+      radial-gradient(760px 620px at 4% 42%, rgba(90,58,190,.16), transparent 64%),
+      linear-gradient(180deg,#0b0817 0%, var(--bg) 46%, #06050b 100%);
+    background-attachment:fixed;
+  }
+  body::before{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background-image:
+      radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,.7) 50%, transparent 51%),
+      radial-gradient(1px 1px at 78% 12%, rgba(255,255,255,.5) 50%, transparent 51%),
+      radial-gradient(1px 1px at 33% 62%, rgba(226,214,255,.6) 50%, transparent 51%),
+      radial-gradient(1px 1px at 64% 78%, rgba(255,255,255,.45) 50%, transparent 51%),
+      radial-gradient(1.4px 1.4px at 88% 54%, rgba(242,201,107,.5) 50%, transparent 51%),
+      radial-gradient(1px 1px at 6% 82%, rgba(255,255,255,.4) 50%, transparent 51%);
+    background-size:100% 100%;
+  }
+  .wrap{
+    position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:26px 18px 72px;
+    display:flex;flex-direction:column;align-items:center;
+  }
+
+  /* ---------- top ---------- */
+  .top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px;flex-wrap:wrap;}
+  .top-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .riba-link{
+    font-family:var(--font-display);font-size:14px;color:#1a0507;
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+    padding:5px 13px;border-radius:999px;text-decoration:none;letter-spacing:.02em;
+    box-shadow:0 6px 18px -6px rgba(242,201,107,.65);transition:transform .15s ease;
+  }
+  .riba-link:hover{transform:translateY(-1px);}
+  .brand{font-family:var(--font-mono);font-weight:600;font-size:11.5px;letter-spacing:.2em;color:var(--text-faint);text-transform:uppercase;}
+  .brand b{color:var(--soul);}
+  .crosslink{
+    display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+    font-family:var(--font-mono);font-size:11.5px;font-weight:600;letter-spacing:.04em;
+    color:var(--text-dim);background:var(--glass);border:1px solid var(--line-soft);
+    padding:7px 13px;border-radius:999px;backdrop-filter:blur(10px);
+    transition:border-color .15s ease,color .15s ease;
+  }
+  .crosslink:hover{border-color:var(--soul);color:var(--soul-bright);}
+  .crosslink b{color:var(--gold);}
+
+  /* ---------- hero ---------- */
+  .hero{width:100%;text-align:center;margin-bottom:26px;}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;
+    font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--gold);border:1px solid rgba(242,201,107,.28);background:rgba(242,201,107,.07);
+    padding:6px 14px;border-radius:999px;
+  }
+  .kicker i{width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);}
+  h1.title{
+    font-family:var(--font-display);font-weight:400;font-size:clamp(30px,6vw,58px);line-height:1.02;margin:0 0 10px;
+    letter-spacing:-.01em;text-wrap:balance;
+    background:linear-gradient(180deg,#ffffff 0%,#e6dcff 48%,#a78bfa 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 10px 34px rgba(124,92,255,.35));
+  }
+  h1.title .em{
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{font-size:14px;color:var(--text-dim);text-align:center;margin:0 auto 10px;line-height:1.7;max-width:600px;}
+  .sub b{color:var(--text);font-weight:700;}
+  .prob-note{
+    font-family:var(--font-mono);font-size:11.5px;line-height:1.7;color:var(--text-faint);
+    text-align:center;margin:0 auto;max-width:640px;
+  }
+  .prob-note b{color:var(--soul-bright);font-weight:600;}
+  .price-flag{
+    display:inline-flex;align-items:flex-start;gap:8px;margin-top:12px;text-align:left;
+    font-size:11.5px;color:var(--gold-bright);line-height:1.5;
+    background:linear-gradient(90deg,rgba(242,201,107,.14),rgba(242,201,107,.05));
+    border:1px solid rgba(242,201,107,.3);border-radius:10px;padding:8px 13px;
+  }
+  .price-flag svg{margin-top:2px;flex:none;}
+  .price-flag b{color:#fff;font-weight:700;display:block;}
+  .price-flag em{display:block;font-style:normal;font-size:10.5px;color:var(--text-dim);margin-top:1px;}
+
+  /* ---------- rarity guide ---------- */
+  .rarity-guide{width:100%;max-width:820px;margin:26px 0 30px;}
+  .rarity-guide h2{font-family:var(--font-display);font-weight:400;font-size:15px;margin:0 0 3px;text-align:center;color:var(--soul-bright);letter-spacing:.04em;}
+  .rarity-guide .rg-sub{font-size:11.5px;color:var(--text-faint);text-align:center;margin:0 0 14px;line-height:1.6;}
+  .rg-grid{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;}
+  .rg-card{width:92px;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .rg-img{
+    width:92px;height:128px;border-radius:9px;overflow:hidden;position:relative;
+    background:linear-gradient(160deg,#1a1430,#0d0a16);
+    border:1px solid var(--r-color,var(--line));
+    box-shadow:0 0 0 1px rgba(255,255,255,.03),0 10px 22px -12px #000,0 0 20px -6px var(--r-glow,transparent);
+  }
+  .rg-img.land{width:92px;height:66px;}
+  .rg-img img{width:100%;height:100%;object-fit:cover;display:block;}
+  .rg-img.land img{object-fit:cover;}
+  .rg-label{font-size:10.5px;font-weight:800;color:var(--rg-color,var(--text));text-align:center;line-height:1.3;letter-spacing:.01em;}
+  .rg-pct{font-family:var(--font-mono);font-size:9.5px;color:var(--text-faint);text-align:center;line-height:1.2;}
+
+  /* ---------- control deck ---------- */
+  .deck{
+    width:100%;max-width:830px;position:relative;margin-bottom:30px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+    border:1px solid var(--line-soft);border-radius:26px;padding:18px 18px 24px;
+    backdrop-filter:blur(16px);
+    box-shadow:0 30px 70px -40px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .deck::before{
+    content:'';position:absolute;inset:-1px;border-radius:27px;pointer-events:none;
+    background:linear-gradient(120deg,rgba(167,139,250,.5),transparent 32%,transparent 68%,rgba(242,201,107,.35));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;padding:1px;
+    opacity:.55;
+  }
+  .deck.compact{padding-bottom:14px;}
+  .deck.compact .tierbar{margin-bottom:0;}
+  .tierbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:6px;}
+  .tier-btn{
+    appearance:none;cursor:pointer;text-align:left;
+    font-family:var(--font-mono);font-weight:600;font-size:13px;color:var(--text-dim);
+    background:rgba(255,255,255,.035);border:1px solid var(--line-soft);border-radius:14px;
+    padding:9px 15px;transition:all .16s ease;line-height:1.25;
+  }
+  .tier-btn small{display:block;font-size:10px;color:var(--text-faint);font-weight:500;margin-top:2px;letter-spacing:.02em;}
+  .tier-btn:hover{border-color:rgba(167,139,250,.45);color:var(--text);transform:translateY(-1px);}
+  .tier-btn.active{
+    background:linear-gradient(180deg,rgba(167,139,250,.28),rgba(167,139,250,.10));
+    border-color:rgba(167,139,250,.7);color:#fff;
+    box-shadow:0 10px 26px -14px rgba(167,139,250,.9),inset 0 1px 0 rgba(255,255,255,.14);
+  }
+  .tier-btn.active small{color:var(--soul-bright);}
+
+  /* ---------- booster ---------- */
+  .pedestal{
+    position:relative;display:flex;flex-direction:column;align-items:center;
+    padding:26px 0 6px;perspective:1100px;
+  }
+  .pedestal::after{
+    content:'';position:absolute;left:50%;bottom:2px;width:260px;height:26px;transform:translateX(-50%);
+    background:radial-gradient(ellipse,rgba(167,139,250,.42),transparent 70%);filter:blur(8px);
+  }
+  .booster{
+    --w:236px;--h:330px;
+    position:relative;width:var(--w);height:var(--h);border-radius:12px;cursor:pointer;
+    transform-style:preserve-3d;transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s ease;
+    filter:drop-shadow(0 34px 44px rgba(0,0,0,.75));
+    animation:float 5.5s ease-in-out infinite;
+  }
+  .booster:hover{transform:translateY(-6px) rotateX(4deg) rotateZ(-.6deg) scale(1.015);}
+  .booster:active{transform:translateY(-2px) scale(.99);}
+  @keyframes float{0%,100%{transform:translateY(0) rotateZ(0);}50%{transform:translateY(-7px) rotateZ(.4deg);}}
+  .booster-body{
+    position:absolute;inset:0;border-radius:12px;overflow:hidden;
+    background:
+      radial-gradient(120% 70% at 50% -12%, rgba(255,255,255,.30), transparent 55%),
+      radial-gradient(90% 60% at 84% 10%, rgba(242,201,107,.35), transparent 60%),
+      linear-gradient(155deg,#3a1f7d 0%,#241457 38%,#120a2c 78%);
+    border:1px solid rgba(226,214,255,.35);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -30px 60px rgba(0,0,0,.55);
+  }
+  .booster-body::before{
+    content:'';position:absolute;inset:0;opacity:.55;
+    background:
+      repeating-linear-gradient(115deg,rgba(255,255,255,.06) 0 1px,transparent 1px 7px),
+      conic-gradient(from 210deg at 30% 20%, rgba(255,255,255,.20), transparent 18%, rgba(167,139,250,.35) 32%, transparent 46%, rgba(242,201,107,.28) 62%, transparent 78%, rgba(255,255,255,.22));
+    mix-blend-mode:screen;
+  }
+  .booster-crimp{
+    position:absolute;left:0;right:0;height:15px;z-index:2;
+    background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(12,8,26,.9));
+    border-bottom:1px solid rgba(255,255,255,.16);
+  }
+  .booster-crimp.top{top:0;border-radius:12px 12px 0 0;}
+  .booster-crimp.bottom{bottom:0;border-radius:0 0 12px 12px;transform:scaleY(-1);}
+  .booster-crimp::after{
+    content:'';position:absolute;inset:3px 6px;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.30) 0 2px,transparent 2px 5px);
+    opacity:.6;
+  }
+  .booster-in{position:absolute;inset:15px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 14px 14px;z-index:3;}
+  .booster-crest{width:104px;height:104px;filter:drop-shadow(0 0 18px rgba(226,214,255,.6));}
+  .booster-crest svg{width:100%;height:100%;display:block;}
+  .booster-word{
+    font-family:var(--font-display);font-size:25px;letter-spacing:.02em;text-align:center;line-height:1;
+    background:linear-gradient(180deg,#fff8e2,#f2c96b 62%,#b57a12);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 8px rgba(0,0,0,.55));
+  }
+  .booster-word span{display:block;font-size:8.5px;letter-spacing:.34em;font-family:var(--font-mono);font-weight:600;color:rgba(255,255,255,.6);background:none;-webkit-text-fill-color:rgba(255,255,255,.62);margin-top:5px;}
+  .booster-foot{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;}
+  .booster-tag{
+    font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.12em;color:rgba(255,255,255,.75);
+    border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px 8px;backdrop-filter:blur(4px);
+  }
+  .booster-gold{
+    font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.08em;color:#1a0f00;
+    background:linear-gradient(180deg,#ffe9ad,#e0ac3c);border-radius:999px;padding:3px 8px;
+  }
+  .booster-sheen{
+    position:absolute;inset:0;border-radius:12px;pointer-events:none;z-index:4;
+    background:linear-gradient(105deg,transparent 34%,rgba(255,255,255,.28) 46%,transparent 58%);
+    background-size:260% 100%;background-position:120% 0;
+    animation:sheen 6s ease-in-out infinite;
+  }
+  @keyframes sheen{0%,62%{background-position:130% 0;}80%,100%{background-position:-40% 0;}}
+  .booster-hint{
+    margin-top:18px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.1em;color:var(--text-dim);
+    display:inline-flex;align-items:center;gap:7px;text-transform:uppercase;
+  }
+  .booster-hint i{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:pulse 1.8s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.35;transform:scale(.75);}}
+
+  /* 팩 뜯기 연출 */
+  .booster.tearing{animation:shake .34s ease-in-out;pointer-events:none;}
+  @keyframes shake{
+    0%,100%{transform:translate(0,0) rotate(0);}
+    20%{transform:translate(-4px,2px) rotate(-1.2deg);}
+    45%{transform:translate(5px,-3px) rotate(1.3deg);}
+    70%{transform:translate(-3px,1px) rotate(-.8deg);}
+  }
+  .tear-wrap{position:absolute;inset:0;border-radius:12px;overflow:hidden;pointer-events:none;z-index:9;}
+  .tear-piece{
+    position:absolute;left:0;width:100%;height:50%;
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.28), transparent 60%),
+      linear-gradient(160deg,#3a1f7d,#1a0f3d 70%);
+    border:1px solid rgba(226,214,255,.35);
+    box-shadow:inset 0 0 24px rgba(0,0,0,.5);
+  }
+  .tear-piece.up{top:0;clip-path:polygon(0 0,100% 0,100% 82%,88% 100%,76% 78%,64% 97%,52% 76%,40% 96%,28% 76%,16% 97%,5% 80%,0 92%);animation:tear-up .72s cubic-bezier(.3,.7,.2,1) forwards;}
+  .tear-piece.down{bottom:0;clip-path:polygon(0 8%,5% 0,16% 22%,28% 4%,40% 24%,52% 3%,64% 22%,76% 4%,88% 20%,100% 0,100% 100%,0 100%);animation:tear-down .72s cubic-bezier(.3,.7,.2,1) forwards;}
+  @keyframes tear-up{0%,18%{transform:translate(0,0) rotate(0);opacity:1;}100%{transform:translate(-46px,-120px) rotate(-24deg);opacity:0;}}
+  @keyframes tear-down{0%,18%{transform:translate(0,0) rotate(0);opacity:1;}100%{transform:translate(40px,110px) rotate(18deg);opacity:0;}}
+  .tear-flash{
+    position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;
+    background:radial-gradient(circle,#fff 0%,#e2d6ff 32%,rgba(167,139,250,.55) 55%,transparent 72%);
+    opacity:0;animation:flash .62s ease-out .1s forwards;z-index:12;
+  }
+  @keyframes flash{0%{opacity:0;transform:scale(.2);}30%{opacity:1;}100%{opacity:0;transform:scale(6.5);}}
+  .tear-rays{
+    position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;z-index:11;
+    background:conic-gradient(from 0deg,rgba(255,255,255,.8) 0 2deg,transparent 2deg 18deg);
+    -webkit-mask:radial-gradient(circle,transparent 22%,#000 34%,transparent 70%);
+    opacity:0;animation:rays .8s ease-out .08s forwards;
+  }
+  @keyframes rays{0%{opacity:0;transform:scale(.2) rotate(0);}35%{opacity:.9;}100%{opacity:0;transform:scale(1.25) rotate(24deg);}}
+
+  /* ---------- pack view ---------- */
+  .packhead{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+  .packhead .pn{font-family:var(--font-mono);font-size:12px;color:var(--text-faint);letter-spacing:.08em;}
+  .packhead .pn b{color:var(--soul-bright);}
+  .pageline{width:min(100%,720px);height:3px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin:0 auto 18px;}
+  .pageline i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--soul),var(--gold));transition:width .4s ease;}
+
+  .packrow{
+    display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start;
+    perspective:1400px;width:100%;margin-bottom:18px;
+  }
+  .pcard{
+    width:142px;position:relative;cursor:pointer;flex:0 0 auto;
+    animation:card-in .42s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes card-in{
+    0%{opacity:0;transform:translateY(26px) scale(.86);}
+    100%{opacity:1;transform:translateY(0) scale(1);}
+  }
+  /* 전장(가로) 카드도 한 칸 폭은 같게 — 비율만 7:5 로 바뀌어 잘리지 않는다. */
+  .pcard.land{width:142px;}
+  .pcard .tilt{transform-style:preserve-3d;transition:transform .18s ease;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));}
+  .pcard .inner{
+    position:relative;width:100%;aspect-ratio:744/1039;transform-style:preserve-3d;
+    transition:transform .82s cubic-bezier(.2,.75,.2,1);border-radius:11px;
+  }
+  .pcard.land .inner{aspect-ratio:2079/1488;}
+  .pcard.flipped .inner{transform:rotateY(180deg);}
+  .pface{
+    position:absolute;inset:0;border-radius:11px;overflow:hidden;backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+  }
+  .pface-back{
+    background:
+      radial-gradient(120% 80% at 50% 0%,rgba(167,139,250,.35),transparent 60%),
+      repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 2px,transparent 2px 9px),
+      linear-gradient(160deg,#241a44,#100b20 70%);
+    border:1px solid rgba(167,139,250,.35);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 16px 30px -18px #000,inset 0 1px 0 rgba(255,255,255,.14);
+  }
+  .pface-back::after{
+    content:'';position:absolute;inset:6px;border-radius:7px;border:1px solid rgba(255,255,255,.07);
+  }
+  .pface-back svg{width:46%;height:auto;opacity:.8;filter:drop-shadow(0 0 14px rgba(167,139,250,.7));}
+  .pcard:not(.flipped):hover .pface-back{
+    border-color:rgba(226,214,255,.8);
+    box-shadow:0 0 0 1px rgba(226,214,255,.7),0 0 34px -2px rgba(167,139,250,.75),0 18px 30px -18px #000;
+  }
+  .pface-front{
+    transform:rotateY(180deg);
+    background:linear-gradient(160deg,#161128,#0b0814);
+    border:1px solid var(--r-color,var(--line));
+    box-shadow:0 18px 34px -18px #000,0 0 26px -8px var(--r-glow,transparent);
+  }
+  .pface-front img{width:100%;height:100%;object-fit:cover;display:block;}
+  .pcard.land .pface-front img{object-fit:cover;}
+  .frame-glow{
+    position:absolute;inset:-1px;border-radius:12px;pointer-events:none;z-index:3;opacity:0;
+    box-shadow:0 0 0 2px var(--r-color,#fff),0 0 30px 2px var(--r-glow,transparent),inset 0 0 26px -6px var(--r-glow,transparent);
+    transition:opacity .5s ease;
+  }
+  .pcard.flipped.hi .frame-glow{opacity:1;}
+  .pcard.flipped.sig .frame-glow{animation:sig-breathe 2.4s ease-in-out infinite;}
+  @keyframes sig-breathe{0%,100%{opacity:.65;}50%{opacity:1;}}
+  .holo{
+    position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;mix-blend-mode:color-dodge;
+    transition:opacity .45s ease;
+    background:
+      linear-gradient(calc(var(--ha,120deg)),transparent 24%,rgba(255,255,255,.55) 42%,rgba(255,140,255,.42) 50%,rgba(120,255,255,.42) 58%,transparent 78%),
+      conic-gradient(from var(--ha,0deg) at var(--mx,50%) var(--my,50%),rgba(255,110,180,.55),rgba(255,230,120,.5),rgba(120,255,210,.5),rgba(120,170,255,.55),rgba(255,110,180,.55));
+    background-size:220% 220%,100% 100%;
+    background-position:var(--mx,50%) var(--my,50%),center;
+    filter:blur(.4px) saturate(1.15);
+  }
+  .pcard.flipped.foil .holo{opacity:.42;}
+  .pcard.flipped.show .holo{opacity:.55;}
+  .pcard.flipped.sig .holo{opacity:.62;}
+  .pcard .shine{
+    position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .4s ease;
+    background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.5) 50%,transparent 60%);
+    background-size:250% 100%;background-position:var(--mx,50%) 0;
+  }
+  .pcard.flipped.hi .shine{opacity:.35;}
+  .badge-r{
+    position:absolute;right:6px;top:6px;z-index:4;font-family:var(--font-mono);font-size:8.5px;font-weight:700;
+    letter-spacing:.08em;text-transform:uppercase;color:#0b0814;background:var(--r-color,#fff);
+    padding:2px 6px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.4);
+  }
+  .badge-token{
+    position:absolute;left:0;right:0;bottom:0;z-index:4;text-align:center;
+    font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.14em;
+    background:rgba(8,6,15,.82);color:var(--c-token);padding:3px 0;
+  }
+  .price-tag{
+    position:absolute;right:0;bottom:0;z-index:4;
+    font-family:var(--font-mono);font-weight:700;font-size:10.5px;letter-spacing:.01em;
+    color:var(--gold-bright);background:rgba(8,6,15,.82);backdrop-filter:blur(4px);
+    padding:3px 7px;border-radius:8px 0 0 0;border-top:1px solid rgba(242,201,107,.25);border-left:1px solid rgba(242,201,107,.25);
+    opacity:0;transform:translateY(6px);transition:opacity .3s ease .2s,transform .3s ease .2s;
+    font-variant-numeric:tabular-nums;
+  }
+  .pcard.flipped .price-tag{opacity:1;transform:translateY(0);}
+  .pcard.land .price-tag{font-size:10px;}
+
+  /* 히트 연출 */
+  .pcard.hit .pface-front::after{
+    content:'';position:absolute;inset:0;pointer-events:none;z-index:5;
+    background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.95),rgba(226,214,255,.5) 30%,transparent 66%);
+    opacity:0;
+  }
+  .pcard.hit.revealed .pface-front::after{animation:hit-flash .9s ease-out .18s;}
+  @keyframes hit-flash{0%{opacity:.95;transform:scale(.35);}60%{opacity:.5;}100%{opacity:0;transform:scale(1.6);}}
+  .pcard.hit.revealed{animation:hit-zoom .9s cubic-bezier(.2,.8,.2,1) .12s;}
+  @keyframes hit-zoom{0%{transform:scale(1);}34%{transform:scale(1.09);}100%{transform:scale(1);}}
+  .burst{
+    position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;z-index:6;pointer-events:none;
+    background:var(--r-color,#fff);opacity:0;
+  }
+  .pcard.hit.revealed .burst{animation:burst .7s ease-out .2s;}
+  @keyframes burst{
+    0%{opacity:1;box-shadow:0 0 0 0 var(--r-glow);}
+    100%{opacity:0;box-shadow:0 0 0 46px transparent;}
+  }
+
+  /* ---------- actions ---------- */
+  .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px;}
+  .btn-primary{
+    font-family:var(--font-display);font-weight:400;font-size:16px;letter-spacing:.02em;color:#150c26;
+    background:linear-gradient(180deg,#f0e6ff,var(--soul));
+    border:none;padding:12px 30px;border-radius:999px;cursor:pointer;
+    box-shadow:0 16px 34px -14px rgba(167,139,250,.85),inset 0 1px 0 rgba(255,255,255,.5);
+    transition:transform .16s ease,box-shadow .16s ease;
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 20px 40px -14px rgba(167,139,250,.95),inset 0 1px 0 rgba(255,255,255,.55);}
+  .btn-primary:active{transform:translateY(0);}
+  .btn-primary:disabled{opacity:.35;cursor:default;transform:none;box-shadow:none;}
+  .btn-ghost{
+    font-family:var(--font-mono);font-weight:700;font-size:12.5px;letter-spacing:.04em;color:var(--soul-bright);
+    background:rgba(167,139,250,.06);border:1px solid rgba(167,139,250,.38);
+    padding:11px 22px;border-radius:999px;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease;
+  }
+  .btn-ghost:hover{background:rgba(167,139,250,.16);border-color:var(--soul);transform:translateY(-1px);}
+  .btn-quiet{
+    font-family:var(--font-mono);font-weight:600;font-size:12px;color:var(--text-faint);
+    background:transparent;border:1px solid var(--line-soft);padding:10px 18px;border-radius:999px;cursor:pointer;
+    transition:color .16s ease,border-color .16s ease;
+  }
+  .btn-quiet:hover{color:var(--text);border-color:rgba(255,255,255,.22);}
+  .hint-keys{
+    width:100%;text-align:center;margin-top:10px;font-family:var(--font-mono);font-size:10.5px;color:var(--text-faint);letter-spacing:.06em;
+  }
+  .hint-keys kbd{
+    font-family:var(--font-mono);font-size:10px;color:var(--text-dim);
+    border:1px solid var(--line-soft);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:rgba(255,255,255,.04);
+  }
+
+  /* ---------- ledger (구매가 / 예상가 / 손익) ---------- */
+  .ledger{width:100%;max-width:760px;margin:12px auto 10px;}
+  .ledger-head{
+    display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:9px;
+    font-family:var(--font-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);
+  }
+  .ledger-head .pill{
+    font-family:var(--font-body);font-weight:800;font-size:10.5px;letter-spacing:0;text-transform:none;
+    color:#1a1206;background:linear-gradient(180deg,var(--gold-bright),var(--gold));border-radius:999px;padding:3px 10px;
+    box-shadow:0 4px 14px -6px rgba(242,201,107,.9);
+  }
+  .led-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;}
+  .led{
+    position:relative;padding:12px 12px 11px;border-radius:15px;text-align:center;
+    background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+    border:1px solid var(--line-soft);backdrop-filter:blur(8px);
+  }
+  .led .lb{display:block;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);margin-bottom:5px;}
+  .led .lb em{display:block;font-style:normal;font-family:var(--font-body);font-size:9.5px;letter-spacing:0;text-transform:none;color:var(--gold);margin-top:2px;font-weight:700;}
+  .led b{font-family:var(--font-mono);font-size:clamp(15px,3.4vw,21px);font-weight:700;font-variant-numeric:tabular-nums;color:var(--text);letter-spacing:-.01em;}
+  .led.pl-up{border-color:rgba(86,217,154,.45);background:linear-gradient(180deg,rgba(86,217,154,.14),rgba(86,217,154,.03));}
+  .led.pl-up b{color:#6ff0ae;}
+  .led.pl-down{border-color:rgba(255,55,87,.45);background:linear-gradient(180deg,rgba(255,55,87,.12),rgba(255,55,87,.03));}
+  .led.pl-down b{color:#ff7d92;}
+  .led small{display:block;font-family:var(--font-mono);font-size:9.5px;color:var(--text-faint);margin-top:3px;letter-spacing:.04em;}
+  .led.bump b{animation:bump .45s ease;}
+  @keyframes bump{0%{transform:scale(1);}38%{transform:scale(1.12);color:#fff;}100%{transform:scale(1);}}
+  .ledger-note{text-align:center;font-size:10.5px;line-height:1.65;color:var(--text-faint);margin:9px auto 0;max-width:640px;}
+  .ledger-note b{color:var(--gold-bright);font-weight:700;}
+
+  /* ---------- best pulls ---------- */
+  .best{width:100%;margin:34px 0 6px;}
+  .best-head{text-align:center;margin-bottom:6px;}
+  .best-head h2{
+    font-family:var(--font-display);font-weight:400;font-size:clamp(19px,3.6vw,26px);margin:0;letter-spacing:.01em;
+    background:linear-gradient(180deg,#fff,#f2c96b 78%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .best-head p{margin:5px 0 20px;font-size:11.5px;color:var(--text-faint);}
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;flex-wrap:wrap;}
+  .spot{
+    position:relative;width:150px;padding:10px 10px 9px;border-radius:16px;
+    background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+    border:1px solid var(--line-soft);text-align:center;
+    box-shadow:0 22px 50px -30px #000;
+    animation:spot-in .5s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes spot-in{0%{opacity:0;transform:translateY(18px) scale(.94);}100%{opacity:1;transform:none;}}
+  .spot .ph{position:relative;border-radius:10px;overflow:hidden;background:#0c0916;border:1px solid var(--r-color,var(--line));box-shadow:0 0 24px -8px var(--r-glow,transparent);}
+  .spot .ph.land{aspect-ratio:7/5;}
+  .spot .ph img{width:100%;display:block;}
+  .spot .rank{
+    position:absolute;left:50%;top:-14px;transform:translateX(-50%);
+    width:28px;height:28px;border-radius:50%;display:grid;place-items:center;z-index:3;
+    font-family:var(--font-mono);font-weight:700;font-size:13px;color:#1a1206;
+    background:linear-gradient(180deg,#fff3cb,#e0ac3c);border:2px solid #0b0814;
+    box-shadow:0 6px 16px -6px rgba(242,201,107,.9);
+  }
+  .spot.p1{width:196px;border-color:rgba(242,201,107,.6);background:linear-gradient(180deg,rgba(242,201,107,.16),rgba(242,201,107,.03));box-shadow:0 26px 60px -28px rgba(242,201,107,.55);}
+  .spot.p1 .ph{box-shadow:0 0 40px -6px var(--r-glow,transparent);}
+  .spot.p1 .rank{width:34px;height:34px;font-size:15px;top:-17px;}
+  .spot.p2{width:160px;}
+  .spot.p3{width:160px;}
+  .spot .nm{margin-top:8px;font-size:11px;font-weight:700;line-height:1.35;color:var(--text);min-height:30px;}
+  .spot .rr{display:inline-block;margin-top:4px;font-family:var(--font-mono);font-size:8.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--r-color,#fff);}
+  .spot .pr{margin-top:6px;font-family:var(--font-mono);font-size:14px;font-weight:700;color:var(--gold-bright);font-variant-numeric:tabular-nums;}
+  .spot.p1 .pr{font-size:17px;}
+  @media (max-width:560px){
+    .podium{gap:8px;}
+    .spot,.spot.p2,.spot.p3{width:31vw;max-width:130px;}
+    .spot.p1{width:36vw;max-width:150px;}
+    .spot .nm{font-size:10px;}
+    .spot .pr{font-size:12px;}
+  }
+
+  /* ---------- summary ---------- */
+  .summary{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:18px 0 8px;}
+  .sum-chip{
+    font-family:var(--font-mono);font-size:11.5px;font-weight:600;padding:6px 12px;border-radius:999px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line-soft);color:var(--text-dim);
+    font-variant-numeric:tabular-nums;
+  }
+  .sum-chip b{color:var(--chip-color,var(--text));font-weight:700;}
+  .sum-chip.zero{opacity:.42;}
+
+  .bulkwrap{width:100%;margin-top:18px;}
+  .bulkwrap h3{
+    font-family:var(--font-mono);font-size:10.5px;letter-spacing:.14em;color:var(--text-faint);
+    text-transform:uppercase;margin:0 0 10px;text-align:center;
+  }
+  .bulk-grid{
+    display:flex;flex-wrap:wrap;gap:6px;justify-content:center;
+    max-height:640px;overflow-y:auto;padding:6px;border-radius:14px;
+    background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);
+    scrollbar-width:thin;scrollbar-color:#3a3058 transparent;
+  }
+  .bulk-grid::-webkit-scrollbar{width:8px;}
+  .bulk-grid::-webkit-scrollbar-thumb{background:#2c2545;border-radius:9px;}
+  .bulk-img{
+    width:64px;aspect-ratio:744/1039;border-radius:6px;overflow:hidden;position:relative;
+    border:1px solid var(--r-color,var(--line));box-shadow:0 0 12px -4px var(--r-glow,transparent);
+    background:#120d20;opacity:0;animation:pop .35s ease forwards;
+  }
+  .bulk-img.land{width:90px;aspect-ratio:2079/1488;}
+  .bulk-img img{width:100%;height:100%;object-fit:cover;display:block;}
+  .bulk-img .tag{
+    position:absolute;right:0;bottom:0;font-family:var(--font-mono);font-size:7.5px;font-weight:700;
+    color:var(--gold-bright);background:rgba(8,6,15,.85);padding:1px 3px;border-radius:5px 0 0 0;
+  }
+  .bulk-img-sm{
+    width:38px;aspect-ratio:744/1039;border-radius:5px;overflow:hidden;border:1px solid var(--r-color,var(--line));
+    background:#120d20;opacity:0;animation:pop .3s ease forwards;
+  }
+  .bulk-img-sm.land{width:54px;aspect-ratio:2079/1488;}
+  .bulk-img-sm img{width:100%;height:100%;object-fit:cover;display:block;}
+  @keyframes pop{0%{opacity:0;transform:scale(.9);}100%{opacity:1;transform:scale(1);}}
+  .bulk-more{display:flex;justify-content:center;margin-top:12px;transition:opacity .2s ease;}
+
+  /* ---------- footnote / partner ---------- */
+  .coupang{
+    width:100%;max-width:640px;margin-top:44px;padding-top:16px;border-top:1px solid var(--line-soft);
+    display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;
+  }
+  .coupang a{
+    display:inline-flex;align-items:center;gap:7px;text-decoration:none;
+    font-size:13px;font-weight:700;color:var(--text-dim);transition:color .15s ease;
+  }
+  .coupang a:hover{color:var(--soul-bright);}
+  .coupang a span{transition:transform .15s ease;}
+  .coupang a:hover span{transform:translateX(2px);}
+  .coupang p{margin:0;font-size:10.5px;line-height:1.6;color:var(--text-faint);}
+
+  .made-in{
+    display:inline-flex;align-items:center;gap:5px;margin-top:26px;padding:8px 18px;border-radius:999px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line-soft);color:var(--text-dim);
+    font-family:var(--font-mono);font-size:12px;text-decoration:none;transition:border-color .2s ease,color .2s ease;
+  }
+  .made-in b{color:var(--soul);font-weight:700;}
+  .made-in:hover{border-color:var(--soul);color:var(--text);}
+  footer.note{margin-top:20px;font-size:11.5px;color:var(--text-faint);text-align:center;line-height:1.8;max-width:660px;}
+  footer.note b{color:var(--text-dim);}
+  footer.note a{color:inherit;text-decoration:underline;}
+
+  /* 페이지 하단 안내 글 — 검색 유입·처음 방문자가 도구 사용법을 읽고 가도록 */
+  .guide{width:100%;max-width:760px;margin:40px auto 0;padding:28px 24px;border:1px solid var(--line-soft);border-radius:18px;background:rgba(255,255,255,.03);text-align:left;}
+  .guide h2{font-family:var(--font-display);font-size:20px;font-weight:400;margin:0 0 10px;color:var(--text);}
+  .guide h3{font-size:13.5px;font-weight:700;margin:22px 0 6px;color:var(--text);}
+  .guide p,.guide li{font-size:12.5px;line-height:1.8;color:var(--text-dim);margin:0;}
+  .guide p+p{margin-top:8px;}
+  .guide ul{margin:6px 0 0;padding-left:18px;}
+  .guide li+li{margin-top:4px;}
+  .guide .guide-en{display:none;}
+  html[lang="en"] .guide .guide-ko{display:none;}
+  html[lang="en"] .guide .guide-en{display:block;}
+  @media (max-width:640px){ .guide{padding:22px 16px;} }
+
+  .loading{text-align:center;color:var(--text-faint);font-size:13px;padding:56px 0;}
+  .empty-hint{text-align:center;color:var(--text-faint);font-size:12.5px;padding:52px 0;}
+  .empty-hint b{color:var(--text-dim);}
+
+  @media (max-width:1024px){
+    .pcard{width:126px;}
+    .pcard.land{width:126px;}
+  }
+  @media (max-width:720px){
+    :root{--cw:104px;}
+    .packrow{gap:9px;}
+    .pcard{width:104px;}
+    .pcard.land{width:104px;}
+    .booster{--w:196px;--h:274px;}
+    .booster-word{font-size:20px;}
+    .booster-crest{width:84px;height:84px;}
+    .led-grid{gap:6px;}
+    .led{padding:10px 6px 9px;border-radius:12px;}
+    .led .lb{font-size:8.5px;letter-spacing:.04em;}
+    .led b{font-size:14px;}
+    .tier-btn{padding:8px 11px;font-size:12px;border-radius:12px;}
+    .tier-btn small{font-size:9px;}
+  }
+  @media (max-width:400px){
+    :root{--cw:94px;}
+    .packrow{gap:7px;}
+    .pcard{width:96px;}
+    .pcard.land{width:96px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.15s !important;}
+    .booster{animation:none;}
+  }
+</style>
+</head>
+<body>
+<script src="/sim/i18n.js"></script>
+
+<div class="wrap">
+  <div class="top">
+    <div class="top-left">
+      <a href="/" class="riba-link" title="RIBA.GG 홈으로">RIBA.GG</a>
+      <div class="brand"><b>RIFTBOUND</b> · SPIRITFORGED 언박싱</div>
+    </div>
+    <a href="/sim/origins" class="crosslink">1탄 <b>오리진</b> 언박싱은 이쪽 →</a>
+  </div>
+
+  <header class="hero">
+    <div class="kicker"><i></i> SET 02 · SPIRITFORGED</div>
+    <h1 class="title">스피릿포지드 <span class="em">언박싱</span></h1>
+    <p class="sub">2탄 스피릿포지드(SFD) 공식 한국어 카드 <b>288장</b>으로 팩·박스·카톤을 뜯어봅니다. 돈은 안 나가고 손맛만 남습니다.</p>
+    <p class="prob-note">확률 기준: <b>2탄 공식 팩 구성 + 1탄 라이엇 공식 확률 기준</b>(2탄 세부 확률 미공개)</p>
+    <div class="price-flag">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+      <span><b>카드 가격은 해외 시세 기준 예상가</b><em>미국 TCGplayer 시세를 원화로 환산 · 국내 출시 전</em></span>
+    </div>
+  </header>
+
+  <div class="rarity-guide" id="rarityGuide" style="display:none;">
+    <h2>희귀도 안내</h2>
+    <p class="rg-sub">등급별 색 테두리 · 실제 카드 예시입니다. %는 팩 1개당 이 등급 이상이 나올 확률(1탄 공식 비율 기준)입니다.</p>
+    <div class="rg-grid" id="rgGrid"></div>
+  </div>
+
+  <section class="deck" id="deckPanel" aria-label="개봉 설정">
+    <div class="tierbar" id="tierOpts">
+      <button class="tier-btn" data-tier="pack">팩 <small>1팩 · 14장 · ₩5,200</small></button>
+      <button class="tier-btn" data-tier="box">박스 <small>24팩 · 336장 · ₩124,800</small></button>
+      <button class="tier-btn" data-tier="carton">카톤 <small>144팩 · 2,016장 · ₩730,000</small></button>
+    </div>
+
+    <div class="pedestal" id="pedestal">
+      <div class="booster" id="booster" role="button" tabindex="0" aria-label="부스터 팩 뜯기">
+        <div class="booster-body">
+          <div class="booster-crimp top"></div>
+          <div class="booster-in">
+            <div class="booster-crest" aria-hidden="true">
+              <svg viewBox="0 0 120 120">
+                <defs>
+                  <linearGradient id="crestLine" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fff6dc"/>
+                    <stop offset="55%" stop-color="#f2c96b"/>
+                    <stop offset="100%" stop-color="#a8781a"/>
+                  </linearGradient>
+                  <radialGradient id="crestGlow" cx="50%" cy="46%" r="52%">
+                    <stop offset="0%" stop-color="#e2d6ff" stop-opacity=".55"/>
+                    <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="60" cy="60" r="52" fill="url(#crestGlow)"/>
+                <path d="M60 8 C 78 22, 96 36, 93 60 C 90 84, 72 96, 60 112 C 48 96, 30 84, 27 60 C 24 36, 42 22, 60 8 Z" fill="none" stroke="url(#crestLine)" stroke-width="2.6"/>
+                <path d="M60 26 C 72 36, 80 46, 78 62 C 76 78, 67 86, 60 94 C 53 86, 44 78, 42 62 C 40 46, 48 36, 60 26 Z" fill="none" stroke="url(#crestLine)" stroke-width="1.6" opacity=".85"/>
+                <path d="M60 42 C 66 48, 69 54, 68 62 C 67 70, 63 74, 60 78 C 57 74, 53 70, 52 62 C 51 54, 54 48, 60 42 Z" fill="url(#crestLine)" opacity=".9"/>
+                <path d="M24 44 L34 50 M96 44 L86 50 M24 78 L34 72 M96 78 L86 72" stroke="url(#crestLine)" stroke-width="1.6" opacity=".7"/>
+                <circle cx="60" cy="60" r="3.2" fill="#fff8e2"/>
+              </svg>
+            </div>
+            <div class="booster-word">SPIRITFORGED<span>RIFTBOUND · SET 02</span></div>
+            <div class="booster-foot">
+              <span class="booster-tag">14 CARDS</span>
+              <span class="booster-gold" id="packSeal">BOOSTER</span>
+            </div>
+          </div>
+          <div class="booster-crimp bottom"></div>
+          <div class="booster-sheen"></div>
+        </div>
+      </div>
+      <div class="booster-hint" id="boosterHint"><i></i> 탭해서 팩 뜯기</div>
+    </div>
+
+    <div class="actions" id="deckActions">
+      <button class="btn-primary" id="openBtn" disabled>카드 불러오는 중…</button>
+      <button class="btn-ghost" id="openAllBtn" style="display:none;">전체 바로 까기</button>
+    </div>
+    <div class="hint-keys" id="keyHint" style="display:none;">
+      <kbd>Space</kbd> 다음 카드 · 카드를 눌러도 뒤집힙니다
+    </div>
+  </section>
+
+  <section class="stage" id="stage" style="width:100%;" aria-live="polite">
+    <div class="empty-hint">팩을 눌러 <b>뜯어보세요</b>. 박스·카톤은 한 팩씩 넘기거나 한 번에 깔 수 있습니다.</div>
+  </section>
+
+  <div class="again-row" id="againRow" style="display:none;gap:10px;justify-content:center;margin:26px 0 4px;flex-wrap:wrap;">
+    <button class="btn-ghost" id="viewAllBtn" style="display:none;">모아보기</button>
+    <button class="btn-quiet" id="againBtn">처음으로</button>
+  </div>
+
+  <div class="coupang">
+    <a href="https://link.coupang.com/a/jjaMTxIqku" target="_blank" rel="noopener noreferrer sponsored">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      스피릿포지드 · 리프트바운드 부스터 구경하기
+      <span>→</span>
+    </a>
+    <p>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+  </div>
+
+  <a href="/" class="made-in">Made in <b>RIBA.GG</b></a>
+  <footer class="note">
+    카드 이름·일러스트·희귀도는 라이엇 공식 한국어 카드 갤러리의 2탄 스피릿포지드(SFD) 288장을 그대로 씁니다.<br>
+    <b>팩 구성</b>은 라이엇이 공개한 2탄 구성 그대로입니다 — 일반 7 · 특별 3 · <b>희귀 이상 2</b> · 임의 등급 포일 1 · 토큰 1.<br>
+    라이엇이 2탄의 등급별 세부 확률은 따로 발표하지 않아서, <b>등급 확률은 라이엇이 공개한 1탄 봉입률</b>을 팩 단위로
+    환산해 씁니다: 희귀 이상 94.17% · 서사 이상 25.83% · 대체 일러스트 이상 8.33% · 오버넘버 이상 1.38%(약 72팩에 1장)
+    · 시그니처 0.14%. 2탄은 일부 팩에 희귀가 빠져 있다고 라이엇이 밝혔는데, 그래서 희귀 슬롯이 5.83% 확률로 특별로
+    채워집니다.<br>
+    포일 슬롯은 "임의 등급"만 공개되어 있어 일반·특별 위주(90%)로 뽑고, 희귀 7% · 서사 2.5% · 쇼케이스
+    약 1%로 두었습니다. 이 비율은 공식 수치가 아닙니다.<br>
+    오버넘버드·시그니처 판정은 세트 총장수 221을 기준으로 합니다(222~251이 오버넘버, 별표가 시그니처). 토큰 슬롯은
+    공식 갤러리에 있는 토큰 카드(골드)로 채웁니다.<br>
+    <b>가격은 해외 시세 기준 예상가</b>입니다 — 미국 TCGplayer 마켓 시세(<span id="priceAsOfNote">2026-12-08</span>)를
+    <span id="fxNote">1,313원</span>으로 환산한 값이고, 국내 출시(12월 11일) 전이라 국내 실거래·매입가는 이보다 낮을 수
+    있습니다. 수수료·배송을 빼지 않은 값이라 손익은 낙관적인 참고치입니다. 구매가는 국내 카드샵 판매가(팩 5,200원 ·
+    박스 124,800원 · 카톤 730,000원)를 씁니다.<br>
+    JustTCG에 2탄 실거래가가 쌓이면 <a href="/trading">시세표</a> 값이 이 화면에 먼저 반영됩니다.
+  </footer>
+
+  <section class="guide" aria-label="스피릿포지드 언박싱 시뮬레이터 안내">
+    <div class="guide-ko" lang="ko">
+      <h2>스피릿포지드 언박싱 시뮬레이터 사용법</h2>
+      <h3>무엇을 하는 화면인가요</h3>
+      <p>2탄 스피릿포지드(SFD) 공식 한국어 카드 288장으로 팩을 뜯어 보는 화면입니다. 팩(14장), 박스(24팩), 카톤(144팩) 단위로 열 수 있고, 팩을 하나씩 넘기거나 한 번에 깔 수 있습니다. 돈과 인벤토리는 없고, 2탄 팩 구성과 등급 분포를 미리 보는 용도입니다.</p>
+      <p>박스와 카톤은 한 팩씩 뜯는 화면과 바로 까기를 번갈아 쓸 수 있습니다. 시간이 넉넉할 때는 하나씩, 빨리 보고 싶으면 바로 까기를 쓰면 됩니다.</p>
+      <h3>2탄 팩 구성</h3>
+      <p>한 팩은 일반 7장, 특별 3장, 희귀 이상 2장, 임의 등급 포일 1장, 토큰 1장으로 되어 있습니다. 라이엇이 2탄의 등급별 세부 확률을 따로 발표하지 않아서, 등급 확률은 1탄 공식 봉입률을 팩 단위로 환산해 씁니다. 2탄은 일부 팩에 희귀가 빠져 있다고 알려져 있어 그 자리를 특별이 채우는 것으로 계산합니다.</p>
+      <h3>예상가는 어떻게 계산하나요</h3>
+      <p>카드 가격은 미국 TCGplayer 마켓 시세를 원화로 환산한 값입니다. 국내 출시 전이라 국내 실거래나 매입가보다 높을 수 있고, 수수료와 배송비도 빼지 않았습니다. 그래서 손익은 낙관적인 참고치로 봐 주세요. 구매가는 국내 카드샵 판매가(팩 5,200원, 박스 124,800원, 카톤 730,000원)를 기준으로 잡았습니다.</p>
+      <h3>이렇게 쓰면 재미있습니다</h3>
+      <ul>
+        <li>박스를 까고 베스트 풀에서 가장 비싼 카드 세 장 확인하기</li>
+        <li>모아보기로 등급별로 몇 장씩 나왔는지 세어 보기</li>
+        <li>팩을 하나씩 뜯는 화면과 바로 까기를 번갈아 써 보기</li>
+        <li>카톤을 돌려 시그니처나 오버넘버가 나오는지 보기. 확률이 낮아서 몇 번은 돌려야 합니다</li>
+      </ul>
+      <h3>알아 두실 점</h3>
+      <p>확률과 가격은 공개 자료를 바탕으로 한 추정치입니다. 실제 상품의 봉입률과 시세는 다를 수 있고, 이 화면의 손익 숫자를 구매 판단에 쓰면 안 됩니다. 2탄 국내 실거래가 쌓이면 시세표 값이 먼저 바뀌고 이 화면에도 반영됩니다. 카드 이미지가 잠시 안 보이면 새로고침해 보세요.</p>
+      <h3>출시 뒤에 달라지는 것</h3>
+      <p>지금은 국내 실거래가 없어서 해외 시세로만 계산합니다. 12월 11일 출시 뒤 거래가 쌓이면 트레이딩 시세표에 반영되고, 이 화면의 예상가도 같이 움직입니다. 발매 직후에는 가격이 크게 흔들리니 며칠 두고 보는 편이 좋습니다.</p>
+    </div>
+    <div class="guide-en" lang="en">
+      <h2>Spiritforged unboxing simulator guide</h2>
+      <h3>What this page does</h3>
+      <p>It opens Spiritforged (SFD) packs using the 288 official Korean cards. Choose a pack of 14, a box of 24 packs or a carton of 144, then flip packs one at a time or open them all at once. No money, no inventory: it shows the set two pack layout and rarity spread ahead of release.</p>
+      <h3>Pack contents</h3>
+      <p>A pack holds seven commons, three uncommons, two rare or better, one foil of any rarity and one token. Riot has not published rarity odds for set two, so the page converts the official set one rates to a per-pack basis. Set two packs sometimes skip the rare slot, so that slot is filled with an uncommon instead.</p>
+      <h3>How the prices are calculated</h3>
+      <p>Card prices are US TCGplayer market values converted to Korean won. The Korean release has not happened yet, so local prices and buylists can be lower, and fees and shipping are not deducted. Treat the profit figure as an optimistic reference. Purchase prices use Korean shop prices: 5,200 won per pack, 124,800 per box, 730,000 per carton.</p>
+      <h3>Ways to use it</h3>
+      <ul>
+        <li>Open a box and check the three most valuable cards in the best-pull panel.</li>
+        <li>Use the collection view to count how many cards you pulled per rarity.</li>
+        <li>Run a carton to see whether a signature or overnumbered card shows up. The odds are low, so expect several runs.</li>
+      </ul>
+      <h3>Keep in mind</h3>
+      <p>Odds and prices are estimates from public data. Real products can differ, and the profit numbers should not drive a purchase. Once set two cards trade in Korea, the price table updates first and this page follows. If card images stop loading, try a refresh.</p>
+    </div>
+  </section>
+
+  <aside id="adUnit" aria-label="광고" style="display:none;max-width:760px;width:100%;margin:24px auto 0;text-align:center;">
+    <p style="margin:0 0 6px;font-size:12px;color:#8b8fa3;">광고</p>
+    <ins class="adsbygoogle" style="display:block;min-width:250px;width:100%" data-ad-client="ca-pub-5310171214105326" data-ad-slot="2066782718" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </aside>
+  <script>
+  (function(){
+    if (!window.__adsAllowed) return;
+    var el = document.getElementById('adUnit');
+    el.style.display = '';
+    var tries = 0;
+    var t = setInterval(function(){
+      tries++;
+      if (el.offsetWidth > 0) {
+        clearInterval(t);
+        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+      } else if (tries > 20) {
+        clearInterval(t);
+      }
+    }, 150);
+  })();
+  </script>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= 등급 ================= */
+  var RARITY_COLOR = {
+    Common: 'var(--c-common)',
+    Uncommon: 'var(--c-uncommon)',
+    Rare: 'var(--c-rare)',
+    Epic: 'var(--c-epic)',
+    AltArt: 'var(--c-showcase)',
+    Overnumbered: 'var(--c-overnumbered)',
+    Signature: 'var(--c-signature)',
+    Token: 'var(--c-token)'
+  };
+  var RARITY_LABEL = {
+    Common: '일반', Uncommon: '특별', Rare: '희귀', Epic: '서사',
+    AltArt: '대체 일러스트', Overnumbered: '오버넘버', Signature: '시그니처'
+  };
+  var RARITY_GLOW = {
+    Common: 'rgba(152,162,184,.35)',
+    Uncommon: 'rgba(86,217,154,.5)',
+    Rare: 'rgba(95,168,255,.55)',
+    Epic: 'rgba(180,119,255,.6)',
+    AltArt: 'rgba(245,189,74,.65)',
+    Overnumbered: 'rgba(255,138,61,.7)',
+    Signature: 'rgba(255,55,87,.75)',
+    Token: 'rgba(205,187,234,.5)'
+  };
+  var RARITY_GUIDE_ORDER = ['Common', 'Uncommon', 'Rare', 'Epic', 'AltArt', 'Overnumbered', 'Signature'];
+  var RARITY_GUIDE_NOTE = { Common: '팩마다 기본 포함', Uncommon: '팩마다 기본 포함' };
+  var HIT_TIER_RANK = { Signature: 0, Overnumbered: 1, AltArt: 2, Epic: 3, Rare: 4, Uncommon: 5, Common: 6, Token: 7 };
+
+  /* ================= 확률 ================= */
+  var BOX_PACKS = 24;
+  var CARTON_BOXES = 6;
+  /**
+   * 히트(희귀 이상) 슬롯 확률 — 라이엇이 공개한 1탄 14장입 봉입률을 팩 단위 누적치로 쓴다.
+   * 14장입 — 희귀 이상 94.17% · 서사 이상 25.83% · 대체 일러스트 이상 8.33%
+   *          · 오버넘버 이상 1.38%(≈1/72) · 시그니처 0.14%
+   */
+  var HIT_RATES = { rare: 0.9417, epic: 0.2583, altart: 0.0833, overnumbered: 1 / 72, signature: 0.0014 };
+  /** 포일 슬롯 — 라이엇은 2탄 포일을 "임의 등급"이라고만 안내했다(공식 수치 아님). */
+  var FOIL_RATES = { signature: 0.0005, overnumbered: 0.002, altart: 0.006, epic: 0.025, rare: 0.07, uncommon: 0.30 };
+
+  /**
+   * 구매가 — 국내 카드샵 판매가(한국어판).
+   * 팩 5,200원 · 박스(24팩) 124,800원 · 카톤(6박스) 730,000원.
+   */
+  var PURCHASE = { pack: 5200, box: 124800, carton: 730000 };
+  var TIER_LABEL = { pack: '팩 1개', box: '박스 24팩', carton: '카톤 144팩' };
+
+  function fmtPct(rate){
+    return (rate * 100).toLocaleString('ko-KR', { minimumFractionDigits: rate < 0.01 ? 2 : 1, maximumFractionDigits: 2 }) + '%';
+  }
+  function won(n){
+    return '₩' + Math.round(n).toLocaleString('ko-KR');
+  }
+  function wonSigned(n){
+    var sign = n > 0 ? '+' : n < 0 ? '−' : '';
+    return sign + '₩' + Math.abs(Math.round(n)).toLocaleString('ko-KR');
+  }
+  function pctSigned(part, base){
+    if (!base) return '';
+    var p = (part / base) * 100;
+    return (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p).toFixed(0) + '%';
+  }
+
+  /* ================= DOM ================= */
+  var stage = document.getElementById('stage');
+  var booster = document.getElementById('booster');
+  var pedestal = document.getElementById('pedestal');
+  var boosterHint = document.getElementById('boosterHint');
+  var openBtn = document.getElementById('openBtn');
+  var openAllBtn = document.getElementById('openAllBtn');
+  var tierOpts = document.getElementById('tierOpts');
+  var deckActions = document.getElementById('deckActions');
+  var keyHint = document.getElementById('keyHint');
+  var againRow = document.getElementById('againRow');
+  var againBtn = document.getElementById('againBtn');
+  var viewAllBtn = document.getElementById('viewAllBtn');
+  var packSeal = document.getElementById('packSeal');
+
+  /* ================= 상태 ================= */
+  var POOLS = null;
+  var SET_MAX = 221;
+  var state = { tier: 'pack' };
+  /** 박스/카톤을 한 팩씩 넘길 때만 값이 있음 — { packs, index, instant, total } */
+  var session = null;
+  /** 지금 화면에 깔린 카드(뒤집기 진행용) */
+  var live = null;
+  var priceMeta = { asOf: '2026-12-08', usdKrw: 1313, live: false };
+
+  function setActiveTier(value){
+    Array.prototype.forEach.call(tierOpts.querySelectorAll('.tier-btn'), function(btn){
+      btn.classList.toggle('active', btn.dataset.tier === value);
+    });
+  }
+  setActiveTier(state.tier);
+  packSeal.textContent = state.tier === 'pack' ? 'BOOSTER' : state.tier === 'box' ? 'BOX · 24' : 'CARTON · 144';
+
+  tierOpts.addEventListener('click', function(e){
+    var btn = e.target.closest('.tier-btn');
+    if(!btn) return;
+    state.tier = btn.dataset.tier;
+    setActiveTier(state.tier);
+    packSeal.textContent = state.tier === 'pack' ? 'BOOSTER' : state.tier === 'box' ? 'BOX · 24' : 'CARTON · 144';
+    resetStage();
+  });
+
+  /* ================= 풀 ================= */
+  var TOKEN_POOL = [];
+  var ALTART_POOL = [];
+  var OVERNUMBERED_POOL = [];
+  var SIGNATURE_POOL = [];
+
+  function showcaseBucket(c){
+    var num = c.id.split('-')[1] || '';
+    if(num.indexOf('*') !== -1) return 'signature';
+    var n = parseInt(num, 10);
+    if(!isNaN(n) && n > SET_MAX) return 'overnumbered';
+    return 'altart';
+  }
+  function displayRarity(card){
+    if(card.token) return 'Token';
+    if(card.rarity !== 'Showcase') return card.rarity;
+    var b = card.bucket || showcaseBucket(card);
+    return b === 'signature' ? 'Signature' : b === 'overnumbered' ? 'Overnumbered' : 'AltArt';
+  }
+  function isHitTier(card){
+    var r = displayRarity(card);
+    return r !== 'Common' && r !== 'Uncommon' && r !== 'Token';
+  }
+  function isFoil(card){
+    /* 포일 슬롯 카드 + 쇼케이스(대체·오버넘버·시그니처)는 홀로그램 연출 대상 */
+    var r = displayRarity(card);
+    return r === 'AltArt' || r === 'Overnumbered' || r === 'Signature' || !!card.foil;
+  }
+  function priceOf(card){
+    return typeof card.price === 'number' && card.price > 0 ? card.price : null;
+  }
+
+  function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+  function drawOne(rarity){ return pick(POOLS[rarity]); }
+
+  function drawHit(){
+    var r = Math.random();
+    if(r < HIT_RATES.signature && SIGNATURE_POOL.length) return pick(SIGNATURE_POOL);
+    if(r < HIT_RATES.overnumbered && OVERNUMBERED_POOL.length) return pick(OVERNUMBERED_POOL);
+    if(r < HIT_RATES.altart && ALTART_POOL.length) return pick(ALTART_POOL);
+    if(r < HIT_RATES.epic) return drawOne('Epic');
+    if(r < HIT_RATES.rare) return drawOne('Rare');
+    return drawOne('Uncommon');
+  }
+  function drawFoil(){
+    var r = Math.random();
+    var card;
+    if(r < FOIL_RATES.signature && SIGNATURE_POOL.length) card = pick(SIGNATURE_POOL);
+    else if(r < FOIL_RATES.overnumbered && OVERNUMBERED_POOL.length) card = pick(OVERNUMBERED_POOL);
+    else if(r < FOIL_RATES.altart && ALTART_POOL.length) card = pick(ALTART_POOL);
+    else if(r < FOIL_RATES.epic) card = drawOne('Epic');
+    else if(r < FOIL_RATES.rare) card = drawOne('Rare');
+    else if(r < FOIL_RATES.uncommon) card = drawOne('Uncommon');
+    else card = drawOne('Common');
+    /* 포일 슬롯에서 나온 카드는 등급과 무관하게 포일 연출 */
+    return Object.assign({}, card, { foil: true });
+  }
+  function drawToken(){ return TOKEN_POOL.length ? Object.assign({}, pick(TOKEN_POOL)) : drawOne('Common'); }
+
+  /** 2탄 공식 팩 구성 — 일반 7 · 특별 3 · 희귀 이상 2 · 포일 1 · 토큰 1 = 14장 */
+  function openPack(){
+    var cards = [];
+    for(var i=0;i<7;i++) cards.push(drawOne('Common'));
+    for(var j=0;j<3;j++) cards.push(drawOne('Uncommon'));
+    cards.push(drawHit());
+    cards.push(drawOne('Rare'));
+    cards.push(drawFoil());
+    cards.push(drawToken());
+    return cards;
+  }
+  function packsForTier(tier){
+    if(tier === 'pack') return 1;
+    if(tier === 'box') return BOX_PACKS;
+    return BOX_PACKS * CARTON_BOXES;
+  }
+  function buildPacks(count){
+    var packs = [];
+    for(var i=0;i<count;i++) packs.push(openPack());
+    return packs;
+  }
+
+  /* ================= 이미지 ================= */
+  function sized(url, w){
+    var u = url + (url.indexOf('?') > -1 ? '&' : '?') + 'w=' + w;
+    return /cmsassets.rgpub.io/.test(url) ? u + '&fm=webp&q=70' : u;
+  }
+
+  /* ================= 카드 1장 ================= */
+  var CARD_BACK_SVG =
+    '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+      '<path d="M60 8 C 78 22, 96 36, 93 60 C 90 84, 72 96, 60 112 C 48 96, 30 84, 27 60 C 24 36, 42 22, 60 8 Z" fill="none" stroke="#c9b4ff" stroke-width="3"/>' +
+      '<path d="M60 28 C 71 37, 78 47, 76 62 C 74 77, 66 85, 60 92 C 54 85, 46 77, 44 62 C 42 47, 49 37, 60 28 Z" fill="none" stroke="#a78bfa" stroke-width="1.8" opacity=".75"/>' +
+      '<circle cx="60" cy="60" r="5.5" fill="#e2d6ff"/>' +
+    '</svg>';
+
+  function buildCard(card, opts){
+    opts = opts || {};
+    var r = displayRarity(card);
+    var land = card.orientation === 'landscape';
+    var price = priceOf(card);
+
+    var el = document.createElement('div');
+    el.className = 'pcard' + (land ? ' land' : '') + (opts.delay ? '' : '');
+    if(opts.delay) el.style.animationDelay = Math.min(opts.delay, 520) + 'ms';
+    el.style.setProperty('--r-color', RARITY_COLOR[r] || 'var(--line)');
+    el.style.setProperty('--r-glow', RARITY_GLOW[r] || 'transparent');
+    if(isHitTier(card)) el.classList.add('hi');
+    if(r === 'Signature') el.classList.add('sig', 'show');
+    else if(r === 'Overnumbered' || r === 'AltArt') el.classList.add('show');
+    if(isFoil(card)) el.classList.add('foil');
+
+    el.innerHTML =
+      '<div class="tilt"><div class="inner">' +
+        '<div class="pface pface-back">' + CARD_BACK_SVG + '</div>' +
+        '<div class="pface pface-front">' +
+          (isHitTier(card) ? '<span class="frame-glow"></span>' : '') +
+          (isFoil(card) ? '<span class="holo"></span><span class="shine"></span>' : '') +
+          '<span class="badge-r">' + (RARITY_LABEL[r] || r) + '</span>' +
+          (card.token ? '<span class="badge-token">TOKEN</span>' : '') +
+          (price ? '<span class="price-tag">' + won(price) + '</span>' : '') +
+        '</div>' +
+      '</div></div>' +
+      (isHitTier(card) ? '<span class="burst"></span>' : '');
+
+    var front = el.querySelector('.pface-front');
+
+    function reveal(){
+      if(el.classList.contains('flipped')) return false;
+      el.classList.add('flipped');
+      var img = document.createElement('img');
+      img.src = sized(card.img, land ? 460 : 300);
+      img.alt = card.name;
+      img.loading = 'lazy';
+      front.insertBefore(img, front.firstChild);
+      if(isHitTier(card)) setTimeout(function(){ el.classList.add('revealed'); }, 260);
+      if(opts.onFlip) opts.onFlip(card, el);
+      return true;
+    }
+
+    if(opts.instant){
+      el.classList.add('flipped');
+      var img0 = document.createElement('img');
+      img0.src = sized(card.img, land ? 460 : 300);
+      img0.alt = card.name;
+      img0.loading = 'lazy';
+      front.insertBefore(img0, front.firstChild);
+      el.classList.add('revealed');
+    } else {
+      el.addEventListener('click', function(e){
+        e.stopPropagation();
+        reveal();
+      });
+    }
+
+    /* 마우스/터치 기울기 + 홀로그램 반짝임 */
+    if(!opts.instant){
+      el.addEventListener('pointermove', function(e){
+        var rect = el.getBoundingClientRect();
+        var px = (e.clientX - rect.left) / rect.width;
+        var py = (e.clientY - rect.top) / rect.height;
+        var rx = (0.5 - py) * 12;
+        var ry = (px - 0.5) * 14;
+        el.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+        el.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+        el.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+        el.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+        if(isFoil(card)) el.style.setProperty('--ha', ((px * 220) + 40).toFixed(0) + 'deg');
+      });
+      el.addEventListener('pointerleave', function(){
+        el.style.setProperty('--rx', '0deg');
+        el.style.setProperty('--ry', '0deg');
+        el.style.setProperty('--mx', '50%');
+        el.style.setProperty('--my', '50%');
+      });
+    }
+
+    el._card = card;
+    el._reveal = reveal;
+    return el;
+  }
+
+  /* ================= 팩 뜯기 ================= */
+  function playTear(done){
+    booster.classList.add('tearing');
+    var wrap = document.createElement('div');
+    wrap.className = 'tear-wrap';
+    wrap.innerHTML =
+      '<div class="tear-piece up"></div>' +
+      '<div class="tear-piece down"></div>' +
+      '<div class="tear-rays"></div>' +
+      '<div class="tear-flash"></div>';
+    booster.appendChild(wrap);
+    setTimeout(function(){
+      booster.classList.remove('tearing');
+      wrap.remove();
+      if(done) done();
+    }, 720);
+  }
+
+  /* ================= 결과판 ================= */
+  function ledgerHtml(purchase, total, opts){
+    opts = opts || {};
+    var pl = total - purchase;
+    var cls = pl > 0 ? 'pl-up' : pl < 0 ? 'pl-down' : '';
+    return '' +
+      '<div class="ledger">' +
+        '<div class="ledger-head"><span class="pill">가격은 해외 시세 기준 예상가</span></div>' +
+        '<div class="led-grid">' +
+          '<div class="led"><span class="lb">구매가</span><b>' + won(purchase) + '</b><small>' + (opts.tierLabel || '') + '</small></div>' +
+          '<div class="led"><span class="lb">예상가 합계<em>해외 시세 기준</em></span><b id="ledTotal">' + won(total) + '</b><small>' + (opts.countLine || '') + '</small></div>' +
+          '<div class="led ' + cls + '" id="ledPlBox"><span class="lb">손익</span><b id="ledPl">' + wonSigned(pl) + '</b><small id="ledRoi">' + pctSigned(pl, purchase) + '</small></div>' +
+        '</div>' +
+        '<p class="ledger-note">카드 가격은 <b>해외 시세 기준 예상가</b>(미국 TCGplayer · ' + priceMeta.asOf + ' · 환율 ' + priceMeta.usdKrw.toLocaleString('ko-KR') + '원)입니다. 국내 실거래·매입가는 더 낮을 수 있어 손익은 참고용입니다.</p>' +
+      '</div>';
+  }
+  function refreshLedger(purchase, total){
+    var totalEl = document.getElementById('ledTotal');
+    var plEl = document.getElementById('ledPl');
+    var roiEl = document.getElementById('ledRoi');
+    var box = document.getElementById('ledPlBox');
+    if(!totalEl || !plEl) return;
+    totalEl.textContent = won(total);
+    var pl = total - purchase;
+    plEl.textContent = wonSigned(pl);
+    if(roiEl) roiEl.textContent = pctSigned(pl, purchase);
+    if(box){
+      box.classList.remove('pl-up', 'pl-down');
+      if(pl > 0) box.classList.add('pl-up');
+      else if(pl < 0) box.classList.add('pl-down');
+      box.classList.remove('bump');
+      void box.offsetWidth;
+      box.classList.add('bump');
+    }
+  }
+
+  /** 최고가 TOP N — 가격 우선, 같으면 등급 순. */
+  function topPulls(cards, n){
+    return cards.slice().sort(function(a, b){
+      var pa = priceOf(a) || 0, pb = priceOf(b) || 0;
+      if(pb !== pa) return pb - pa;
+      return HIT_TIER_RANK[displayRarity(a)] - HIT_TIER_RANK[displayRarity(b)];
+    }).slice(0, n);
+  }
+
+  function bestSection(cards){
+    var top = topPulls(cards, 3);
+    if(!top.length) return '';
+    var spots = top.map(function(c, i){
+      var r = displayRarity(c);
+      var price = priceOf(c);
+      var land = c.orientation === 'landscape';
+      var rank = i + 1;
+      return '<div class="spot p' + rank + '" style="--r-color:' + RARITY_COLOR[r] + ';--r-glow:' + RARITY_GLOW[r] + ';animation-delay:' + (i * 90) + 'ms">' +
+        '<span class="rank">' + rank + '</span>' +
+        '<div class="ph' + (land ? ' land' : '') + '">' +
+          '<img src="' + sized(c.img, land ? 420 : 260) + '" alt="' + c.name + '" loading="lazy" decoding="async">' +
+        '</div>' +
+        '<div class="nm">' + c.name + '</div>' +
+        '<span class="rr">' + (RARITY_LABEL[r] || r) + '</span>' +
+        '<div class="pr">' + (price ? won(price) : '—') + '</div>' +
+      '</div>';
+    });
+    /* 시각적 순서: 2 · 1 · 3 */
+    var order = [];
+    if(spots[1]) order.push(spots[1]);
+    if(spots[0]) order.push(spots[0]);
+    if(spots[2]) order.push(spots[2]);
+    return '<section class="best">' +
+      '<div class="best-head"><h2>이번 개봉 베스트 풀 TOP 3</h2><p>해외 시세 기준 예상가가 가장 높은 카드</p></div>' +
+      '<div class="podium">' + order.join('') + '</div>' +
+    '</section>';
+  }
+
+  function summaryHtml(cards){
+    var counts = {};
+    var total = 0;
+    cards.forEach(function(c){
+      var r = displayRarity(c);
+      counts[r] = (counts[r] || 0) + 1;
+      total += priceOf(c) || 0;
+    });
+    var chips = Object.keys(RARITY_LABEL).map(function(r){
+      var n = counts[r] || 0;
+      return '<span class="sum-chip' + (n ? '' : ' zero') + '" style="--chip-color:' + RARITY_COLOR[r] + '">' +
+        RARITY_LABEL[r] + ' <b>' + n + '</b></span>';
+    }).join('');
+    if(counts.Token) chips += '<span class="sum-chip" style="--chip-color:' + RARITY_COLOR.Token + '">토큰 <b>' + counts.Token + '</b></span>';
+    return { html: '<div class="summary">' + chips + '</div>', total: total };
+  }
+
+  var BULK_PAGE = 80;
+  var bulkState = { cards: [], shown: 0 };
+
+  function bulkItemHtml(c, i){
+    var r = displayRarity(c);
+    var land = c.orientation === 'landscape';
+    var v = '--r-color:' + RARITY_COLOR[r] + ';--r-glow:' + RARITY_GLOW[r] + ';animation-delay:' + Math.min((i % 40) * 12, 420) + 'ms';
+    var price = priceOf(c);
+    var title = c.name + (price ? ' · ' + won(price) : '');
+    if(isHitTier(c)){
+      return '<div class="bulk-img' + (land ? ' land' : '') + '" style="' + v + '" title="' + title + '">' +
+        '<img src="' + sized(c.img, land ? 180 : 128) + '" alt="' + c.name + '" loading="lazy" decoding="async">' +
+        (price && price >= 1000 ? '<span class="tag">' + Math.round(price / 1000) + 'k</span>' : '') +
+      '</div>';
+    }
+    return '<div class="bulk-img-sm' + (land ? ' land' : '') + '" style="' + v + '" title="' + title + '">' +
+      '<img src="' + sized(c.img, land ? 120 : 76) + '" alt="' + c.name + '" loading="lazy" decoding="async"></div>';
+  }
+
+  /**
+   * 전체 격자는 한 번에 다 그리지 않는다. 카톤(2,016장)을 한 번에 넣으면 브라우저가
+   * 이미지 요청을 수천 개 던지다 탭이 죽는다 — 120장씩 끊어 그리고 "더 보기"로 이어 붙인다.
+   */
+  function bulkGridHtml(cards){
+    var order = ['Signature','Overnumbered','AltArt','Epic','Rare','Uncommon','Common','Token'];
+    var sorted = cards.slice().sort(function(a, b){
+      var ra = order.indexOf(displayRarity(a)), rb = order.indexOf(displayRarity(b));
+      if(ra !== rb) return ra - rb;
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    });
+    bulkState = { cards: sorted, shown: 0 };
+    var first = sorted.slice(0, BULK_PAGE);
+    bulkState.shown = first.length;
+    return '<div class="bulkwrap"><h3>전체 ' + sorted.length + '장</h3>' +
+      '<div class="bulk-grid" id="bulkGrid">' + first.map(bulkItemHtml).join('') + '</div>' +
+      '<div class="bulk-more" id="bulkMore"></div></div>';
+  }
+
+  function appendBulkChunk(){
+    var grid = document.getElementById('bulkGrid');
+    var more = document.getElementById('bulkMore');
+    if(!grid) return;
+    var next = bulkState.cards.slice(bulkState.shown, bulkState.shown + BULK_PAGE);
+    if(!next.length) return;
+    var frag = document.createElement('div');
+    frag.innerHTML = next.map(function(c, i){ return bulkItemHtml(c, i); }).join('');
+    while(frag.firstChild) grid.appendChild(frag.firstChild);
+    bulkState.shown += next.length;
+    updateBulkMore();
+  }
+
+  function updateBulkMore(){
+    var more = document.getElementById('bulkMore');
+    if(!more) return;
+    var left = bulkState.cards.length - bulkState.shown;
+    if(left <= 0){ more.innerHTML = ''; return; }
+    more.innerHTML = '<button class="btn-quiet" id="bulkMoreBtn">' + left.toLocaleString('ko-KR') + '장 더 보기</button>';
+    document.getElementById('bulkMoreBtn').addEventListener('click', appendBulkChunk);
+  }
+
+  /* ================= 화면 그리기 ================= */
+  function showBooster(show){
+    pedestal.style.display = show ? '' : 'none';
+    keyHint.style.display = show ? 'none' : '';
+    var deck = document.getElementById('deckPanel');
+    if(deck) deck.classList.toggle('compact', !show);
+  }
+
+  /** 팩 하나(14장)를 뒤집기 카드로 깔기 */
+  function renderPack(pack, ctx){
+    ctx = ctx || {};
+    showBooster(false);
+    deckActions.style.display = 'none';
+    againRow.style.display = 'flex';
+
+    var head = '';
+    if(ctx.tier !== 'pack' && ctx.packIndex != null){
+      var pct = ((ctx.packIndex) / ctx.packCount) * 100;
+      head = '<div class="packhead"><span class="pn">팩 <b>' + (ctx.packIndex + 1) + '</b> / ' + ctx.packCount + (ctx.instant ? ' · 바로 까기' : '') + '</span></div>' +
+        '<div class="pageline"><i style="width:' + pct.toFixed(1) + '%"></i></div>';
+    } else {
+      head = '<div class="packhead"><span class="pn">' + TIER_LABEL[ctx.tier] + ' · 14장</span></div>';
+    }
+
+    stage.innerHTML = head +
+      '<div class="packrow" id="packRow"></div>' +
+      '<div id="packLedger"></div>' +
+      '<div id="nextRow" style="display:flex;justify-content:center;margin-top:18px;"></div>';
+
+    var row = document.getElementById('packRow');
+    var pieces = [];
+    var flipped = 0;
+    var packTotal = 0;
+
+    var purchase = ctx.purchase || (ctx.purchaseTotal || PURCHASE[ctx.tier]);
+    var baseTotal = ctx.baseTotal || 0;
+    var sessionMode = ctx.tier !== 'pack' && ctx.packIndex != null;
+    document.getElementById('packLedger').innerHTML = ledgerHtml(purchase, baseTotal + packTotal, {
+      tierLabel: sessionMode ? '지금까지 ' + (ctx.packIndex + 1) + '팩' : (ctx.tier === 'pack' ? '팩 1개' : '박스/카톤 전체'),
+      countLine: sessionMode ? '14장' : (ctx.tier === 'pack' ? '14장' : '')
+    });
+    if(ctx.baseTotal) refreshLedger(purchase, baseTotal);
+
+    pack.forEach(function(card, i){
+      var el = buildCard(card, {
+        delay: i * 45,
+        onFlip: function(c){
+          flipped++;
+          packTotal += priceOf(c) || 0;
+          refreshLedger(purchase, baseTotal + packTotal);
+          if(flipped >= pack.length) onPackDone();
+        }
+      });
+      pieces.push(el);
+      row.appendChild(el);
+    });
+
+    live = { pieces: pieces, allFlipped: false };
+
+    function onPackDone(){
+      if(live) live.allFlipped = true;
+      var nextRow = document.getElementById('nextRow');
+      if(!nextRow) return;
+      if(ctx.tier === 'pack'){
+        nextRow.innerHTML = '<button class="btn-ghost" id="nextPackBtn">모아보기 · 베스트 풀 보기</button>';
+        document.getElementById('nextPackBtn').addEventListener('click', function(){
+          renderResult(pack, ctx);
+        });
+      } else {
+        var isLast = ctx.packIndex + 1 >= ctx.packCount;
+        nextRow.innerHTML = '<button class="btn-primary" id="nextPackBtn">' +
+          (isLast ? '결과 모아보기' : '다음 팩 열기 (' + (ctx.packIndex + 2) + '/' + ctx.packCount + ')') + '</button>';
+        document.getElementById('nextPackBtn').addEventListener('click', function(){
+          if(ctx.onNext) ctx.onNext(isLast);
+        });
+      }
+    }
+
+    if(ctx.instant){
+      /* 바로 까기 — 순서대로 살짝씩 늦춰 뒤집는다 */
+      pieces.forEach(function(p, i){
+        setTimeout(function(){ p._reveal(); }, 40 + i * 60);
+      });
+    }
+  }
+
+  /** 모아보기(전체 결과) — 베스트 풀 + 요약 + 전체 격자 */
+  function renderResult(allCards, ctx){
+    showBooster(false);
+    deckActions.style.display = 'none';
+    keyHint.style.display = 'none';
+    var sum = summaryHtml(allCards);
+    var purchase = ctx.purchaseTotal || PURCHASE[ctx.tier];
+    var best = bestSection(allCards);
+    stage.innerHTML =
+      best +
+      ledgerHtml(purchase, sum.total, {
+        tierLabel: TIER_LABEL[ctx.tier],
+        countLine: allCards.length + '장'
+      }) +
+      sum.html +
+      bulkGridHtml(allCards);
+    againRow.style.display = 'flex';
+    viewAllBtn.style.display = 'none';
+    live = null;
+    openAllBtn.style.display = '';
+    openAllBtn.textContent = '한 번 더 까기';
+    updateBulkMore();
+  }
+
+  /** 박스/카톤 세션: 첫 팩부터 한 팩씩 */
+  function startSession(instant){
+    var n = packsForTier(state.tier);
+    session = { packs: buildPacks(n), index: 0, instant: !!instant, total: 0 };
+    showPackAt(0);
+    viewAllBtn.style.display = '';
+    openAllBtn.style.display = '';
+    openAllBtn.textContent = '전체 바로 까기';
+  }
+
+  function showPackAt(index){
+    var s = session;
+    s.index = index;
+    var ctx = {
+      tier: state.tier,
+      instant: s.instant,
+      packIndex: index,
+      packCount: s.packs.length,
+      purchaseTotal: PURCHASE[state.tier],
+      purchase: PURCHASE.pack * (index + 1),
+      baseTotal: s.total,
+      onNext: function(isLast){
+        /* 이번 팩 카드 가격을 누적하고 넘어간다 */
+        s.total += s.packs[s.index].reduce(function(a, c){ return a + (priceOf(c) || 0); }, 0);
+        if(isLast){
+          var all = [].concat.apply([], s.packs);
+          var ctx2 = { tier: state.tier, purchaseTotal: PURCHASE[state.tier] };
+          session = null;
+          renderResult(all, ctx2);
+        } else {
+          showPackAt(index + 1);
+        }
+      }
+    };
+    if(index === 0){
+      playTear(function(){ renderPack(s.packs[0], ctx); });
+    } else {
+      renderPack(s.packs[index], ctx);
+    }
+  }
+
+  function openTier(){
+    if(!POOLS) return;
+    againRow.style.display = 'none';
+    if(state.tier === 'pack'){
+      var pack = openPack();
+      var ctx = { tier: 'pack', purchaseTotal: PURCHASE.pack };
+      playTear(function(){ renderPack(pack, ctx); });
+      window.__lastPack = pack;
+    } else {
+      startSession(false);
+    }
+  }
+
+  function openAllNow(){
+    if(!POOLS) return;
+    againRow.style.display = 'none';
+    var n = packsForTier(state.tier);
+    var all = [].concat.apply([], buildPacks(n));
+    renderResult(all, { tier: state.tier, purchaseTotal: PURCHASE[state.tier] });
+  }
+
+  function resetStage(){
+    session = null;
+    live = null;
+    stage.innerHTML = '<div class="empty-hint">팩을 눌러 <b>뜯어보세요</b>. 박스·카톤은 한 팩씩 넘기거나 한 번에 깔 수 있습니다.</div>';
+    againRow.style.display = 'none';
+    deckActions.style.display = 'flex';
+    showBooster(true);
+    updateButtons();
+  }
+
+  function updateButtons(){
+    if(!POOLS) return;
+    openBtn.disabled = false;
+    openBtn.textContent = state.tier === 'pack' ? '팩 뜯기' : state.tier === 'box' ? '박스 뜯기 (24팩)' : '카톤 뜯기 (144팩)';
+    openAllBtn.style.display = '';
+    openAllBtn.textContent = '전체 바로 까기';
+  }
+
+  /* ================= 버튼/키 ================= */
+  booster.addEventListener('click', openTier);
+  booster.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openTier(); }
+  });
+  openBtn.addEventListener('click', openTier);
+  openAllBtn.addEventListener('click', function(){
+    if(!POOLS) return;
+    if(openAllBtn.textContent === '한 번 더 까기'){
+      resetStage();
+    } else {
+      openAllNow();
+    }
+  });
+  againBtn.addEventListener('click', function(){
+    resetStage();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  viewAllBtn.addEventListener('click', function(){
+    if(session) {
+      var all = [].concat.apply([], session.packs);
+      var purchase = PURCHASE[state.tier];
+      session = null;
+      renderResult(all, { tier: state.tier, purchaseTotal: purchase });
+    }
+  });
+
+  /* Space / Enter — 다음 카드 뒤집기, 다 뒤집혔으면 다음 팩 */
+  document.addEventListener('keydown', function(e){
+    if(e.key !== ' ' && e.key !== 'Enter') return;
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if(tag === 'BUTTON' || tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if(!live || !live.pieces) return;
+    e.preventDefault();
+    for(var i=0;i<live.pieces.length;i++){
+      var p = live.pieces[i];
+      if(!p.classList.contains('flipped')){
+        p._reveal();
+        return;
+      }
+    }
+    var next = document.getElementById('nextPackBtn');
+    if(next) next.click();
+  });
+
+  /* ================= 데이터 로드 ================= */
+  var rarityGuideEl = document.getElementById('rarityGuide');
+  var rgGrid = document.getElementById('rgGrid');
+
+  function renderRarityGuide(){
+    if(!rgGrid) return;
+    RARITY_GUIDE_NOTE.Rare = fmtPct(HIT_RATES.rare) + ' 이상';
+    RARITY_GUIDE_NOTE.Epic = fmtPct(HIT_RATES.epic) + ' 이상';
+    RARITY_GUIDE_NOTE.AltArt = fmtPct(HIT_RATES.altart) + ' 이상';
+    RARITY_GUIDE_NOTE.Overnumbered = fmtPct(HIT_RATES.overnumbered) + ' 이상';
+    RARITY_GUIDE_NOTE.Signature = fmtPct(HIT_RATES.signature) + ' 이상';
+    var poolFor = {
+      Common: POOLS.Common, Uncommon: POOLS.Uncommon, Rare: POOLS.Rare, Epic: POOLS.Epic,
+      AltArt: ALTART_POOL, Overnumbered: OVERNUMBERED_POOL, Signature: SIGNATURE_POOL
+    };
+    var html = RARITY_GUIDE_ORDER.map(function(r){
+      var pool = poolFor[r];
+      if(!pool || !pool.length) return '';
+      var card = pick(pool);
+      var land = card.orientation === 'landscape';
+      return '<div class="rg-card">' +
+        '<div class="rg-img' + (land ? ' land' : '') + '" style="--r-color:' + RARITY_COLOR[r] + ';--r-glow:' + RARITY_GLOW[r] + '">' +
+          '<img src="' + sized(card.img, land ? 220 : 184) + '" alt="' + card.name + '">' +
+        '</div>' +
+        '<div class="rg-label" style="--rg-color:' + RARITY_COLOR[r] + '">' + RARITY_LABEL[r] + '</div>' +
+        '<div class="rg-pct">' + (RARITY_GUIDE_NOTE[r] || '') + (priceOf(card) ? '<br>' + won(priceOf(card)) : '') + '</div>' +
+      '</div>';
+    }).join('');
+    if(!html) return;
+    rgGrid.innerHTML = html;
+    rarityGuideEl.style.display = '';
+  }
+
+  /** 시뮬레이터 id(sfd-227*-221) → 라이브 시세 키(227*, 3) */
+  function liveKeyFor(card){
+    var num = (card.id.split('-')[1] || '').toLowerCase();
+    var intPart = num.replace(/[a-z*]/g, '');
+    var suffix = num.replace(/[0-9]/g, '');
+    var stripped = String(parseInt(intPart, 10));
+    if(isNaN(parseInt(intPart, 10))) return null;
+    return stripped + suffix;
+  }
+
+  /** JustTCG 실거래가가 쌓였으면 정적 예상가를 덮어쓴다. */
+  function applyLivePrices(cards, payload){
+    if(!payload || !payload.prices) return 0;
+    var applied = 0;
+    cards.forEach(function(c){
+      if(c.token) return;
+      var key = liveKeyFor(c);
+      var v = key && payload.prices[key];
+      if(typeof v === 'number' && v > 0){
+        c.price = v;
+        applied++;
+      }
+    });
+    return applied;
+  }
+
+  fetch('/spiritforged-cards.json').then(function(r){ return r.json(); }).then(function(payload){
+    var cards = payload.cards || payload;
+    if(payload.setMax) SET_MAX = payload.setMax;
+    priceMeta.asOf = payload.priceAsOf || priceMeta.asOf;
+    priceMeta.usdKrw = payload.usdKrw || priceMeta.usdKrw;
+
+    POOLS = {};
+    cards.forEach(function(c){
+      if(c.token){ TOKEN_POOL.push(c); return; }
+      (POOLS[c.rarity] = POOLS[c.rarity] || []).push(c);
+    });
+    (POOLS.Showcase || []).forEach(function(c){
+      var b = c.bucket || showcaseBucket(c);
+      if(b === 'signature') SIGNATURE_POOL.push(c);
+      else if(b === 'overnumbered') OVERNUMBERED_POOL.push(c);
+      else ALTART_POOL.push(c);
+    });
+
+    var asOfEl = document.getElementById('priceAsOfNote');
+    if(asOfEl) asOfEl.textContent = priceMeta.asOf;
+    var fxEl = document.getElementById('fxNote');
+    if(fxEl) fxEl.textContent = priceMeta.usdKrw.toLocaleString('ko-KR') + '원';
+
+    renderRarityGuide();
+    updateButtons();
+
+    /* 라이브 시세 오버레이 — 있으면 조용히 덮어쓴다 */
+    if(payload.livePriceApi){
+      fetch(payload.livePriceApi, { headers: { accept: 'application/json' } })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(livePayload){
+          var n = applyLivePrices(cards, livePayload);
+          if(n > 0){
+            priceMeta.live = true;
+            renderRarityGuide();
+            var flag = document.querySelector('.price-flag');
+            if(flag) flag.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><span><b>라이브 시세 반영</b><em>JustTCG 실거래가를 원화로 환산</em></span>';
+          }
+        })
+        .catch(function(){});
+    }
+  }).catch(function(){
+    openBtn.textContent = '카드 데이터를 불러오지 못했습니다';
+  });
+})();
+</script>
+</body>
+</html>

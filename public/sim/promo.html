@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0b10" />
+<script>
+/* GA4 — 이 페이지는 public/ 밑 정적 HTML이라 Next.js 레이아웃의 GoogleAnalytics 컴포넌트를
+ * 안 거친다. GTM이 "태그되지 않음"으로 잡아내서 여기 따로 심음. 허용 호스트(riba.gg)만
+ * 전송하는 것도 src/lib/analytics.ts의 gaAllowedHere()와 동일하게 맞춤. */
+(function(){
+  var GA_ID = 'G-YRZTJHB12X';
+  var ALLOWED_HOSTS = ['riba.gg', 'www.riba.gg'];
+  if (ALLOWED_HOSTS.indexOf(location.hostname.toLowerCase()) === -1) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('js', new Date());
+  gtag('config', GA_ID);
+})();
+</script>
+<script>
+/* AdSense 로더 — 이 페이지도 정적 HTML이라 layout.tsx의 AdSenseScript를 안 거친다.
+ * 광고칸 자체(#adUnit)는 본문 하단에 있음. 허용 호스트는 src/lib/ads.ts의
+ * adsAllowedHere()와 동일. */
+(function(){
+  var ADS_CLIENT = 'ca-pub-5310171214105326';
+  var ALLOWED_HOSTS = ['riba.gg', 'www.riba.gg'];
+  if (ALLOWED_HOSTS.indexOf(location.hostname.toLowerCase()) === -1) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADS_CLIENT;
+  s.crossOrigin = 'anonymous';
+  document.head.appendChild(s);
+  window.__adsAllowed = true;
+})();
+</script>
+<title>넥서스 나이트 프로모 팩 시뮬레이터</title>
+<meta name="description" content="리프트바운드 넥서스 나이트 매장 이벤트 참가 시 받는 3장 프로모 팩 개봉 시뮬레이터.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://static.dotgg.gg" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+  :root{
+    --bg:#0a0b10;
+    --surface:#171a22;
+    --surface-2:#1e222c;
+    --line:#2b2f3b;
+    --line-soft:#20232d;
+    --text:#f4f1ea;
+    --text-dim:#9298a8;
+    --text-faint:#5c6273;
+    --red:#e0243f;
+    --gold:#e8b84b;
+    --gold-bright:#ffe8a8;
+    --gold-dim:#5c4a20;
+    --font-display:'Black Han Sans','Noto Sans KR',sans-serif;
+    --font-body:'Noto Sans KR',sans-serif;
+    --font-mono:'Chakra Petch',sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{color-scheme:dark;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 900px 500px at 50% -10%, #14251c 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:36px 20px 80px;display:flex;flex-direction:column;align-items:center;}
+
+  .top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:30px;flex-wrap:wrap;}
+  .top-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .riba-link{
+    font-family:var(--font-display);font-size:14px;color:#1a0507;
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+    padding:4px 12px;border-radius:999px;text-decoration:none;letter-spacing:.02em;
+    box-shadow:0 4px 12px -4px rgba(232,184,75,.5);transition:transform .15s ease;
+  }
+  .riba-link:hover{transform:translateY(-1px);}
+  .brand{font-family:var(--font-mono);font-weight:600;font-size:12px;letter-spacing:.16em;color:var(--text-faint);text-transform:uppercase;}
+  .brand b{color:#4fd18a;}
+
+  .stat-chip{
+    font-family:var(--font-mono);font-size:12px;color:var(--text-dim);
+    background:var(--surface);border:1px solid var(--line-soft);border-radius:999px;padding:6px 14px;
+    font-variant-numeric:tabular-nums;
+  }
+  .stat-chip b{color:var(--gold);font-weight:600;}
+
+  h1.title{font-family:var(--font-display);font-weight:400;font-size:clamp(28px,5vw,44px);line-height:1.1;margin:0 0 10px;text-align:center;text-wrap:balance;}
+  h1.title .em{color:#4fd18a;}
+  .sub{font-size:14px;color:var(--text-dim);text-align:center;margin:0 0 6px;line-height:1.65;max-width:560px;}
+  .sub b{color:var(--text);font-weight:700;}
+  .event-link{
+    display:inline-flex;align-items:center;gap:5px;margin:10px 0 20px;
+    font-family:var(--font-mono);font-size:11.5px;color:#4fd18a;text-decoration:none;
+    border-bottom:1px solid rgba(79,209,138,.4);
+  }
+  .event-link:hover{color:#7de0bf;border-color:#7de0bf;}
+
+
+  .open-btn{
+    font-family:var(--font-display);font-weight:400;font-size:20px;letter-spacing:.02em;color:#06231a;
+    background:linear-gradient(180deg,#9ff2cf,#4fd18a);border:none;padding:16px 48px;
+    border-radius:999px;cursor:pointer;box-shadow:0 14px 30px -10px rgba(79,209,138,.5);
+    transition:transform .18s ease, box-shadow .18s ease;margin-bottom:14px;
+  }
+  .open-btn:hover{transform:translateY(-2px);box-shadow:0 18px 36px -10px rgba(79,209,138,.65);}
+  .open-btn:active{transform:translateY(0);}
+  .open-btn:disabled{opacity:.4;cursor:default;transform:none;box-shadow:none;}
+
+  .bulk-btn{
+    font-family:var(--font-mono);font-weight:600;font-size:12.5px;color:var(--text-dim);
+    background:none;border:1px solid var(--line-soft);border-radius:999px;padding:8px 18px;
+    cursor:pointer;transition:border-color .2s ease, color .2s ease;margin-bottom:30px;
+  }
+  .bulk-btn:hover{border-color:#4fd18a;color:var(--text);}
+
+  .stage{width:100%;min-height:40px;}
+  .empty-hint{text-align:center;color:var(--text-faint);font-size:13px;padding:20px 0;}
+
+  .packrow{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;perspective:1600px;margin-bottom:22px;}
+  .fcard{width:150px;height:209px;cursor:pointer;}
+  .fcard.locked{cursor:default;}
+  .fcard-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.6,.2,1);}
+  .fcard.flipped .fcard-inner{transform:rotateY(180deg);}
+  .fface{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .fface-back{
+    background:linear-gradient(155deg,#152018,#12141b 60%);border:1px solid var(--line);
+    box-shadow:0 10px 22px -12px rgba(0,0,0,.6);transition:box-shadow .2s ease, transform .2s ease;
+  }
+  .fface-back svg{width:48px;height:48px;opacity:.6;}
+  .fcard:not(.flipped):hover .fface-back{box-shadow:0 0 0 1px #4fd18a,0 0 24px 2px rgba(79,209,138,.35);transform:translateY(-3px);}
+  .fface-front{transform:rotateY(180deg);background:var(--surface);border:1px solid #2a5540;box-shadow:0 0 0 1px rgba(79,209,138,.4),0 0 22px -4px rgba(79,209,138,.5);}
+  .fface-front img{width:100%;height:100%;object-fit:cover;}
+  .fname{
+    position:absolute;left:0;right:0;bottom:0;padding:8px 8px 7px;
+    background:linear-gradient(0deg, rgba(0,0,0,.85), transparent);
+    font-family:var(--font-mono);font-size:10.5px;font-weight:600;color:#fff;text-align:center;line-height:1.3;
+  }
+
+  .promo-ribbon{
+    position:absolute;top:8px;right:-24px;
+    background:linear-gradient(180deg,#9ff2cf,#4fd18a);color:#06231a;
+    font-family:var(--font-mono);font-weight:700;font-size:8px;letter-spacing:.1em;
+    padding:3px 28px;transform:rotate(38deg);box-shadow:0 3px 8px rgba(0,0,0,.35);z-index:3;
+  }
+  .promo-ribbon.tier-teemo{background:linear-gradient(180deg,var(--gold-bright),var(--gold));animation:teemo-glow 1.6s ease-in-out infinite;}
+  .promo-ribbon.tier-rune{background:linear-gradient(180deg,#d6b8ff,#a370f0);}
+  @keyframes teemo-glow{
+    0%,100%{box-shadow:0 3px 8px rgba(0,0,0,.35);}
+    50%{box-shadow:0 3px 8px rgba(0,0,0,.35), 0 0 16px 2px rgba(232,184,75,.7);}
+  }
+
+  .bulk-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:20px;}
+  .bulk-card{width:92px;border-radius:10px;overflow:hidden;background:var(--surface);border:1px solid var(--line);opacity:0;animation:pop-in .35s ease forwards;position:relative;}
+  .bulk-card img{width:100%;display:block;}
+  .bulk-card.tier-teemo{border-color:var(--gold);box-shadow:0 0 16px -2px rgba(232,184,75,.6);}
+  .bulk-card.tier-rune{border-color:#a370f0;box-shadow:0 0 14px -2px rgba(163,112,240,.5);}
+  .bulk-count{position:absolute;top:5px;right:5px;background:rgba(10,11,16,.82);color:#fff;font-family:var(--font-mono);font-weight:700;font-size:10px;padding:1px 6px;border-radius:999px;z-index:2;}
+  .bulk-cap{padding:5px 6px 6px;line-height:1.3;}
+  .bulk-name{font-size:9.5px;color:var(--text-dim);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .bulk-price{display:block;margin-top:2px;font-size:10.5px;color:var(--gold-bright);font-weight:700;font-variant-numeric:tabular-nums;}
+  @keyframes pop-in{0%{opacity:0;transform:scale(.85) translateY(6px);}100%{opacity:1;transform:scale(1) translateY(0);}}
+
+  .again-row{margin-top:20px;display:none;}
+  .again-btn{
+    font-family:var(--font-mono);font-weight:600;font-size:13px;letter-spacing:.05em;color:var(--text);
+    background:var(--surface-2);border:1px solid var(--line-soft);padding:11px 26px;border-radius:999px;
+    cursor:pointer;transition:border-color .2s ease, transform .18s ease;
+  }
+  .again-btn:hover{border-color:#4fd18a;transform:translateY(-1px);}
+
+  .made-in{
+    display:inline-flex;align-items:center;gap:5px;margin-top:44px;padding:8px 18px;border-radius:999px;
+    background:var(--surface);border:1px solid var(--line-soft);color:var(--text-dim);
+    font-family:var(--font-mono);font-size:12px;text-decoration:none;transition:border-color .2s ease, color .2s ease;
+  }
+  .made-in b{color:var(--red);font-weight:700;}
+  .made-in:hover{border-color:var(--red);color:var(--text);}
+  footer.note{margin-top:20px;font-size:11.5px;color:var(--text-faint);text-align:center;line-height:1.7;max-width:520px;}
+
+  body.shake{animation:page-shake .5s ease;}
+  @keyframes page-shake{
+    0%,100%{transform:translate(0,0);}
+    15%{transform:translate(-7px,2px);}
+    30%{transform:translate(6px,-3px);}
+    45%{transform:translate(-5px,3px);}
+    60%{transform:translate(5px,-2px);}
+    75%{transform:translate(-3px,1px);}
+    90%{transform:translate(2px,-1px);}
+  }
+  .celebrate-flash{
+    position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;
+    background:radial-gradient(circle at 50% 45%, rgba(200,255,225,.55), rgba(79,209,138,.18) 40%, transparent 65%);
+  }
+  .celebrate-flash.go{animation:cel-flash 1.1s ease-out forwards;}
+  @keyframes cel-flash{
+    0%{opacity:0;} 10%{opacity:1;} 28%{opacity:.5;} 40%{opacity:.8;} 100%{opacity:0;}
+  }
+  .celebrate-flash.gold{background:radial-gradient(circle at 50% 45%, rgba(255,240,200,.6), rgba(232,184,75,.2) 40%, transparent 65%);}
+
+  .banner{
+    position:fixed;top:15%;left:50%;transform:translate(-50%,-16px);text-align:center;
+    z-index:41;pointer-events:none;opacity:0;
+  }
+  .banner .b1{
+    font-family:var(--font-display);font-size:clamp(22px,5vw,36px);color:#9ff2cf;
+    text-shadow:0 0 28px rgba(79,209,138,.75), 0 2px 10px rgba(0,0,0,.6);
+    letter-spacing:.02em;white-space:nowrap;display:block;
+  }
+  .banner.gold .b1{color:var(--gold-bright);text-shadow:0 0 30px rgba(232,184,75,.8), 0 2px 10px rgba(0,0,0,.6);}
+  .banner .b2{
+    font-family:var(--font-mono);font-size:12px;letter-spacing:.18em;color:var(--text);
+    text-shadow:0 2px 8px rgba(0,0,0,.6);margin-top:4px;display:block;
+  }
+  .banner.go{animation:banner-in 2.2s cubic-bezier(.2,.8,.2,1) forwards;}
+  @keyframes banner-in{
+    0%{opacity:0;transform:translate(-50%,6px) scale(.85);}
+    14%{opacity:1;transform:translate(-50%,-16px) scale(1);}
+    80%{opacity:1;}
+    100%{opacity:0;transform:translate(-50%,-28px) scale(1);}
+  }
+
+  @media (max-width:640px){
+    .fcard{width:118px;height:164px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.2s !important;}
+  }
+</style>
+</head>
+<body>
+<script src="/sim/i18n.js"></script>
+
+<div class="wrap">
+  <div class="top">
+    <div class="top-left">
+      <a href="/" class="riba-link" title="RIBA.GG 홈으로">RIBA.GG</a>
+      <div class="brand"><b>RIFTBOUND</b> · NEXUS NIGHT</div>
+    </div>
+    <div class="stat-chip">오늘 연 팩 <b id="packCount">0</b> · 모은 카드 <b id="uniqueCount">0</b>/<span id="poolSize">–</span> · 누적 시세 <b id="totalValue">₩0</b></div>
+  </div>
+
+  <h1 class="title">넥서스 나이트 <span class="em">프로모 팩</span> 시뮬레이터</h1>
+  <p class="sub">매장에서 열리는 주간 캐주얼 이벤트 <b>넥서스 나이트</b>에 참가하면 3장짜리 프로모 팩을 받습니다. 그걸 뽑아보는 시뮬레이터입니다.</p>
+  <a href="https://playriftbound.com/ko-KR/events/" target="_blank" rel="noopener noreferrer" class="event-link">내 주변 넥서스 나이트 찾기 →</a>
+
+
+  <button class="open-btn" id="openBtn" disabled>카드 불러오는 중…</button>
+  <button class="bulk-btn" id="bulkBtn">5팩 한번에 보기</button>
+
+  <div class="stage" id="stage">
+    <div class="empty-hint">위 버튼을 눌러 프로모 팩을 열어보세요.</div>
+  </div>
+
+  <div class="again-row" id="againRow">
+    <button class="again-btn" id="againBtn">다시 열기</button>
+  </div>
+
+  <a href="/" class="made-in">Made in <b>RIBA.GG</b></a>
+  <footer class="note">
+    라이엇 공식 "Nexus Night Prize Pack" 안내(25장 = 커스텀 아트 테모 1 · 프로모 룬 6 · 패럴렐 포일 18) 기준으로 구성했습니다.
+    팩 하나당 테모 1.5% · 프로모 룬 15% 확률로 한 장 포함되며(둘 다 아니면 3장 모두 일반 카드), 3장 모두 서로 다른 카드로 나갑니다(중복 없음).
+    테모 커스텀 아트·프로모 룬·패럴렐 포일 25종 전부 실제 넥서스 나이트 프로모 스캔 이미지입니다.
+    시세는 TCGplayer 실거래 호가(2026-09-16 기준, 원화 환산)를 참고해 되팔 때 받을 만한 값으로 50% 할인 표시한 추정치입니다.
+  </footer>
+
+  <aside id="adUnit" aria-label="광고" style="display:none;max-width:760px;width:100%;margin:24px auto 0;text-align:center;">
+    <p style="margin:0 0 6px;font-size:12px;color:#8b8fa3;">광고</p>
+    <ins class="adsbygoogle" style="display:block;min-width:250px;width:100%" data-ad-client="ca-pub-5310171214105326" data-ad-slot="2066782718" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </aside>
+  <script>
+  (function(){
+    if (!window.__adsAllowed) return;
+    var el = document.getElementById('adUnit');
+    el.style.display = '';
+    var tries = 0;
+    var t = setInterval(function(){
+      tries++;
+      if (el.offsetWidth > 0) {
+        clearInterval(t);
+        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+      } else if (tries > 20) {
+        clearInterval(t);
+      }
+    }, 150);
+  })();
+  </script>
+</div>
+
+<div class="celebrate-flash" id="celFlash"></div>
+<div class="banner" id="banner"><span class="b1" id="bannerB1"></span><span class="b2" id="bannerB2"></span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js"></script>
+
+<script>
+(function(){
+  "use strict";
+
+  var stage = document.getElementById('stage');
+  var openBtn = document.getElementById('openBtn');
+  var bulkBtn = document.getElementById('bulkBtn');
+  var againRow = document.getElementById('againRow');
+  var againBtn = document.getElementById('againBtn');
+  var packCountEl = document.getElementById('packCount');
+  var uniqueCountEl = document.getElementById('uniqueCount');
+  var poolSizeEl = document.getElementById('poolSize');
+  var totalValueEl = document.getElementById('totalValue');
+  var celFlash = document.getElementById('celFlash');
+  var banner = document.getElementById('banner');
+  var bannerB1 = document.getElementById('bannerB1');
+  var bannerB2 = document.getElementById('bannerB2');
+
+  function celebrate(tier, cardName){
+    var gold = tier === 'teemo';
+    celFlash.classList.remove('go','gold'); void celFlash.offsetWidth;
+    if(gold) celFlash.classList.add('gold');
+    celFlash.classList.add('go');
+
+    bannerB1.textContent = gold ? '★ 커스텀 아트 테모! ★' : '★ 프로모 룬! ★';
+    bannerB2.textContent = cardName;
+    banner.classList.remove('go','gold'); void banner.offsetWidth;
+    if(gold) banner.classList.add('gold');
+    banner.classList.add('go');
+
+    document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake');
+    setTimeout(function(){ document.body.classList.remove('shake'); }, 520);
+
+    if(window.confetti){
+      var colors = gold ? ['#e8b84b','#ffe8a8','#ffffff','#4fd18a'] : ['#a370f0','#d6b8ff','#4fd18a','#ffffff'];
+      confetti({ particleCount: gold ? 160 : 90, spread: gold ? 100 : 75, startVelocity: gold ? 50 : 38, origin:{y:.5}, colors: colors, scalar: gold ? 1.1 : 1 });
+      if(gold){
+        setTimeout(function(){
+          confetti({ particleCount:80, angle:60, spread:70, startVelocity:55, origin:{x:0,y:.65}, colors: colors });
+          confetti({ particleCount:80, angle:120, spread:70, startVelocity:55, origin:{x:1,y:.65}, colors: colors });
+        }, 200);
+      }
+    }
+  }
+
+  var POOL = null;
+  var TEEMO_POOL = [], RUNE_POOL = [], REGULAR_POOL = [];
+  var packsOpened = 0;
+  var collected = {};
+  var totalValue = 0;
+
+  function formatWon(n){
+    return '₩' + n.toLocaleString('ko-KR');
+  }
+  // 시세(호가) → "현실적으로 되팔 때 받을 만한 값" 할인. origins-sim과 동일한 50% 할인 기준.
+  var REALIZED_VALUE_RATE = 0.5;
+  function cardPrice(c){
+    return typeof c.price === 'number' ? Math.round(c.price * REALIZED_VALUE_RATE) : null;
+  }
+
+  // 팩 하나당(3장 슬롯 전체 기준) 등급 판정 — 커스텀 아트 테모 1.5%, 프로모 룬 15%, 나머지는 일반 카드.
+  // 슬롯마다 따로 굴리지 않고 팩당 한 번만 굴려서, 팩 하나에 테모/룬이 둘 다 나오는 일은 없다(둘 중 하나 or 없음).
+  var TEEMO_RATE = 0.015;
+  var RUNE_RATE = 0.15;
+
+  function updateStats(){
+    packCountEl.textContent = packsOpened;
+    uniqueCountEl.textContent = Object.keys(collected).length;
+    totalValueEl.textContent = formatWon(totalValue);
+  }
+
+  function pickFrom(pool, excludeIds){
+    var candidates = pool.filter(function(c){ return excludeIds.indexOf(c.id) === -1; });
+    if(!candidates.length) return null;
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
+  function pickThree(){
+    var picks = [];
+    var usedIds = [];
+
+    // 팩 하나당 딱 한 번 굴려서 테모/룬 당첨 여부를 정한다(슬롯별 독립 굴림 아님).
+    var r = Math.random();
+    var hitCard = null;
+    if(r < TEEMO_RATE) hitCard = pickFrom(TEEMO_POOL, usedIds);
+    else if(r < TEEMO_RATE + RUNE_RATE) hitCard = pickFrom(RUNE_POOL, usedIds);
+    if(hitCard){ picks.push(hitCard); usedIds.push(hitCard.id); }
+
+    while(picks.length < 3){
+      var card = pickFrom(REGULAR_POOL, usedIds);
+      if(!card) break;
+      picks.push(card);
+      usedIds.push(card.id);
+    }
+    return picks;
+  }
+
+  var BACK_SVG = '<svg viewBox="0 0 100 100"><path d="M50 10 C 65 20, 80 30, 78 50 C 76 68, 62 80, 50 90 C 38 80, 24 68, 22 50 C 20 30, 35 20, 50 10 Z" fill="none" stroke="#4fd18a" stroke-width="4"/><circle cx="50" cy="50" r="8" fill="#4fd18a"/></svg>';
+
+  function buildFlipCard(card){
+    var el = document.createElement('div');
+    el.className = 'fcard';
+    el.innerHTML =
+      '<div class="fcard-inner">' +
+        '<div class="fface fface-back">' + BACK_SVG + '</div>' +
+        '<div class="fface fface-front"></div>' +
+      '</div>';
+    function reveal(){
+      if(el.classList.contains('flipped')) return;
+      el.classList.add('flipped');
+      var front = el.querySelector('.fface-front');
+      var ribbonCls = card.tier === 'teemo' ? 'tier-teemo' : card.tier === 'rune' ? 'tier-rune' : '';
+      var ribbonText = card.tier === 'teemo' ? 'CUSTOM' : card.tier === 'rune' ? 'RUNE' : 'PROMO';
+      var price = cardPrice(card);
+      var priceHtml = price != null ? '<span style="display:block;color:var(--gold-bright);font-weight:700;">' + formatWon(price) + '</span>' : '';
+      front.innerHTML = '<div class="promo-ribbon ' + ribbonCls + '">' + ribbonText + '</div><img src="' + card.img + '" alt="' + card.name + '"><div class="fname">' + card.name + priceHtml + '</div>';
+      collected[card.id] = true;
+      if(price != null) totalValue += price;
+      updateStats();
+      if(card.tier === 'teemo' || card.tier === 'rune') celebrate(card.tier, card.name);
+    }
+    el.addEventListener('click', reveal);
+    return el;
+  }
+
+  function renderPack(cards){
+    stage.innerHTML = '<div class="packrow" id="packRow"></div>';
+    var row = document.getElementById('packRow');
+    cards.forEach(function(card){ row.appendChild(buildFlipCard(card)); });
+    packsOpened++;
+    updateStats();
+    againRow.style.display = 'block';
+  }
+
+  function renderBulk(n){
+    var all = [];
+    for(var i=0;i<n;i++) all = all.concat(pickThree());
+    all.forEach(function(c){
+      collected[c.id] = true;
+      var price = cardPrice(c);
+      if(price != null) totalValue += price;
+    });
+    packsOpened += n;
+    updateStats();
+
+    // 같은 카드는 한 칸에 모아서 ×N 배지로 보여주고, 비싼 카드 순서로 정렬.
+    var groups = {};
+    var order = [];
+    all.forEach(function(c){
+      if(!groups[c.id]){ groups[c.id] = { card: c, count: 0 }; order.push(c.id); }
+      groups[c.id].count++;
+    });
+    var list = order.map(function(id){ return groups[id]; });
+    list.sort(function(a, b){ return (cardPrice(b.card) || 0) - (cardPrice(a.card) || 0); });
+
+    stage.innerHTML = '<div class="bulk-grid" id="bulkGrid"></div>';
+    var grid = document.getElementById('bulkGrid');
+    list.forEach(function(g, i){
+      var c = g.card;
+      var price = cardPrice(c);
+      var tierCls = c.tier === 'teemo' ? ' tier-teemo' : c.tier === 'rune' ? ' tier-rune' : '';
+      var el = document.createElement('div');
+      el.className = 'bulk-card' + tierCls;
+      el.style.animationDelay = Math.min(i * 30, 500) + 'ms';
+      el.innerHTML =
+        (g.count > 1 ? '<span class="bulk-count">×' + g.count + '</span>' : '') +
+        '<img src="' + c.img + '" alt="' + c.name + '">' +
+        '<div class="bulk-cap"><span class="bulk-name">' + c.name + '</span>' +
+        (price != null ? '<span class="bulk-price">' + formatWon(price) + '</span>' : '') +
+        '</div>';
+      grid.appendChild(el);
+    });
+    againRow.style.display = 'block';
+  }
+
+  fetch('/nexus-promo-cards.json').then(function(r){ return r.json(); }).then(function(payload){
+    POOL = payload.cards || payload;
+    POOL.forEach(function(c){
+      if(c.tier === 'teemo') TEEMO_POOL.push(c);
+      else if(c.tier === 'rune') RUNE_POOL.push(c);
+      else REGULAR_POOL.push(c);
+    });
+    poolSizeEl.textContent = POOL.length;
+    openBtn.disabled = false;
+    openBtn.textContent = '프로모 팩 열기';
+  }).catch(function(){
+    openBtn.textContent = '카드 데이터를 불러오지 못했습니다';
+  });
+
+  openBtn.addEventListener('click', function(){
+    if(!POOL) return;
+    renderPack(pickThree());
+  });
+  bulkBtn.addEventListener('click', function(){
+    if(!POOL) return;
+    renderBulk(5);
+  });
+  againBtn.addEventListener('click', function(){
+    stage.innerHTML = '<div class="empty-hint">위 버튼을 눌러 프로모 팩을 열어보세요.</div>';
+    againRow.style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
+</script>
+</body>
+</html>
