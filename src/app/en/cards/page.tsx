@@ -6,7 +6,7 @@ import { pageAlternates } from "@/lib/i18n";
 export const metadata: Metadata = {
   title: "Card database",
   description:
-    "Search every Riftbound card by name, rules text, domain, type, set and rarity — with live price badges.",
+    "Search every Riftbound card by name, rules text, domain, type, set and rarity, with live price badges.",
   alternates: pageAlternates("/cards"),
 };
 
