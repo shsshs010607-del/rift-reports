@@ -238,14 +238,14 @@ export const TIER_STYLES: Record<
   Tier,
   { label: string; badge: string; headerBg: string; dot: string }
 > = {
-  S: { label: "S", badge: "tier-badge tier-badge-s", headerBg: "bg-rose-500", dot: "bg-rose-500" },
-  A: { label: "A", badge: "tier-badge tier-badge-a", headerBg: "bg-orange-500", dot: "bg-orange-500" },
-  B: { label: "B", badge: "tier-badge tier-badge-b", headerBg: "bg-green-500", dot: "bg-green-500" },
-  C: { label: "C", badge: "tier-badge tier-badge-c", headerBg: "bg-sky-500", dot: "bg-sky-500" },
+  S: { label: "S", badge: "tier-badge tier-badge-s", headerBg: "bg-rose-50 text-rose-600", dot: "bg-rose-500" },
+  A: { label: "A", badge: "tier-badge tier-badge-a", headerBg: "bg-orange-50 text-orange-600", dot: "bg-orange-500" },
+  B: { label: "B", badge: "tier-badge tier-badge-b", headerBg: "bg-emerald-50 text-emerald-600", dot: "bg-emerald-500" },
+  C: { label: "C", badge: "tier-badge tier-badge-c", headerBg: "bg-sky-50 text-sky-600", dot: "bg-sky-500" },
   Z: {
     label: "Z",
     badge: "tier-badge bg-surface-container text-on-surface-variant",
-    headerBg: "bg-slate-400",
+    headerBg: "bg-slate-100 text-slate-500",
     dot: "bg-slate-400",
   },
 };
