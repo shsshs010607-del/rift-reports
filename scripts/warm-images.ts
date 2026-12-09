@@ -21,7 +21,7 @@ for (const list of [raw.ko, raw.en] as unknown[]) {
 }
 
 const jobs: string[] = [];
-// 언박싱 시뮬레이터(public/origins-sim.html)는 리엇 CDN 에서 직접 받는다 — 같은 URL 모양(w/fm/q)으로 CDN 캐시를 데운다.
+// 언박싱 시뮬레이터(public/sim/origins.html)는 리엇 CDN 에서 직접 받는다 — 같은 URL 모양(w/fm/q)으로 CDN 캐시를 데운다.
 try {
   const sim = JSON.parse(readFileSync(new URL("../public/origins-cards.json", import.meta.url), "utf8"));
   for (const c of sim.cards ?? []) {

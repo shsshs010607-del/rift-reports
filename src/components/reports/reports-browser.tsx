@@ -7,6 +7,7 @@ import { ArrowRight, Newspaper } from "lucide-react";
 
 import { fmtKstDate } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/lib/i18n/use-lang";
 
 export type ReportCard = {
   id: string;
@@ -29,6 +30,8 @@ export type ReportCard = {
  * 그리지 않고 **첫 글만 크게 + 나머지는 글 중심 목록**으로 바꿨다.
  */
 export function ReportsBrowser({ reports }: { reports: ReportCard[] }) {
+  const lang = useLang();
+  const en = lang === "en";
   const [tag, setTag] = useState<string | null>(null);
 
   // ?tag= 는 마운트 후에 읽는다. useSearchParams 를 쓰면 이 목록이 CSR 로 밀려
@@ -48,14 +51,15 @@ export function ReportsBrowser({ reports }: { reports: ReportCard[] }) {
 
   const pick = (next: string | null) => {
     setTag(next);
-    const url = next ? `/reports?tag=${encodeURIComponent(next)}` : "/reports";
+    const base = en ? "/en/reports" : "/reports";
+    const url = next ? `${base}?tag=${encodeURIComponent(next)}` : base;
     window.history.replaceState(null, "", url);
   };
 
   if (reports.length === 0) {
     return (
       <p className="rounded-2xl border border-line bg-card p-10 text-center text-body-md text-ink-soft">
-        아직 발행된 리포트가 없습니다.
+        {en ? "No reports have been published yet." : "아직 발행된 리포트가 없습니다."}
       </p>
     );
   }
@@ -67,7 +71,7 @@ export function ReportsBrowser({ reports }: { reports: ReportCard[] }) {
       {tags.length > 1 && (
         <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <Chip on={tag === null} onClick={() => pick(null)}>
-            전체 {reports.length}
+            {en ? "All" : "전체"} {reports.length}
           </Chip>
           {tags.map(([name, n]) => (
             <Chip key={name} on={tag === name} onClick={() => pick(tag === name ? null : name)}>
@@ -79,20 +83,20 @@ export function ReportsBrowser({ reports }: { reports: ReportCard[] }) {
 
       {!lead ? (
         <p className="rounded-2xl border border-line bg-card p-10 text-center text-body-md text-ink-soft">
-          해당 태그의 글이 없습니다.
+          {en ? "No posts with this tag." : "해당 태그의 글이 없습니다."}
         </p>
       ) : (
         <>
           {/* 최신 글 — 큰 카드. 표지 이미지가 있을 때만 이미지를 쓴다. */}
           <Link
-            href={`/reports/${lead.slug}`}
+            href={`${en ? "/en" : ""}/reports/${lead.slug}`}
             className="group grid overflow-hidden rounded-2xl border border-line/80 bg-card transition hover:border-primary/50 hover:shadow-e2 sm:grid-cols-[minmax(0,1fr)_260px]"
           >
             <div className="flex flex-col gap-2.5 p-5 sm:p-6">
               <div className="flex items-center gap-2">
                 {lead.tag && <span className="chip">{lead.tag}</span>}
                 <span className="text-label-sm font-bold uppercase tracking-wide text-primary-strong">
-                  최신 리포트
+                  {en ? "Latest report" : "최신 리포트"}
                 </span>
               </div>
               <h2 className="font-display text-headline-sm font-bold leading-snug text-ink group-hover:text-primary-strong">
@@ -104,9 +108,9 @@ export function ReportsBrowser({ reports }: { reports: ReportCard[] }) {
               <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-body-sm text-ink-soft">
                 <span className="font-semibold text-ink">{lead.authorName}</span>
                 {lead.published_at && <time dateTime={lead.published_at}>{fmtKstDate(lead.published_at)}</time>}
-                <span>· 조회 {lead.view_count}</span>
+                <span>· {en ? "views" : "조회"} {lead.view_count}</span>
                 <span className="ml-auto inline-flex items-center gap-1 font-bold text-primary-strong">
-                  읽기 <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                  {en ? "Read" : "읽기"} <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
                 </span>
               </div>
             </div>
@@ -127,7 +131,7 @@ export function ReportsBrowser({ reports }: { reports: ReportCard[] }) {
             <ul className="divide-y divide-line/50 overflow-hidden rounded-2xl border border-line/80 bg-card">
               {rest.map((r) => (
                 <li key={r.id}>
-                  <Link href={`/reports/${r.slug}`} className="group flex items-start gap-3 p-4 transition hover:bg-subcanvas/50">
+                  <Link href={`${en ? "/en" : ""}/reports/${r.slug}`} className="group flex items-start gap-3 p-4 transition hover:bg-subcanvas/50">
                     {r.cover_image_url && (
                       <span className="relative hidden h-[54px] w-24 shrink-0 overflow-hidden rounded-lg bg-subcanvas sm:block">
                         <Image src={r.cover_image_url} alt="" fill sizes="96px" className="object-cover" />
@@ -152,7 +156,7 @@ export function ReportsBrowser({ reports }: { reports: ReportCard[] }) {
                       )}
                     </span>
                     <span className="hidden shrink-0 items-center gap-1 self-center text-label-sm text-ink-soft sm:flex">
-                      <Newspaper className="h-3.5 w-3.5" /> 조회 {r.view_count}
+                      <Newspaper className="h-3.5 w-3.5" /> {en ? "views" : "조회"} {r.view_count}
                     </span>
                   </Link>
                 </li>

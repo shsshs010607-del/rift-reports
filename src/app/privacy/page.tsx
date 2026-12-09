@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { PageHeading } from "@/components/ui/page-heading";
 import { SITE } from "@/lib/constants";
+import { pageAlternates } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "개인정보처리방침", alternates: { canonical: "/privacy" } };
+export const metadata: Metadata = { title: "개인정보처리방침", alternates: pageAlternates("/privacy") };
 
 const UPDATED = "2026년 12월 1일";
 /** 운영자 연락처 — AdSense 심사·개인정보 문의가 실제로 닿는 주소. (심사 요건: 공개된 문의 수단) */

@@ -10,9 +10,12 @@ import { BAN_TAG } from "@/lib/cards/banned";
 import { fmtWon } from "@/lib/money";
 import { CardModal } from "@/components/cards/card-modal";
 import { LocalizedCard } from "@/components/cards/localized-card";
+import { useLang } from "@/lib/i18n/use-lang";
 
 const DOMAIN_LABEL = new Map(CARD_DOMAINS.map((d) => [d.slug, d.label]));
+const DOMAIN_LABEL_EN = new Map(CARD_DOMAINS.map((d) => [d.slug, d.en]));
 const TYPE_LABEL = new Map(CARD_TYPES.map((t) => [t.slug, t.label]));
+const TYPE_LABEL_EN = new Map(CARD_TYPES.map((t) => [t.slug, t.en]));
 
 /**
  * 카드 그리드 (클라이언트). 카드를 누르면 페이지 이동 없이 비교 모달을 연다.
@@ -21,10 +24,12 @@ const TYPE_LABEL = new Map(CARD_TYPES.map((t) => [t.slug, t.label]));
 export function CardGrid({
   cards,
   priceByNumber,
+  lang = "ko",
 }: {
   cards: Card[];
   /** "OGN-039" 형식 카드 번호 → 원화 시세. 없으면 가격 배지 생략. */
   priceByNumber?: Record<string, number>;
+  lang?: "ko" | "en";
 }) {
   const [index, setIndex] = useState<number | null>(null);
   const selected = index != null ? cards[index] : null;
@@ -43,7 +48,13 @@ export function CardGrid({
         {cards.map((card, i) => (
           // 전장(가로) 카드는 두 칸을 써서 카드 원본 비율 그대로 보여준다.
           <li key={card.id} className={card.orientation === "landscape" ? "col-span-2" : undefined}>
-            <CardTile card={card} onOpen={() => setIndex(i)} priceByNumber={priceByNumber} priority={i < 4} />
+            <CardTile
+              card={card}
+              onOpen={() => setIndex(i)}
+              priceByNumber={priceByNumber}
+              priority={i < 4}
+              lang={lang}
+            />
           </li>
         ))}
       </ul>
@@ -55,6 +66,7 @@ export function CardGrid({
           onNext={index < cards.length - 1 ? () => setIndex(index + 1) : undefined}
           position={`${index + 1} / ${cards.length}`}
           ownedQty={collection[selected.id] ?? 0}
+          initialLocale={lang}
           onOwnedChange={(cardId, qty) =>
             setCollection((prev) => ({ ...prev, [cardId]: qty }))
           }
@@ -69,14 +81,17 @@ function CardTile({
   onOpen,
   priceByNumber,
   priority,
+  lang,
 }: {
   card: Card;
   onOpen: () => void;
   priceByNumber?: Record<string, number>;
   /** 화면 맨 위 첫 줄 카드 — lazy 대신 즉시 로드해 빈 칸이 안 보이게 */
   priority?: boolean;
+  lang: "ko" | "en";
 }) {
-  const ko = resolveCardText(card, "ko");
+  const en = lang === "en";
+  const text = resolveCardText(card, lang);
   const variants = card.printings.length - 1;
   const accent = domainGradient(card.domains);
   const rarity = rarityStyle(card.rarity);
@@ -117,19 +132,19 @@ function CardTile({
         )}
         {variants > 0 && (
           <span className="absolute right-1.5 top-1.5 rounded-full bg-black/65 px-1.5 py-0.5 text-label-sm font-bold text-white">
-            +{variants} 종
+            +{variants} {en ? "art" : "종"}
           </span>
         )}
         {(card.rarity === "epic" || card.rarity === "rare") && (
           <span
             className={`absolute bottom-1.5 right-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide ${rarity.className}`}
           >
-            {rarity.label}
+            {en ? rarity.labelEn : rarity.label}
           </span>
         )}
         {card.subtypes.includes(BAN_TAG) && (
           <span className="absolute bottom-1.5 left-1.5 rounded bg-error px-1.5 py-0.5 text-[10px] font-black text-white">
-            밴
+            {en ? "Ban" : "밴"}
           </span>
         )}
       </div>
@@ -138,7 +153,7 @@ function CardTile({
         <span className="mt-0.5 flex shrink-0 gap-0.5">
           {card.domains.length === 0 && (
             <span className="grid h-5 w-5 place-items-center rounded-full bg-line text-[9px] font-bold text-white">
-              무
+              {en ? "N" : "무"}
             </span>
           )}
           {card.domains.map((slug) => (
@@ -146,8 +161,8 @@ function CardTile({
             <img
               key={slug}
               src={`/domains/${slug}.svg`}
-              alt={DOMAIN_LABEL.get(slug) ?? slug}
-              title={DOMAIN_LABEL.get(slug) ?? slug}
+              alt={(en ? DOMAIN_LABEL_EN : DOMAIN_LABEL).get(slug) ?? slug}
+              title={(en ? DOMAIN_LABEL_EN : DOMAIN_LABEL).get(slug) ?? slug}
               width={20}
               height={20}
               className="h-5 w-5 transition group-hover:scale-110"
@@ -157,7 +172,7 @@ function CardTile({
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline gap-1.5">
             <span className="truncate text-label-md font-bold text-ink transition group-hover:text-primary-strong">
-              {ko.name}
+              {text.name}
             </span>
             {price != null && (
               <span className="ml-auto shrink-0 text-label-sm font-bold text-primary-strong">
@@ -171,7 +186,7 @@ function CardTile({
               {num ?? card.setCode}
             </span>
             <span className="min-w-0 truncate">
-              {TYPE_LABEL.get(card.type) ?? card.type}
+              {(en ? TYPE_LABEL_EN : TYPE_LABEL).get(card.type) ?? card.type}
               {typeof card.power === "number" && ` · ⚔ ${card.power}`}
             </span>
           </span>

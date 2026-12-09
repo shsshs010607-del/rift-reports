@@ -7,7 +7,7 @@ const nextConfig = {
     "/api/cards": ["./data/cards.json", "./data/cards-ko.json"],
     // /cards 를 정적(ISR)으로 돌리면서, 재생성 시점에 런타임이 카드 스냅샷을 다시 읽는다.
     "/api/cards/data": ["./data/cards.json", "./data/cards-ko.json"],
-    "/deck-simulator": ["./data/cards.json", "./data/cards-ko.json"],
+    "/sim/deck": ["./data/cards.json", "./data/cards-ko.json"],
     "/rules": ["./data/cards.json", "./data/cards-ko.json"],
     "/trading": ["./data/cards-ko.json"],
     "/trading/cards/[printId]": ["./data/cards-ko.json"],
@@ -36,6 +36,46 @@ const nextConfig = {
       // 디스코드 프로필 사진
       { protocol: "https", hostname: "cdn.discordapp.com" },
     ],
+  },
+  /**
+   * 시뮬레이터 정적 페이지(`public/sim/*.html`)는 확장자 없는 주소로 연다.
+   * 예전 주소(/origins-sim.html 등)는 아래 redirects 가 /sim/* 로 permanent 리다이렉트한다.
+   */
+  async rewrites() {
+    return [
+      { source: "/sim/origins", destination: "/sim/origins.html" },
+      { source: "/sim/spiritforged", destination: "/sim/spiritforged.html" },
+      { source: "/sim/promo", destination: "/sim/promo.html" },
+      { source: "/sim/mbti", destination: "/sim/mbti.html" },
+      /*
+       * 영어판 정적 시뮬레이터 — 같은 HTML 을 그대로 서빙하고, 페이지 안 `/sim/i18n.js` 가
+       * 경로(/en/…)를 보고 영어 UI·카드명으로 바꾼다. (page.tsx 를 만들면 리라이트보다
+       * 파일 라우트가 먼저 잡혀 이 규칙이 가려지므로 여기서만 처리한다.)
+       */
+      { source: "/en/sim/origins", destination: "/sim/origins.html" },
+      { source: "/en/sim/spiritforged", destination: "/sim/spiritforged.html" },
+      { source: "/en/sim/promo", destination: "/sim/promo.html" },
+      { source: "/en/sim/mbti", destination: "/sim/mbti.html" },
+    ];
+  },
+  /**
+   * 예전 시뮬레이터 주소 → /sim/* 로 permanent 리다이렉트 (검색·북마크에 남은 링크 호환).
+   * 덱 시뮬레이터(/deck-simulator)는 src/app/deck-simulator/page.tsx 가 맡는다.
+   * (그쪽은 ?d= 덱 코드를 쿼리째 넘겨야 해서 페이지에서 처리한다.)
+   */
+  async redirects() {
+    return [
+      { source: "/origins-sim.html", destination: "/sim/origins", permanent: true },
+      { source: "/spiritforged-sim.html", destination: "/sim/spiritforged", permanent: true },
+      { source: "/nexus-promo-sim.html", destination: "/sim/promo", permanent: true },
+      { source: "/mbti.html", destination: "/sim/mbti", permanent: true },
+      // 정적 파일 경로 자체(…/sim/origins.html)도 한 주소로 모은다 — 같은 화면이 두 URL 로
+      // 색인되는 걸 막는다. 리라이트 목적지는 내부에서 바로 서빙되므로 영향을 받지 않는다.
+      { source: "/sim/origins.html", destination: "/sim/origins", permanent: true },
+      { source: "/sim/spiritforged.html", destination: "/sim/spiritforged", permanent: true },
+      { source: "/sim/promo.html", destination: "/sim/promo", permanent: true },
+      { source: "/sim/mbti.html", destination: "/sim/mbti", permanent: true },
+    ];
   },
   // 기본 보안 헤더. CSP 는 AdSense/폰트/OAuth 조합을 실제 배포에서 검증 없이
   // 강하게 걸면 광고·폰트가 조용히 깨질 위험이 있어 별도 작업으로 남겨둠.

@@ -1,4 +1,4 @@
-// Builds public/nexus-promo-cards.json — the card pool for public/nexus-promo-sim.html.
+// Builds public/nexus-promo-cards.json — the card pool for public/sim/promo.html.
 //
 // Nexus Night is Riot's weekly casual store event; attendees earn a 3-card promo pack drawn
 // from a fixed pool (not a purchased booster, so no box/carton tiers here).

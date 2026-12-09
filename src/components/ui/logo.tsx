@@ -28,7 +28,7 @@ export function LogoMark({ className }: { className?: string }) {
     >
       <Image
         src={LOGO_SRC}
-        alt="리바지지 RIBA.GG"
+        alt="RIBA.GG"
         width={240}
         height={148}
         priority

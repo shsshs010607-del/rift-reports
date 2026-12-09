@@ -7,6 +7,7 @@ import { X, SlidersHorizontal, ChevronDown, Circle } from "lucide-react";
 import { CARD_DOMAINS, CARD_RARITIES, CARD_SETS, CARD_TYPES } from "@/lib/constants";
 import type { CardFacets } from "@/lib/cards/query";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/lib/i18n/use-lang";
 
 const LABELS: Record<string, Record<string, string>> = {
   domain: { ...Object.fromEntries(CARD_DOMAINS.map((d) => [d.slug, d.label])), neutral: "무색" },
@@ -14,12 +15,25 @@ const LABELS: Record<string, Record<string, string>> = {
   setCode: Object.fromEntries(CARD_SETS.map((s) => [s.code, s.code])),
   rarity: Object.fromEntries(CARD_RARITIES.map((r) => [r.slug, r.label])),
 };
+const LABELS_EN: Record<string, Record<string, string>> = {
+  domain: { ...Object.fromEntries(CARD_DOMAINS.map((d) => [d.slug, d.en])), neutral: "Colorless" },
+  type: Object.fromEntries(CARD_TYPES.map((t) => [t.slug, t.en])),
+  setCode: Object.fromEntries(CARD_SETS.map((s) => [s.code, s.code])),
+  rarity: Object.fromEntries(CARD_RARITIES.map((r) => [r.slug, r.en])),
+};
 const KEY_LABEL: Record<string, string> = {
   domain: "영역",
   type: "유형",
   setCode: "확장팩",
   rarity: "희귀도",
   cost: "코스트",
+};
+const KEY_LABEL_EN: Record<string, string> = {
+  domain: "Domain",
+  type: "Type",
+  setCode: "Set",
+  rarity: "Rarity",
+  cost: "Cost",
 };
 const COSTS = ["0", "1", "2", "3", "4", "5", "6", "7"];
 
@@ -55,6 +69,10 @@ const SET_STYLE: Record<string, { on: string; off: string }> = {
  */
 export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | null; search?: string }) {
   const router = useRouter();
+  const lang = useLang();
+  const en = lang === "en";
+  const basePath = en ? "/en/cards" : "/cards";
+  const T = (ko: string, english: string) => (en ? english : ko);
   const params = useMemo(() => new URLSearchParams(search), [search]);
   const rarityActive = Boolean(params.get("rarity"));
   const [adv, setAdv] = useState(false);
@@ -65,7 +83,7 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
     next.delete("page");
     const qs = next.toString();
     startTransition(() => {
-      router.push(qs ? `/cards?${qs}` : "/cards", { scroll: false });
+      router.push(qs ? `${basePath}?${qs}` : basePath, { scroll: false });
     });
   };
 
@@ -113,7 +131,7 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
       <div className="flex items-center justify-between">
         <p className="flex items-center gap-2 text-label-lg font-bold text-ink">
           <SlidersHorizontal className="h-4 w-4 text-primary" />
-          카드 찾기
+          {T("카드 찾기", "Card filters")}
           {activeChips.length > 0 && (
             <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-black text-white">
               {activeChips.length}
@@ -123,7 +141,8 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
         <div className="flex items-center gap-2.5">
           {facets && (
             <span className="text-label-sm font-bold text-ink-soft">
-              <span className="text-primary-strong">{facets.total.toLocaleString()}</span>장 일치
+              <span className="text-primary-strong">{facets.total.toLocaleString()}</span>
+              {T("장 일치", " cards")}
             </span>
           )}
           {activeChips.length > 0 && (
@@ -132,7 +151,7 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
               onClick={clearAll}
               className="text-label-sm font-bold text-ink-soft transition hover:text-error"
             >
-              전체 해제
+              {T("전체 해제", "Clear all")}
             </button>
           )}
         </div>
@@ -141,8 +160,10 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
       {/* 확장팩 — 핵심 필터. 접지 않고 항상 맨 위에 크게. */}
       <section className="mt-4">
         <div className="mb-1.5 flex items-baseline gap-2">
-          <p className="text-label-md font-bold text-ink">확장팩</p>
-          <p className="text-[11px] font-semibold text-ink-soft">세트를 먼저 고르면 훨씬 빨라요</p>
+          <p className="text-label-md font-bold text-ink">{T("확장팩", "Set")}</p>
+          <p className="text-[11px] font-semibold text-ink-soft">
+            {T("세트를 먼저 고르면 훨씬 빨라요", "Pick a set first to narrow it down")}
+          </p>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <button
@@ -156,9 +177,9 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
                 : "border-line bg-card text-ink hover:border-ink/40",
             )}
           >
-            <span className="text-body-md font-black leading-none">전체</span>
+            <span className="text-body-md font-black leading-none">{T("전체", "All")}</span>
             <span className="text-[11px] font-semibold opacity-70">
-              {facets ? `${facets.total.toLocaleString()}장` : "모든 세트"}
+              {facets ? `${facets.total.toLocaleString()}${T("장", " cards")}` : T("모든 세트", "All sets")}
             </span>
           </button>
           {CARD_SETS.map((s) => {
@@ -188,7 +209,7 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
                   )}
                 </span>
                 <span className={cn("truncate text-[11px] font-semibold", on ? "opacity-85" : "text-ink-soft")}>
-                  {s.label}
+                  {en ? s.name : s.label}
                 </span>
               </button>
             );
@@ -200,7 +221,7 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
       {activeChips.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {activeChips.map(({ key: k, value: v }) => {
-            const label = k === "cost" ? v : (LABELS[k]?.[v] ?? v);
+            const label = k === "cost" ? v : ((en ? LABELS_EN[k] : LABELS[k])?.[v] ?? v);
             return (
               <button
                 key={`${k}:${v}`}
@@ -208,7 +229,7 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
                 onClick={() => (k === "setCode" ? pickSet("") : toggle(k, v))}
                 className="inline-flex items-center gap-1 rounded-full bg-primary/12 px-2.5 py-1.5 text-label-sm font-bold text-primary-strong transition hover:bg-primary/20"
               >
-                {KEY_LABEL[k] ?? k} · {label}
+                {(en ? KEY_LABEL_EN[k] : KEY_LABEL[k]) ?? k} · {label}
                 <X className="h-3 w-3" />
               </button>
             );
@@ -222,7 +243,9 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
         onClick={() => setOpenMobile((v) => !v)}
         className="mt-3 flex w-full items-center justify-between border-t border-line/60 pt-3 text-label-sm font-bold text-ink-soft transition hover:text-ink xl:pointer-events-none xl:hidden"
       >
-        <span>영역 · 코스트 · 유형 필터 {openMobile ? "접기" : "열기"}</span>
+        <span>
+          {T("영역 · 코스트 · 유형 필터", "Domain · cost · type filters")} {openMobile ? T("접기", "hide") : T("열기", "show")}
+        </span>
         <ChevronDown className={cn("h-4 w-4 text-ink-soft transition", openMobile && "rotate-180")} />
       </button>
 
@@ -230,7 +253,7 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
           {/* 영역 — 색 스와치 + 개수 */}
           <section>
             <p className="mb-2 text-label-sm font-bold uppercase tracking-wide text-ink-soft">
-              영역
+              {T("영역", "Domain")}
             </p>
             <div className="flex flex-wrap gap-2">
               {CARD_DOMAINS.map((d) => {
@@ -269,7 +292,7 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
                         on ? "text-primary-strong" : "text-ink-soft",
                       )}
                     >
-                      {d.label}
+                      {en ? d.en : d.label}
                       {n != null && <span className="ml-0.5 font-normal text-ink-soft/70">{n}</span>}
                     </span>
                   </button>
@@ -310,7 +333,7 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
                         on ? "text-primary-strong" : "text-ink-soft",
                       )}
                     >
-                      무색
+                      {T("무색", "Colorless")}
                       {n != null && <span className="ml-0.5 font-normal text-ink-soft/70">{n}</span>}
                     </span>
                   </button>
@@ -322,7 +345,8 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
           {/* 코스트 — 미니 곡선 그래프 */}
           <section>
             <p className="mb-2 text-label-sm font-bold uppercase tracking-wide text-ink-soft">
-              코스트(에너지){facets && <span className="ml-1.5 font-normal normal-case">· 곡선</span>}
+              {T("코스트(에너지)", "Cost (energy)")}
+              {facets && <span className="ml-1.5 font-normal normal-case">{T("· 곡선", "· curve")}</span>}
             </p>
             <div className="flex items-end gap-1.5">
               {COSTS.map((c) => {
@@ -337,7 +361,7 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
                     onClick={() => toggle("cost", c)}
                     aria-pressed={on}
                     disabled={empty}
-                    title={facets ? `코스트 ${c} · ${n}장` : `코스트 ${c}`}
+                    title={facets ? `${T("코스트", "Cost")} ${c} · ${n}` : `${T("코스트", "Cost")} ${c}`}
                     className={cn(
                       "flex flex-1 flex-col items-center gap-1 rounded-lg pt-1 transition",
                       empty ? "cursor-not-allowed opacity-35" : "hover:bg-subcanvas/70",
@@ -374,8 +398,8 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
           </section>
 
           <PillGroup
-            title="카드 타입"
-            items={CARD_TYPES.map((t) => ({ key: t.slug, label: t.label }))}
+            title={T("카드 타입", "Card type")}
+            items={CARD_TYPES.map((t) => ({ key: t.slug, label: en ? t.en : t.label }))}
             isOn={(k) => active("type", k)}
             onPick={(k) => toggle("type", k)}
             counts={facets?.type}
@@ -391,8 +415,8 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
               <ChevronDown
                 className={cn("h-4 w-4 transition", (adv || rarityActive) && "rotate-180")}
               />
-              보조 필터
-              <span className="ml-1 text-label-sm font-semibold text-ink-soft/70">희귀도</span>
+              {T("보조 필터", "More filters")}
+              <span className="ml-1 text-label-sm font-semibold text-ink-soft/70">{T("희귀도", "Rarity")}</span>
               {rarityActive && (
                 <span className="grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-black text-white">
                   ●
@@ -403,8 +427,8 @@ export function CardFilterBar({ facets, search = "" }: { facets?: CardFacets | n
             {(adv || rarityActive) && (
               <div className="mt-3 flex flex-col gap-4">
                 <PillGroup
-                  title="희귀도"
-                  items={CARD_RARITIES.map((r) => ({ key: r.slug, label: r.label }))}
+                  title={T("희귀도", "Rarity")}
+                  items={CARD_RARITIES.map((r) => ({ key: r.slug, label: en ? r.en : r.label }))}
                   isOn={(k) => active("rarity", k)}
                   onPick={(k) => toggle("rarity", k)}
                   counts={facets?.rarity}

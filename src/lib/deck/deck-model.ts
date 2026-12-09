@@ -174,28 +174,36 @@ export function signatureCount(rd: ResolvedDeck): number {
 export interface DeckIssue {
   level: "error" | "warn";
   message: string;
+  /** 영문 메시지 (/en 덱 빌더). */
+  messageEn: string;
 }
 
 export function validateDeck(rd: ResolvedDeck): DeckIssue[] {
   const issues: DeckIssue[] = [];
   const c = zoneCounts(rd);
 
-  if (!rd.legend) issues.push({ level: "warn", message: "전설을 선택하세요." });
-  if (!rd.champion) issues.push({ level: "warn", message: "선발 챔피언을 선택하세요." });
+  const enName = (c: Card) => c.localization.en.name;
+  if (!rd.legend)
+    issues.push({ level: "warn", message: "전설을 선택하세요.", messageEn: "Choose a legend." });
+  if (!rd.champion)
+    issues.push({ level: "warn", message: "선발 챔피언을 선택하세요.", messageEn: "Choose a chosen champion." });
   if (c.main !== DECK_RULES.mainMin)
     issues.push({
       level: c.main === 0 ? "warn" : "error",
       message: `주 덱은 정확히 ${DECK_RULES.mainMin}장이어야 합니다 (현재 ${c.main}장).`,
+      messageEn: `The main deck must be exactly ${DECK_RULES.mainMin} cards (now ${c.main}).`,
     });
   if (c.rune !== DECK_RULES.runeCount)
     issues.push({
       level: c.rune === 0 ? "warn" : "error",
       message: `룬은 정확히 ${DECK_RULES.runeCount}장이어야 합니다 (현재 ${c.rune}장).`,
+      messageEn: `Runes must be exactly ${DECK_RULES.runeCount} cards (now ${c.rune}).`,
     });
   if (c.battlefield !== DECK_RULES.battlefieldCount)
     issues.push({
       level: c.battlefield === 0 ? "warn" : "error",
       message: `전장은 ${DECK_RULES.battlefieldCount}장이어야 합니다 (현재 ${c.battlefield}장).`,
+      messageEn: `The deck needs ${DECK_RULES.battlefieldCount} battlefields (now ${c.battlefield}).`,
     });
 
   // 사이드덱 — 0~10장 자유(정확한 장수 제한 없음), 주 덱과 같은 종류의 카드만.
@@ -204,12 +212,14 @@ export function validateDeck(rd: ResolvedDeck): DeckIssue[] {
     issues.push({
       level: "error",
       message: `사이드덱은 최대 ${DECK_RULES.sideCount}장까지입니다 (현재 ${sideN}장).`,
+      messageEn: `The side deck allows at most ${DECK_RULES.sideCount} cards (now ${sideN}).`,
     });
   for (const e of rd.side)
     if (!SIDE_TYPES.includes(e.card.type) || e.card.supertype === "token")
       issues.push({
         level: "error",
         message: `"${e.card.name}" 은(는) 사이드덱에 넣을 수 없는 카드입니다.`,
+        messageEn: `"${enName(e.card)}" cannot go in the side deck.`,
       });
 
   // 이름당 최대 3장 — 부제가 다르면 다른 카드. 선발 챔피언 슬롯·사이드덱도 합산.
@@ -222,6 +232,7 @@ export function validateDeck(rd: ResolvedDeck): DeckIssue[] {
       issues.push({
         level: "error",
         message: `"${name}" ${total}장 (리더 포함) — 이름당 최대 ${DECK_RULES.maxCopies}장.`,
+        messageEn: `"${name}" ×${total} (including champion) — at most ${DECK_RULES.maxCopies} of a name.`,
       });
   }
 
@@ -231,19 +242,25 @@ export function validateDeck(rd: ResolvedDeck): DeckIssue[] {
     issues.push({
       level: "error",
       message: `시그니처 카드는 이름과 무관하게 총 ${DECK_RULES.maxCopies}장까지 (현재 ${sigTotal}장).`,
+      messageEn: `Signature cards are limited to ${DECK_RULES.maxCopies} in total regardless of name (now ${sigTotal}).`,
     });
   for (const e of [...rd.sections.main, ...rd.side])
     if (!matchesSignatureLegend(rd, e.card))
       issues.push({
         level: "error",
         message: `"${e.card.name}" 은(는) 전설(${rd.legend?.name ?? "미정"})의 챔피언 태그와 다른 시그니처입니다.`,
+        messageEn: `"${enName(e.card)}" is a signature that does not share the legend's (${rd.legend ? enName(rd.legend) : "none"}) champion tag.`,
       });
 
   // 토큰 — 카드 효과로만 생기는 카드라 덱 구성에 넣을 수 없다.
   for (const zone of ["battlefield", "rune", "main"] as const)
     for (const e of rd.sections[zone])
       if (e.card.supertype === "token")
-        issues.push({ level: "error", message: `"${e.card.name}" 은(는) 토큰 카드라 덱에 넣을 수 없습니다.` });
+        issues.push({
+          level: "error",
+          message: `"${e.card.name}" 은(는) 토큰 카드라 덱에 넣을 수 없습니다.`,
+          messageEn: `"${enName(e.card)}" is a token and cannot go in a deck.`,
+        });
 
   if (rd.legend || rd.champion) {
     const all: Card[] = [
@@ -255,13 +272,18 @@ export function validateDeck(rd: ResolvedDeck): DeckIssue[] {
     ];
     for (const card of all)
       if (!matchesIdentity(rd, card))
-        issues.push({ level: "error", message: `"${card.name}" 은(는) 덱 색이 아닙니다.` });
+        issues.push({
+          level: "error",
+          message: `"${card.name}" 은(는) 덱 색이 아닙니다.`,
+          messageEn: `"${enName(card)}" is outside this deck's colours.`,
+        });
   }
 
   if (rd.champion && rd.legend && !matchesLegendChampion(rd, rd.champion))
     issues.push({
       level: "error",
       message: `선발 챔피언은 전설(${rd.legend.name})와 같은 챔피언이어야 합니다.`,
+      messageEn: `The chosen champion must be the same champion as the legend (${enName(rd.legend)}).`,
     });
   // 주 덱의 다른 챔피언 유닛은 색만 맞으면 허용 (위 색 검증에서 이미 처리됨).
 

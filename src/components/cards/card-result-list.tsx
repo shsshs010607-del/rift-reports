@@ -16,6 +16,7 @@ export function CardResultList({
   perPage,
   hrefFor,
   priceByNumber,
+  lang = "ko",
 }: {
   /** 현재 페이지에 그릴 카드 */
   cards: Card[];
@@ -26,12 +27,18 @@ export function CardResultList({
   hrefFor: (page: number) => string;
   /** "OGN-039" 형식 카드 번호 → 원화 시세. 없으면 가격 배지 생략. */
   priceByNumber?: Record<string, number>;
+  lang?: "ko" | "en";
 }) {
+  const en = lang === "en";
   if (total === 0) {
     return (
       <div className="rounded-2xl border-2 border-dashed border-line bg-subcanvas/40 p-10 text-center">
-        <p className="font-display text-title-md text-ink">검색 결과가 없습니다</p>
-        <p className="mt-1 text-body-sm text-ink-soft">조건을 바꾸거나 필터를 지워 보세요.</p>
+        <p className="font-display text-title-md text-ink">
+          {en ? "No cards found" : "검색 결과가 없습니다"}
+        </p>
+        <p className="mt-1 text-body-sm text-ink-soft">
+          {en ? "Try a different search or clear the filters." : "조건을 바꾸거나 필터를 지워 보세요."}
+        </p>
       </div>
     );
   }
@@ -41,9 +48,10 @@ export function CardResultList({
   return (
     <>
       <p className="mb-3 text-body-sm text-ink-soft">
-        총 {total.toLocaleString("ko-KR")}장{pages > 1 && ` · ${page}/${pages} 페이지`}
+        {en ? `${total.toLocaleString("en-US")} cards` : `총 ${total.toLocaleString("ko-KR")}장`}
+        {pages > 1 && (en ? ` · page ${page}/${pages}` : ` · ${page}/${pages} 페이지`)}
       </p>
-      <CardGrid cards={cards} priceByNumber={priceByNumber} />
+      <CardGrid cards={cards} priceByNumber={priceByNumber} lang={lang} />
       <Pagination page={page} total={total} perPage={perPage} hrefFor={hrefFor} />
     </>
   );

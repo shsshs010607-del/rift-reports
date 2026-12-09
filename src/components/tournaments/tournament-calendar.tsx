@@ -12,11 +12,13 @@ import {
   eventTypeOf,
 } from "@/components/tournaments/tournament-card";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/lib/i18n/use-lang";
 
 /** 오리진 스토어 예선 — 공식 경쟁 대회 상위 라운드로 이어지는 예선이라 다른 이벤트보다 눈에 띄게 강조한다. */
 const isOriginQualifier = (t: Tournament) => eventTypeOf(t) === "오리진 스토어 예선";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+const WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const ymd = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 const ymdKst = (iso: string) => {
   const k = kstYmd(iso);
@@ -28,6 +30,8 @@ const fmtRange = (t: Tournament) => fmtKstMonthDayTime(t.starts_at);
 export function TournamentCalendar({ tournaments }: { tournaments: Tournament[] }) {
   const today = new Date();
   const [cursor, setCursor] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
+  const lang = useLang();
+  const en = lang === "en";
   const [selected, setSelected] = useState<string | null>(null);
 
   const byDay = useMemo(() => {
@@ -54,7 +58,10 @@ export function TournamentCalendar({ tournaments }: { tournaments: Tournament[] 
     });
   }, [cursor]);
 
-  const monthLabel = cursor.toLocaleDateString("ko-KR", { year: "numeric", month: "long" });
+  const monthLabel = cursor.toLocaleDateString(en ? "en-US" : "ko-KR", {
+    year: "numeric",
+    month: "long",
+  });
   const inMonth = (d: Date) => d.getMonth() === cursor.getMonth();
 
   const monthEvents = useMemo(
@@ -99,7 +106,7 @@ export function TournamentCalendar({ tournaments }: { tournaments: Tournament[] 
       </div>
 
       <div className="grid grid-cols-7 border-b border-line/40 text-center text-label-sm text-ink-soft">
-        {WEEKDAYS.map((w, i) => (
+        {(en ? WEEKDAYS_EN : WEEKDAYS).map((w, i) => (
           <div key={w} className={cn("py-1.5", i === 0 && "text-error", i === 6 && "text-primary-strong")}>
             {w}
           </div>
@@ -187,7 +194,8 @@ export function TournamentCalendar({ tournaments }: { tournaments: Tournament[] 
                       originQualifier ? "text-amber-700 dark:text-amber-300" : "text-primary-strong",
                     )}
                   >
-                    {kstYmd(t.starts_at).m}월
+                    {kstYmd(t.starts_at).m}
+                    {en ? "" : "월"}
                   </span>
                   <span className="font-display text-title-md font-black leading-none text-ink">
                     {kstYmd(t.starts_at).d}
@@ -206,7 +214,7 @@ export function TournamentCalendar({ tournaments }: { tournaments: Tournament[] 
                     {originQualifier && (
                       <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">
                         <Star className="h-2.5 w-2.5 fill-current" />
-                        오리진 스토어 예선
+                        {en ? "Origins Store Qualifier" : "오리진 스토어 예선"}
                       </span>
                     )}
                     <span className="truncate text-body-md font-bold text-ink">{t.name}</span>
@@ -215,11 +223,12 @@ export function TournamentCalendar({ tournaments }: { tournaments: Tournament[] 
                   <p className="mt-0.5 flex items-center gap-1 text-body-sm text-ink-soft">
                     {t.is_online ? (
                       <>
-                        <Globe className="h-3.5 w-3.5" /> 온라인
+                        <Globe className="h-3.5 w-3.5" /> {en ? "Online" : "온라인"}
                       </>
                     ) : (
                       <>
-                        <MapPin className="h-3.5 w-3.5" /> {t.location ?? "장소 미정"}
+                        <MapPin className="h-3.5 w-3.5" />{" "}
+                        {t.location ?? (en ? "TBA" : "장소 미정")}
                       </>
                     )}
                   </p>

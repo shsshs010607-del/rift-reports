@@ -24,6 +24,7 @@ import { deleteMetaDeck } from "@/app/admin/actions";
 import { saveDeck } from "@/lib/actions/decks";
 import { useIsStaff } from "@/lib/use-is-staff";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/lib/i18n/use-lang";
 
 const SET_LABEL = Object.fromEntries(CARD_SETS.map((s) => [s.code, s.label]));
 
@@ -43,6 +44,9 @@ export function MetaDeckBrowser({
   cardIndex: DeckCardIndex;
 }) {
   const isStaff = useIsStaff();
+  const lang = useLang();
+  const en = lang === "en";
+  const T = (ko: string, english: string) => (en ? english : ko);
   const [list, setList] = useState(decks);
 
   const legends = useMemo(() => {
@@ -92,7 +96,7 @@ export function MetaDeckBrowser({
   const tourneyCount = list.filter((d) => d.is_tournament).length;
 
   const onDelete = (deck: MetaDeckView) => {
-    if (!confirm(`메타 덱 "${deck.name}" 을(를) 삭제할까요?`)) return;
+    if (!confirm(en ? `Delete the meta deck "${deck.name}"?` : `메타 덱 "${deck.name}" 을(를) 삭제할까요?`)) return;
     startDelete(async () => {
       const res = await deleteMetaDeck(deck.id);
       if (res.error) setErr(res.error);
@@ -119,14 +123,22 @@ export function MetaDeckBrowser({
             )}
           >
             <Trophy className="h-3.5 w-3.5" />
-            대회 덱만 ({tourneyCount})
+            {T("대회 덱만", "Tournament decks")} ({tourneyCount})
           </button>
           <span className="text-label-sm text-ink-soft">
-            총 <b className="text-ink">{shown.length}</b>덱 · 현행 룰(밴 반영)
+            {en ? (
+              <>
+                <b className="text-ink">{shown.length}</b> decks · current rules (bans applied)
+              </>
+            ) : (
+              <>
+                총 <b className="text-ink">{shown.length}</b>덱 · 현행 룰(밴 반영)
+              </>
+            )}
           </span>
           {isStaff && (
             <span className="rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-bold text-primary-strong">
-              운영진 · 카드에서 삭제 가능
+              {T("운영진 · 카드에서 삭제 가능", "Staff · delete from card")}
             </span>
           )}
         </div>
@@ -134,13 +146,13 @@ export function MetaDeckBrowser({
 
         {/* 확장팩 탭 */}
         {setCounts.length > 1 && (
-          <FilterRow label="확장팩">
+          <FilterRow label={T("확장팩", "Set")}>
             <LegendChip on={set === null} onClick={() => setSet(null)}>
-              전체
+              {T("전체", "All")}
             </LegendChip>
             {setCounts.map(([code, n]) => (
               <LegendChip key={code} on={set === code} onClick={() => setSet(set === code ? null : code)}>
-                {code} {SET_LABEL[code] ?? ""} {n}
+                {code} {en ? (CARD_SETS.find((x) => x.code === code)?.name ?? "") : (SET_LABEL[code] ?? "")} {n}
               </LegendChip>
             ))}
           </FilterRow>
@@ -148,9 +160,9 @@ export function MetaDeckBrowser({
 
         {/* 레전드 탭 */}
         {legends.length > 1 && (
-          <FilterRow label="레전드">
+          <FilterRow label={T("레전드", "Legend")}>
             <LegendChip on={legend === null} onClick={() => setLegend(null)}>
-              전체 {list.length}
+              {T("전체", "All")} {list.length}
             </LegendChip>
             {legends.map(([name, n]) => (
               <LegendChip
@@ -166,7 +178,9 @@ export function MetaDeckBrowser({
       </div>
 
       {shown.length === 0 ? (
-        <p className="py-14 text-center text-body-sm text-ink-soft">해당하는 덱이 없습니다.</p>
+        <p className="py-14 text-center text-body-sm text-ink-soft">
+          {T("해당하는 덱이 없습니다.", "No decks match these filters.")}
+        </p>
       ) : (
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           {shown.map((d, i) => (
@@ -248,6 +262,9 @@ function DeckCard({
   onDelete?: () => void;
   deleting?: boolean;
 }) {
+  const lang = useLang();
+  const en = lang === "en";
+  const T = (ko: string, english: string) => (en ? english : ko);
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -314,7 +331,7 @@ function DeckCard({
             {showTourneyBadge && deck.is_tournament && (
               <span className="mt-0.5 inline-flex shrink-0 items-center gap-0.5 rounded bg-amber-500/15 px-1 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
                 <Trophy className="h-2.5 w-2.5" />
-                대회
+                {T("대회", "Event")}
               </span>
             )}
             <h3 className="line-clamp-2 text-body-md font-bold leading-snug text-ink">{deck.name}</h3>
@@ -357,8 +374,10 @@ function DeckCard({
         >
           <span className="truncate">
             {parsed
-              ? `덱 구성 · 주 덱 ${mainCount}장${parsed.side.length ? ` · 사이드 ${parsed.side.reduce((n, e) => n + e.qty, 0)}장` : ""}`
-              : "덱 구성"}
+              ? en
+                ? `Deck · main ${mainCount}${parsed.side.length ? ` · side ${parsed.side.reduce((n, e) => n + e.qty, 0)}` : ""}`
+                : `덱 구성 · 주 덱 ${mainCount}장${parsed.side.length ? ` · 사이드 ${parsed.side.reduce((n, e) => n + e.qty, 0)}장` : ""}`
+              : T("덱 구성", "Deck list")}
           </span>
           <ChevronDown className={cn("h-4 w-4 shrink-0 transition", open && "rotate-180")} />
         </button>
@@ -368,12 +387,12 @@ function DeckCard({
             <div className="flex flex-wrap gap-x-3 gap-y-1">
               {parsed.legendRef && (
                 <span>
-                  <b className="text-ink">전설</b> {nameOf(parsed.legendRef)}
+                  <b className="text-ink">{T("전설", "Legend")}</b> {nameOf(parsed.legendRef)}
                 </span>
               )}
               {parsed.championRef && (
                 <span>
-                  <b className="text-ink">챔피언</b> {nameOf(parsed.championRef)}
+                  <b className="text-ink">{T("챔피언", "Champion")}</b> {nameOf(parsed.championRef)}
                 </span>
               )}
             </div>
@@ -387,7 +406,7 @@ function DeckCard({
             </ul>
             {parsed.side.length > 0 && (
               <div>
-                <p className="font-bold text-ink">사이드덱</p>
+                <p className="font-bold text-ink">{T("사이드덱", "Side deck")}</p>
                 <ul className="grid grid-cols-2 gap-x-3 gap-y-0.5 sm:grid-cols-3">
                   {parsed.side.map((e) => (
                     <li key={e.ref} className="truncate">
@@ -405,16 +424,16 @@ function DeckCard({
       {/* 액션 */}
       <div className="mt-auto flex items-center gap-1.5 border-t border-line/60 p-2.5">
         <Link
-          href={`/deck-simulator?d=${encodeURIComponent(deck.deck_code)}`}
+          href={`${en ? "/en" : ""}/sim/deck?d=${encodeURIComponent(deck.deck_code)}`}
           className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-3 py-2 text-label-sm font-bold text-white transition hover:bg-primary-container"
         >
-          덱 열기 <ArrowRight className="h-3.5 w-3.5" />
+          {T("덱 열기", "Open deck")} <ArrowRight className="h-3.5 w-3.5" />
         </Link>
         <button
           type="button"
           onClick={copy}
-          title="덱 코드 복사"
-          aria-label="덱 코드 복사"
+          title={T("덱 코드 복사", "Copy deck code")}
+          aria-label={T("덱 코드 복사", "Copy deck code")}
           className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line text-ink-soft transition hover:border-primary/40 hover:text-ink"
         >
           {copied ? <Check className="h-4 w-4 text-emerald" /> : <Copy className="h-4 w-4" />}
@@ -423,8 +442,8 @@ function DeckCard({
           type="button"
           onClick={save}
           disabled={saving}
-          title="내 덱에 저장"
-          aria-label="내 덱에 저장"
+          title={T("내 덱에 저장", "Save to my decks")}
+          aria-label={T("내 덱에 저장", "Save to my decks")}
           className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line text-ink-soft transition hover:border-primary/40 hover:text-ink disabled:opacity-50"
         >
           {saving ? (
@@ -440,8 +459,8 @@ function DeckCard({
             type="button"
             onClick={onDelete}
             disabled={deleting}
-            title="메타 덱 삭제 (운영진)"
-            aria-label="메타 덱 삭제"
+            title={T("메타 덱 삭제 (운영진)", "Delete meta deck (staff)")}
+            aria-label={T("메타 덱 삭제", "Delete meta deck")}
             className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line text-ink-soft transition hover:border-error/50 hover:bg-error/10 hover:text-error disabled:opacity-40"
           >
             <Trash2 className="h-4 w-4" />

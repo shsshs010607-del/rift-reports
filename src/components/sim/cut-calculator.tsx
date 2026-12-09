@@ -1,0 +1,991 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Calculator, Info, Play, RefreshCw, ShieldCheck, TrendingUp, Users } from "lucide-react";
+
+import { CutSimulation, type CutCalcInput, type CutCalcResult } from "@/lib/sim/swiss-cut";
+import { useLang } from "@/lib/i18n/use-lang";
+import { cn } from "@/lib/utils";
+
+/* ─────────────────────────── 문구 ─────────────────────────── */
+
+const STR = {
+  ko: {
+    kicker: "스위스 토너먼트 도구",
+    title: "스위스 컷 계산기",
+    lead:
+      "참가자 수·라운드·컷 인원·내 전적을 넣으면 남은 라운드에서 컷에 들 확률을 몬테카를로로 계산합니다. 리프트바운드 공식 승점(승 3 · 무 1 · 패 0)과 OMW% 타이브레이커를 반영합니다.",
+    inputs: "입력",
+    players: "참가자 수",
+    playersHint: "총 참가 인원",
+    rounds: "스위스 라운드",
+    roundsHint: "총 라운드 수",
+    suggested: "추천 라운드",
+    cut: "컷 인원",
+    cutHint: "상위 몇 명까지 진출",
+    cutCustom: "직접 입력",
+    myRecord: "내 현재 전적",
+    wins: "승",
+    losses: "패",
+    draws: "무",
+    winRate: "남은 라운드 매치 승률",
+    drawRate: "매치 무승부 확률",
+    idRate: "최종 라운드 ID 비율",
+    idRateHint: "컷 안쪽 두 선수가 서로 ID 할 확률",
+    iIdLast: "나는 최종 라운드에 ID 한다",
+    myOmw: "내 OMW% (선택)",
+    myOmwHint: "비우면 같은 승점대 평균으로 추정",
+    myOmwPlaceholder: "예: 64.6",
+    run: "계산하기",
+    running: "계산 중",
+    simulations: "시뮬레이션",
+    times: "회",
+    resultTitle: "결과",
+    cutProbability: "컷 진출 확률",
+    cutProbabilityHint: "입력한 조건에서 상위 {cut}명에 들 확률",
+    expectedPoints: "예상 최종 승점",
+    expectedRank: "예상 최종 순위",
+    medianRank: "중간값 {rank}위 (10~90%: {p10}~{p90}위)",
+    cutLine: "컷 승점 (버블)",
+    cutLineHint: "컷 마지막 자리의 승점 — 보통 {mode}점, 10~90% {p10}~{p90}점",
+    safeLine: "사실상 확정 승점",
+    safeLineHint: "{pts}점 이상이면 99% 이상 진출 (최대 관측 탈락 {strict}점)",
+    recordHint: "무승부 없이 끝났을 때의 전적 기준",
+    outcomeTitle: "남은 라운드 성적별 컷 확률",
+    outcomeLead: "남은 {n}라운드에서 어떤 성적이면 컷에 드는지 보여줍니다.",
+    outcomeEmpty: "남은 라운드가 없습니다. 이미 모든 라운드를 치렀습니다.",
+    colResult: "남은 성적",
+    colFinal: "최종 전적",
+    colPoints: "승점",
+    colChance: "컷 확률",
+    colOmw: "평균 OMW",
+    recordTitle: "전적별 예상 인원",
+    recordLead: "각 전적에 몇 명이 몰리는지 (무승부 없는 전적 기준, 중간값과 10~90% 범위).",
+    colRecord: "전적",
+    colCount: "평균 인원 (범위)",
+    pointsTitle: "승점별 진출 확률",
+    pointsLead: "내가 이 승점으로 끝났을 때 컷에 들 확률과, 그 승점에 몰리는 평균 인원.",
+    colInRate: "진출 확률",
+    colAvgPlayers: "평균 인원",
+    tieTitle: "OMW% 타이브레이커",
+    tieLead:
+      "승점이 같으면 OMW%(상대 평균 매치 승률) → GW%(게임 승률) → OGW% 순으로 순위를 가립니다. 계산기는 내 OMW 를 입력값 또는 같은 승점대 평균으로 추정합니다.",
+    tieBubble: "컷 승점에 동점으로 걸린 시뮬레이션",
+    tieIn: "그중 진출",
+    tieOut: "그중 탈락",
+    tieLastIn: "컷 마지막 진출자 평균 OMW",
+    tieFirstOut: "첫 탈락자 평균 OMW",
+    tieGap: "OMW 격차",
+    tieNoData: "동점 버블 사례가 없어 OMW 영향이 거의 없습니다.",
+    tieExplain:
+      "같은 승점에서 OMW 가 높으면 유리합니다. 초반에 강한 상대를 만나 이기거나, 상위권과 붙어 접전을 하면 OMW 가 올라갑니다. 반대로 약한 상대만 만나면 같은 승점에서 밀릴 수 있습니다.",
+    withDraws: "무승부가 낀 경우 컷 확률",
+    assumptions: "계산 가정",
+    assumptionsBody:
+      "· 필드의 지난 라운드는 승률 50%로, 남은 라운드는 점수대별 스위스 페어링으로 돌립니다.\n· 최종 라운드에서 양쪽 모두 컷 승점 이상이면 ID 비율만큼 무승부로 처리합니다.\n· 순위는 승점 → OMW% → GW%(2-0/2-1 근사) 순이며, 드롭·부전승·덱 체크는 넣지 않습니다.\n· 결과는 무작위 시뮬레이션이라 ±1%p 안팎으로 흔들릴 수 있습니다.",
+    rerun: "다시 계산",
+    note: "대회 현장에서 상대 전적을 알면 ‘내 OMW%’를 넣어 정확도를 높이세요.",
+    qualVeryLow: "매우 낮음",
+    qualLow: "낮음",
+    qualMid: "가능성 있음",
+    qualHigh: "높음",
+    qualVeryHigh: "매우 높음",
+    people: "명",
+    roundUnit: "R",
+    pct: "%",
+  },
+  en: {
+    kicker: "Swiss tournament tool",
+    title: "Swiss Cut Calculator",
+    lead:
+      "Enter field size, rounds, cut size, and your record to simulate your chance of making the cut with Monte Carlo. Uses Riftbound scoring (win 3 · draw 1 · loss 0) and OMW% tiebreakers.",
+    inputs: "Inputs",
+    players: "Players",
+    playersHint: "Total entrants",
+    rounds: "Swiss rounds",
+    roundsHint: "Total rounds",
+    suggested: "Suggest rounds",
+    cut: "Cut size",
+    cutHint: "How many advance",
+    cutCustom: "Custom",
+    myRecord: "My record",
+    wins: "W",
+    losses: "L",
+    draws: "D",
+    winRate: "My win rate in remaining rounds",
+    drawRate: "Match draw rate",
+    idRate: "Final-round ID rate",
+    idRateHint: "Chance two players inside the cut intentionally draw",
+    iIdLast: "I take an ID in the final round",
+    myOmw: "My OMW% (optional)",
+    myOmwHint: "Leave blank to estimate from the same record bracket",
+    myOmwPlaceholder: "e.g. 64.6",
+    run: "Calculate",
+    running: "Calculating",
+    simulations: "Simulations",
+    times: "",
+    resultTitle: "Result",
+    cutProbability: "Chance to make the cut",
+    cutProbabilityHint: "Chance of finishing top {cut} under these inputs",
+    expectedPoints: "Expected final points",
+    expectedRank: "Expected final rank",
+    medianRank: "Median {rank} (10–90%: {p10}–{p90})",
+    cutLine: "Cut line (bubble)",
+    cutLineHint: "Points of the last advancing spot — usually {mode}, 10–90%: {p10}–{p90}",
+    safeLine: "Effectively safe points",
+    safeLineHint: "{pts}+ points made the cut 99%+ of the time (highest missed: {strict})",
+    recordHint: "Records without draws",
+    outcomeTitle: "Cut chance by remaining record",
+    outcomeLead: "What results in your remaining {n} rounds get you in.",
+    outcomeEmpty: "No rounds remaining — the Swiss stage is already complete.",
+    colResult: "Remaining",
+    colFinal: "Final record",
+    colPoints: "Points",
+    colChance: "Cut chance",
+    colOmw: "Avg OMW",
+    recordTitle: "How many finish at each record",
+    recordLead: "Expected number of players at each record (no draws; median and 10–90% range).",
+    colRecord: "Record",
+    colCount: "Avg players (range)",
+    pointsTitle: "Cut chance by final points",
+    pointsLead: "Your chance to make the cut if you finish on each point total, and how many players land there.",
+    colInRate: "In %",
+    colAvgPlayers: "Avg players",
+    tieTitle: "OMW% tiebreaker",
+    tieLead:
+      "Tied on points, standings go OMW% (opponents' average match win rate) → GW% (game win rate) → OGW%. The calculator estimates your OMW from your input or from players on the same score.",
+    tieBubble: "Simulations where you tied at the cut line",
+    tieIn: "Made it",
+    tieOut: "Missed",
+    tieLastIn: "Avg OMW of last player in",
+    tieFirstOut: "Avg OMW of first player out",
+    tieGap: "OMW gap",
+    tieNoData: "No tied-bubble cases, so the tiebreaker rarely matters here.",
+    tieExplain:
+      "On equal points, a higher OMW wins. Beating strong opponents early or playing close matches against the top raises it; a soft schedule can leave you behind on the same score.",
+    withDraws: "Cut chance when a draw occurs",
+    assumptions: "Assumptions",
+    assumptionsBody:
+      "· Past rounds for the field are simulated at 50%, remaining rounds with score-group Swiss pairing.\n· In the final round, two players at or above the cut line draw with the ID rate.\n· Standings use points → OMW% → GW% (2-0/2-1 approximation); drops, byes and deck checks are ignored.\n· Results are random simulations and can wobble by about ±1%p.",
+    rerun: "Run again",
+    note: "At the venue, entering your actual OMW% sharpens the tiebreak estimate.",
+    qualVeryLow: "Very low",
+    qualLow: "Low",
+    qualMid: "Plausible",
+    qualHigh: "High",
+    qualVeryHigh: "Very high",
+    people: "",
+    roundUnit: "R",
+    pct: "%",
+  },
+} as const;
+
+type Copy = { readonly [K in keyof typeof STR.ko]: string };
+
+const CUT_PRESETS = [4, 8, 16, 32, 64];
+const PLAYER_PRESETS = [16, 32, 64, 128, 256, 538, 1024];
+
+function fmt(n: number, digits = 0): string {
+  return n.toLocaleString("en-US", { maximumFractionDigits: digits, minimumFractionDigits: digits });
+}
+
+function pct(n: number, digits = 1): string {
+  return `${(n * 100).toFixed(digits)}%`;
+}
+
+function suggestRounds(players: number): number {
+  const base = Math.ceil(Math.log2(Math.max(2, players)));
+  return Math.max(4, Math.min(15, players > 64 ? base + 1 : base));
+}
+
+function simulateCount(players: number): number {
+  if (players <= 64) return 5000;
+  if (players <= 256) return 4000;
+  return 3000;
+}
+
+/**
+ * 승점 → 같은 승점이 나오는 대표 전적. 예) 11라운드 27점 = 9-2, 25점 = 8-2-1.
+ * (승 3 · 무 1 · 패 0, 총 라운드 수 고정)
+ */
+function pointsRecord(points: number, rounds: number): { w: number; l: number; d: number } {
+  const w = Math.min(rounds, Math.floor(points / 3));
+  const d = Math.max(0, Math.min(rounds - w, points - w * 3));
+  const l = Math.max(0, rounds - w - d);
+  return { w, l, d };
+}
+
+function quality(p: number, c: Copy): string {
+  if (p < 0.05) return c.qualVeryLow;
+  if (p < 0.15) return c.qualLow;
+  if (p < 0.35) return c.qualMid;
+  if (p < 0.6) return c.qualHigh;
+  return c.qualVeryHigh;
+}
+
+const DEFAULTS: CutCalcInput = {
+  players: 128,
+  rounds: 8,
+  cut: 8,
+  wins: 3,
+  losses: 1,
+  draws: 0,
+  winRate: 0.5,
+  drawRate: 0.02,
+  idRate: 0.5,
+  iIdLast: true,
+  myOmw: null,
+};
+
+/* ─────────────────────────── 컴포넌트 ─────────────────────────── */
+
+export function CutCalculator() {
+  const lang = useLang();
+  const c: Copy = STR[lang];
+
+  const [input, setInput] = useState<CutCalcInput>(DEFAULTS);
+  const [result, setResult] = useState<CutCalcResult | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [omwText, setOmwText] = useState("");
+  const runSeq = useRef(0);
+  const startedAt = useRef(0);
+
+  // URL 파라미터로 상태 복원 — 공유 링크용
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const num = (key: string, fallback: number) => {
+      const v = Number(q.get(key));
+      return Number.isFinite(v) && q.has(key) ? v : fallback;
+    };
+    if (!q.toString()) return;
+    const next: CutCalcInput = {
+      players: num("p", DEFAULTS.players),
+      rounds: num("r", DEFAULTS.rounds),
+      cut: num("c", DEFAULTS.cut),
+      wins: num("w", DEFAULTS.wins),
+      losses: num("l", DEFAULTS.losses),
+      draws: num("d", DEFAULTS.draws),
+      winRate: num("wr", DEFAULTS.winRate * 100) / 100,
+      drawRate: num("dr", DEFAULTS.drawRate * 100) / 100,
+      idRate: num("id", DEFAULTS.idRate * 100) / 100,
+      iIdLast: q.get("iid") === "1",
+      myOmw: q.has("omw") ? num("omw", 0) / 100 : null,
+    };
+    setInput(next);
+    if (next.myOmw != null) setOmwText((next.myOmw * 100).toFixed(1));
+  }, []);
+
+  const patch = useCallback((p: Partial<CutCalcInput>) => {
+    setInput((prev) => {
+      const next = { ...prev, ...p };
+      // 참가자 수를 바꾸면 라운드 추천값도 따라간다(사용자가 직접 만진 뒤에는 유지).
+      if (p.players !== undefined && prev.rounds === suggestRounds(prev.players)) {
+        next.rounds = suggestRounds(p.players);
+      }
+      // 현재 전적이 라운드 수를 넘지 않게
+      const played = next.wins + next.losses + next.draws;
+      if (played > next.rounds) {
+        const scale = next.rounds / played;
+        next.wins = Math.min(next.wins, next.rounds);
+        next.losses = Math.min(next.losses, next.rounds - next.wins);
+        next.draws = Math.min(next.draws, next.rounds - next.wins - next.losses);
+        void scale;
+      }
+      next.cut = Math.max(1, Math.min(next.cut, next.players));
+      return next;
+    });
+  }, []);
+
+  // 계산 실행 — 25ms 단위로 잘라 UI 가 멈추지 않게 한다.
+  const run = useCallback(async () => {
+    const seq = ++runSeq.current;
+    setRunning(true);
+    setProgress(0);
+    const total = simulateCount(input.players);
+    const sim = new CutSimulation(input, total);
+    startedAt.current = performance.now();
+    while (sim.completed < total) {
+      if (runSeq.current !== seq) return;
+      const sliceStart = performance.now();
+      while (sim.completed < total && performance.now() - sliceStart < 25) {
+        sim.step(Math.min(40, total - sim.completed));
+      }
+      setProgress(sim.completed / total);
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    if (runSeq.current !== seq) return;
+    setResult(sim.result());
+    setRunning(false);
+  }, [input]);
+
+  // 입력이 멈추면 자동 계산(400ms 디바운스).
+  useEffect(() => {
+    const timer = setTimeout(() => void run(), result ? 500 : 250);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [input]);
+
+  // URL 공유 링크 갱신
+  useEffect(() => {
+    if (!result) return;
+    const q = new URLSearchParams({
+      p: String(input.players),
+      r: String(input.rounds),
+      c: String(input.cut),
+      w: String(input.wins),
+      l: String(input.losses),
+      d: String(input.draws),
+      wr: String(Math.round(input.winRate * 100)),
+      dr: String(Math.round(input.drawRate * 100)),
+      id: String(Math.round(input.idRate * 100)),
+      iid: input.iIdLast ? "1" : "0",
+    });
+    if (input.myOmw != null) q.set("omw", input.myOmw * 100 > 100 ? "100" : (input.myOmw * 100).toFixed(1));
+    const url = `${window.location.pathname}?${q.toString()}`;
+    window.history.replaceState(null, "", url);
+  }, [result, input]);
+
+  const played = input.wins + input.losses + input.draws;
+  const remaining = Math.max(0, input.rounds - played);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <header>
+        <p className="text-label-sm font-bold uppercase tracking-wide text-primary-strong">{c.kicker}</p>
+        <h1 className="mt-1 font-display text-headline-md text-ink">{c.title}</h1>
+        <p className="mt-1.5 max-w-3xl text-body-md leading-relaxed text-ink-soft">{c.lead}</p>
+      </header>
+
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)] xl:items-start">
+        {/* ── 입력 ── */}
+        <section className="surface flex flex-col gap-4 p-5 xl:sticky xl:top-[88px]">
+          <h2 className="flex items-center gap-1.5 text-title-md font-bold text-ink">
+            <Calculator className="h-4 w-4 text-primary" />
+            {c.inputs}
+          </h2>
+
+          <Field label={c.players} hint={c.playersHint}>
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                min={2}
+                max={4096}
+                value={input.players}
+                onChange={(e) => patch({ players: Number(e.target.value) || 2 })}
+                className="w-28 rounded-lg border border-line bg-surface-container-lowest px-3 py-2 text-body-md font-bold text-ink outline-none focus:border-primary"
+              />
+              <div className="flex flex-wrap gap-1">
+                {PLAYER_PRESETS.map((n) => (
+                  <Chip key={n} active={input.players === n} onClick={() => patch({ players: n })}>
+                    {n}
+                  </Chip>
+                ))}
+              </div>
+            </div>
+          </Field>
+
+          <Field label={c.rounds} hint={c.roundsHint}>
+            <div className="flex items-center gap-3">
+              <input
+                type="range"
+                min={1}
+                max={20}
+                value={input.rounds}
+                onChange={(e) => patch({ rounds: Number(e.target.value) })}
+                className="h-1.5 flex-1 accent-[var(--primary,#6366f1)]"
+              />
+              <input
+                type="number"
+                min={1}
+                max={20}
+                value={input.rounds}
+                onChange={(e) => patch({ rounds: Number(e.target.value) || 1 })}
+                className="w-16 rounded-lg border border-line bg-surface-container-lowest px-2 py-2 text-center text-body-md font-bold text-ink outline-none focus:border-primary"
+              />
+              <button
+                type="button"
+                onClick={() => patch({ rounds: suggestRounds(input.players) })}
+                className="shrink-0 rounded-lg border border-line px-2 py-1.5 text-label-sm font-bold text-ink-soft hover:text-ink"
+              >
+                {c.suggested}
+              </button>
+            </div>
+          </Field>
+
+          <Field label={c.cut} hint={c.cutHint}>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {CUT_PRESETS.map((n) => (
+                <Chip key={n} active={input.cut === n} onClick={() => patch({ cut: n })}>
+                  Top {n}
+                </Chip>
+              ))}
+              <Chip
+                active={input.cut === Math.ceil(input.players / 2)}
+                onClick={() => patch({ cut: Math.ceil(input.players / 2) })}
+              >
+                {lang === "ko" ? "Day 2 (상위 50%)" : "Day 2 (top 50%)"}
+              </Chip>
+              <input
+                type="number"
+                min={1}
+                max={input.players}
+                value={input.cut}
+                onChange={(e) => patch({ cut: Number(e.target.value) || 1 })}
+                aria-label={c.cutCustom}
+                className="w-20 rounded-lg border border-line bg-surface-container-lowest px-2 py-1.5 text-center text-body-md font-bold text-ink outline-none focus:border-primary"
+              />
+            </div>
+          </Field>
+
+          <Field label={c.myRecord}>
+            <div className="grid grid-cols-3 gap-2">
+              <NumBox
+                label={c.wins}
+                value={input.wins}
+                max={input.rounds}
+                onChange={(v) => patch({ wins: v })}
+              />
+              <NumBox
+                label={c.losses}
+                value={input.losses}
+                max={input.rounds}
+                onChange={(v) => patch({ losses: v })}
+              />
+              <NumBox
+                label={c.draws}
+                value={input.draws}
+                max={input.rounds}
+                onChange={(v) => patch({ draws: v })}
+              />
+            </div>
+            <p className="mt-1.5 text-label-sm text-ink-soft">
+              {input.wins}-{input.losses}
+              {input.draws > 0 ? `-${input.draws}` : ""} · {input.wins * 3 + input.draws}
+              {lang === "ko" ? "점" : " pts"} ·{" "}
+              {lang === "ko" ? `남은 ${remaining}라운드` : `${remaining} rounds left`}
+            </p>
+          </Field>
+
+          <Field label={`${c.winRate} · ${pct(input.winRate, 0)}`}>
+            <input
+              type="range"
+              min={30}
+              max={80}
+              value={Math.round(input.winRate * 100)}
+              onChange={(e) => patch({ winRate: Number(e.target.value) / 100 })}
+              className="h-1.5 w-full accent-[var(--primary,#6366f1)]"
+            />
+            <div className="mt-1 flex justify-between text-[11px] text-ink-soft">
+              {[40, 50, 55, 60, 65, 70].map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => patch({ winRate: v / 100 })}
+                  className={cn(
+                    "rounded px-1 py-0.5 font-bold",
+                    Math.round(input.winRate * 100) === v
+                      ? "text-primary-strong"
+                      : "text-ink-soft/70 hover:text-ink",
+                  )}
+                >
+                  {v}%
+                </button>
+              ))}
+            </div>
+          </Field>
+
+          <div className="grid grid-cols-2 gap-2">
+            <Field label={`${c.drawRate} · ${pct(input.drawRate, 0)}`}>
+              <input
+                type="range"
+                min={0}
+                max={10}
+                value={Math.round(input.drawRate * 100)}
+                onChange={(e) => patch({ drawRate: Number(e.target.value) / 100 })}
+                className="h-1.5 w-full accent-[var(--primary,#6366f1)]"
+              />
+            </Field>
+            <Field label={`${c.idRate} · ${pct(input.idRate, 0)}`}>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={Math.round(input.idRate * 100)}
+                onChange={(e) => patch({ idRate: Number(e.target.value) / 100 })}
+                className="h-1.5 w-full accent-[var(--primary,#6366f1)]"
+              />
+            </Field>
+          </div>
+          <p className="-mt-2 text-[11px] leading-relaxed text-ink-soft/80">{c.idRateHint}</p>
+
+          <label className="flex items-center gap-2 text-body-sm text-ink">
+            <input
+              type="checkbox"
+              checked={input.iIdLast}
+              onChange={(e) => patch({ iIdLast: e.target.checked })}
+              className="h-4 w-4 accent-[var(--primary,#6366f1)]"
+            />
+            {c.iIdLast}
+          </label>
+
+          <Field label={c.myOmw} hint={c.myOmwHint}>
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                min={0}
+                max={100}
+                step={0.1}
+                value={omwText}
+                placeholder={c.myOmwPlaceholder}
+                onChange={(e) => {
+                  setOmwText(e.target.value);
+                  const v = Number(e.target.value);
+                  patch({ myOmw: e.target.value.trim() === "" || !Number.isFinite(v) ? null : v / 100 });
+                }}
+                className="w-24 rounded-lg border border-line bg-surface-container-lowest px-3 py-2 text-body-md font-bold text-ink outline-none focus:border-primary"
+              />
+              <span className="text-body-sm text-ink-soft">%</span>
+            </div>
+          </Field>
+
+          <button
+            type="button"
+            onClick={() => void run()}
+            disabled={running}
+            className="btn-primary mt-1 justify-center disabled:opacity-60"
+          >
+            {running ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
+            {running ? `${c.running} ${Math.round(progress * 100)}%` : c.run}
+          </button>
+
+          <p className="text-[11px] leading-relaxed text-ink-soft/80">
+            {c.simulations} {fmt(simulateCount(input.players))}
+            {lang === "ko" ? "회" : ""} · {c.note}
+          </p>
+        </section>
+
+        {/* ── 결과 ── */}
+        <section className="flex flex-col gap-5">
+          {!result ? (
+            <div className="surface grid place-items-center px-6 py-24 text-center">
+              <RefreshCw className="mb-3 h-6 w-6 animate-spin text-primary/60" />
+              <p className="text-body-md text-ink-soft">
+                {c.running ? `${c.running}… ${Math.round(progress * 100)}%` : c.resultTitle}
+              </p>
+            </div>
+          ) : (
+            <ResultView c={c} lang={lang} input={input} result={result} />
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────── 결과 뷰 ─────────────────────────── */
+
+export function ResultView({
+  c,
+  lang,
+  input,
+  result,
+}: {
+  c: Copy;
+  lang: "ko" | "en";
+  input: CutCalcInput;
+  result: CutCalcResult;
+}) {
+  const p = result.cutProbability;
+  const tone =
+    p >= 0.6
+      ? "from-emerald/15 to-card border-emerald/30"
+      : p >= 0.35
+        ? "from-primary/10 to-card border-primary/25"
+        : p >= 0.15
+          ? "from-amber-400/10 to-card border-amber-400/25"
+          : "from-subcanvas to-card border-line";
+
+  const records = result.recordCounts.filter((r) => r.points >= Math.max(0, result.cutPoints.p10 - 6));
+  const draws = result.withDraws;
+
+  return (
+    <>
+      {/* 히어로 */}
+      <div className={cn("rounded-2xl border bg-gradient-to-br p-5 sm:p-6", tone)}>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-label-sm font-bold uppercase tracking-wide text-ink-soft">
+              {c.cutProbability}
+            </p>
+            <div className="mt-1 flex items-baseline gap-2">
+              <span className="font-display text-[44px] font-black leading-none text-ink">{pct(p)}</span>
+              <span className="rounded-full bg-card px-2 py-0.5 text-label-sm font-bold text-ink-soft ring-1 ring-line">
+                {quality(p, c)}
+              </span>
+            </div>
+            <p className="mt-1.5 text-body-sm text-ink-soft">
+              {c.cutProbabilityHint.replace("{cut}", String(result.cut))}
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="text-label-sm text-ink-soft">{c.expectedPoints}</p>
+            <p className="font-display text-title-lg font-bold text-ink">{fmt(result.expectedPoints, 1)}</p>
+            <p className="mt-1 text-label-sm text-ink-soft">
+              {c.medianRank
+                .replace("{rank}", String(Math.round(result.myRank.median)))
+                .replace("{p10}", String(Math.round(result.myRank.p10)))
+                .replace("{p90}", String(Math.round(result.myRank.p90)))}
+            </p>
+          </div>
+        </div>
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-card/70 ring-1 ring-line/60">
+          <div
+            className="h-full rounded-full bg-primary"
+            style={{ width: `${Math.max(1, Math.min(100, p * 100))}%` }}
+          />
+        </div>
+      </div>
+
+      {/* 핵심 숫자 */}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Stat
+          icon={<TrendingUp className="h-4 w-4" />}
+          label={c.cutLine}
+          value={`${fmt(result.cutPoints.median)}${lang === "ko" ? "점" : " pts"}`}
+          hint={c.cutLineHint
+            .replace("{mode}", String(result.cutPoints.mode))
+            .replace("{p10}", String(result.cutPoints.p10))
+            .replace("{p90}", String(result.cutPoints.p90))}
+        />
+        <Stat
+          icon={<ShieldCheck className="h-4 w-4" />}
+          label={c.safeLine}
+          value={`${fmt(result.safePoints.nearCertain)}${lang === "ko" ? "점" : " pts"}`}
+          hint={c.safeLineHint
+            .replace("{pts}", String(result.safePoints.nearCertain))
+            .replace("{strict}", String(result.safePoints.strict))}
+        />
+        <Stat
+          icon={<Users className="h-4 w-4" />}
+          label={c.recordTitle}
+          value={
+            lang === "ko"
+              ? `${result.players}명 · Top ${result.cut}`
+              : `${result.players} players · Top ${result.cut}`
+          }
+          hint={`${result.playedRounds}${lang === "ko" ? "라운드 치름" : " rounds played"} · ${result.remainingRounds}${
+            lang === "ko" ? "라운드 남음" : " left"
+          }`}
+        />
+      </div>
+
+      {/* 남은 성적별 */}
+      <div className="surface p-5">
+        <h2 className="text-title-md font-bold text-ink">{c.outcomeTitle}</h2>
+        <p className="mt-0.5 text-body-sm text-ink-soft">
+          {c.outcomeLead.replace("{n}", String(result.remainingRounds))}
+        </p>
+        {result.outcomeTable.length === 0 ? (
+          <p className="mt-4 rounded-xl bg-subcanvas/60 px-4 py-6 text-center text-body-sm text-ink-soft">
+            {c.outcomeEmpty}
+          </p>
+        ) : (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[520px] border-collapse text-body-sm">
+              <thead>
+                <tr className="border-b border-line text-label-sm text-ink-soft">
+                  <th className="px-2 py-2 text-left font-bold">{c.colResult}</th>
+                  <th className="px-2 py-2 text-left font-bold">{c.colFinal}</th>
+                  <th className="px-2 py-2 text-right font-bold">{c.colPoints}</th>
+                  <th className="px-2 py-2 text-right font-bold">{c.colOmw}</th>
+                  <th className="w-[38%] px-2 py-2 text-left font-bold">{c.colChance}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.outcomeTable.map((row) => (
+                  <tr key={`${row.remainingWins}-${row.remainingLosses}`} className="border-b border-line/40">
+                    <td className="whitespace-nowrap px-2 py-2 font-bold text-ink">
+                      {row.remainingWins}-{row.remainingLosses}
+                    </td>
+                    <td className="whitespace-nowrap px-2 py-2 text-ink-soft">
+                      {row.finalWins}-{row.finalLosses}
+                      {input.draws > 0 ? `-${input.draws}` : ""}
+                    </td>
+                    <td className="px-2 py-2 text-right font-mono text-ink">{row.points}</td>
+                    <td className="px-2 py-2 text-right font-mono text-ink-soft">{row.avgOmw.toFixed(1)}%</td>
+                    <td className="px-2 py-2">
+                      <div className="flex items-center gap-2">
+                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-subcanvas">
+                          <div
+                            className={cn(
+                              "h-full rounded-full",
+                              row.inRate >= 0.5 ? "bg-emerald" : row.inRate > 0 ? "bg-primary" : "bg-line",
+                            )}
+                            style={{ width: `${Math.max(1, row.inRate * 100)}%` }}
+                          />
+                        </div>
+                        <span
+                          className={cn(
+                            "w-14 shrink-0 text-right font-mono font-bold",
+                            row.inRate >= 0.5 ? "text-emerald" : row.inRate > 0 ? "text-primary-strong" : "text-ink-soft",
+                          )}
+                        >
+                          {pct(row.inRate)}
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {draws.count > 0 && (
+          <p className="mt-3 text-label-sm text-ink-soft">
+            {c.withDraws}: <b className="text-ink">{pct(draws.inRate)}</b>
+          </p>
+        )}
+      </div>
+
+      {/* 전적별 인원 */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="surface p-5">
+          <h2 className="text-title-md font-bold text-ink">{c.recordTitle}</h2>
+          <p className="mt-0.5 text-body-sm text-ink-soft">{c.recordLead}</p>
+          {records.length === 0 ? (
+            <p className="mt-4 text-body-sm text-ink-soft">—</p>
+          ) : (
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full min-w-[320px] border-collapse text-body-sm">
+                <thead>
+                  <tr className="border-b border-line text-label-sm text-ink-soft">
+                    <th className="px-2 py-2 text-left font-bold">{c.colRecord}</th>
+                    <th className="px-2 py-2 text-right font-bold">{c.colPoints}</th>
+                    <th className="px-2 py-2 text-right font-bold">{c.colCount}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {records.map((r) => {
+                    const near = r.points >= result.cutPoints.p10 - 3;
+                    return (
+                      <tr key={r.wins} className={cn("border-b border-line/40", near && "bg-primary/[0.04]")}>
+                        <td className="px-2 py-1.5 font-bold text-ink">
+                          {r.wins}-{r.losses}
+                        </td>
+                        <td className="px-2 py-1.5 text-right font-mono text-ink-soft">{r.points}</td>
+                        <td className="px-2 py-1.5 text-right text-ink">
+                          <span className="font-mono font-bold">{fmt(r.median)}</span>
+                          <span className="ml-1 text-label-sm text-ink-soft">
+                            ({fmt(r.p10)}–{fmt(r.p90)})
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {/* 승점별 진출 확률 */}
+        <div className="surface p-5">
+          <h2 className="text-title-md font-bold text-ink">{c.pointsTitle}</h2>
+          <p className="mt-0.5 text-body-sm text-ink-soft">{c.pointsLead}</p>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[320px] border-collapse text-body-sm">
+              <thead>
+                <tr className="border-b border-line text-label-sm text-ink-soft">
+                  <th className="px-2 py-2 text-left font-bold">{c.colPoints}</th>
+                  <th className="px-2 py-2 text-right font-bold">{c.colInRate}</th>
+                  <th className="px-2 py-2 text-right font-bold">{c.colAvgPlayers}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.pointsTable
+                  .filter((row) => row.points >= Math.max(0, result.cutPoints.p10 - 6))
+                  .map((row) => {
+                    const rec = pointsRecord(row.points, input.rounds);
+                    return (
+                      <tr key={row.points} className="border-b border-line/40">
+                        <td className="px-2 py-1.5 text-ink">
+                          <b className="font-mono">{row.points}</b>
+                          <span className="ml-1 text-label-sm text-ink-soft">
+                            {rec.d > 0 ? `${rec.w}-${rec.l}-${rec.d}` : `${rec.w}-${rec.l}`}
+                          </span>
+                        </td>
+                        <td
+                          className={cn(
+                            "px-2 py-1.5 text-right font-mono font-bold",
+                            row.inRate >= 0.5 ? "text-emerald" : row.inRate > 0 ? "text-primary-strong" : "text-ink-soft",
+                          )}
+                        >
+                          {pct(row.inRate, 0)}
+                        </td>
+                        <td className="px-2 py-1.5 text-right font-mono text-ink-soft">{fmt(row.avgPlayers, 1)}</td>
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* 타이브레이커 */}
+      <div className="surface p-5">
+        <h2 className="flex items-center gap-1.5 text-title-md font-bold text-ink">
+          <Info className="h-4 w-4 text-primary" />
+          {c.tieTitle}
+        </h2>
+        <p className="mt-1 text-body-sm leading-relaxed text-ink-soft">{c.tieLead}</p>
+
+        {result.tiebreak.tieSimulations === 0 ? (
+          <p className="mt-3 text-body-sm text-ink-soft">{c.tieNoData}</p>
+        ) : (
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-xl bg-subcanvas/60 p-3">
+              <p className="text-label-sm text-ink-soft">{c.tieBubble}</p>
+              <p className="mt-0.5 font-display text-title-lg font-bold text-ink">
+                {fmt(result.tiebreak.tieSimulations)}
+              </p>
+              <p className="text-label-sm text-ink-soft">
+                {c.tieIn} {fmt(result.tiebreak.in)} · {c.tieOut} {fmt(result.tiebreak.out)}
+              </p>
+            </div>
+            <div className="rounded-xl bg-subcanvas/60 p-3">
+              <p className="text-label-sm text-ink-soft">{c.tieLastIn}</p>
+              <p className="mt-0.5 font-display text-title-lg font-bold text-emerald">
+                {result.tiebreak.avgOmwLastIn != null ? `${result.tiebreak.avgOmwLastIn.toFixed(1)}%` : "—"}
+              </p>
+              <p className="text-label-sm text-ink-soft">{c.tieFirstOut}</p>
+              <p className="font-mono text-body-md font-bold text-ink-soft">
+                {result.tiebreak.avgOmwFirstOut != null ? `${result.tiebreak.avgOmwFirstOut.toFixed(1)}%` : "—"}
+              </p>
+            </div>
+            <div className="rounded-xl bg-subcanvas/60 p-3">
+              <p className="text-label-sm text-ink-soft">{c.tieGap}</p>
+              <p className="mt-0.5 font-display text-title-lg font-bold text-primary-strong">
+                {result.tiebreak.avgOmwLastIn != null && result.tiebreak.avgOmwFirstOut != null
+                  ? `${(result.tiebreak.avgOmwLastIn - result.tiebreak.avgOmwFirstOut).toFixed(1)}%p`
+                  : "—"}
+              </p>
+              <p className="mt-1 text-label-sm leading-snug text-ink-soft">
+                {lang === "ko" ? "이 정도 OMW 차이로 갈립니다" : "This is how tight the bubble is"}
+              </p>
+            </div>
+          </div>
+        )}
+        <p className="mt-3 rounded-xl border border-line/60 bg-card px-3.5 py-3 text-body-sm leading-relaxed text-ink-soft">
+          {c.tieExplain}
+        </p>
+      </div>
+
+      {/* 가정 */}
+      <details className="rounded-2xl border border-line/70 bg-card px-4 py-3">
+        <summary className="cursor-pointer text-label-md font-bold text-ink-soft">{c.assumptions}</summary>
+        <p className="mt-2 whitespace-pre-line text-body-sm leading-relaxed text-ink-soft">
+          {c.assumptionsBody}
+        </p>
+      </details>
+    </>
+  );
+}
+
+/* ─────────────────────────── 작은 부품 ─────────────────────────── */
+
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <div className="mb-1 flex items-baseline justify-between gap-2">
+        <span className="text-label-md font-bold text-ink">{label}</span>
+        {hint && <span className="text-right text-[11px] text-ink-soft/80">{hint}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Chip({
+  active,
+  onClick,
+  children,
+}: {
+  active?: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "rounded-full px-2.5 py-1 text-label-sm font-bold transition",
+        active
+          ? "bg-primary text-white"
+          : "bg-subcanvas text-ink-soft hover:bg-surface-container hover:text-ink",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function NumBox({
+  label,
+  value,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  max: number;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <label className="flex flex-col gap-0.5">
+      <span className="text-label-sm text-ink-soft">{label}</span>
+      <input
+        type="number"
+        min={0}
+        max={max}
+        value={value}
+        onChange={(e) => onChange(Math.max(0, Math.min(max, Number(e.target.value) || 0)))}
+        className="w-full rounded-lg border border-line bg-surface-container-lowest px-2 py-2 text-center text-body-md font-bold text-ink outline-none focus:border-primary"
+      />
+    </label>
+  );
+}
+
+function Stat({
+  icon,
+  label,
+  value,
+  hint,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  hint: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-line/70 bg-card p-4">
+      <p className="flex items-center gap-1.5 text-label-sm font-bold text-ink-soft">
+        <span className="text-primary">{icon}</span>
+        {label}
+      </p>
+      <p className="mt-1 font-display text-title-lg font-bold text-ink">{value}</p>
+      <p className="mt-0.5 text-[11px] leading-relaxed text-ink-soft/90">{hint}</p>
+    </div>
+  );
+}

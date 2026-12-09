@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
+import { useLang } from "@/lib/i18n/use-lang";
 
 /**
  * 카드 검색창.
@@ -13,6 +14,8 @@ import { Search, X } from "lucide-react";
  */
 export function CardSearchBox({ initial = "" }: { initial?: string }) {
   const router = useRouter();
+  const lang = useLang();
+  const base = lang === "en" ? "/en/cards" : "/cards";
   const [value, setValue] = useState(initial);
 
   // ?q=… 로 바로 들어온 경우 주소의 검색어를 채운다(정적 HTML 에는 URL 이 없으므로 마운트 후 반영).
@@ -26,7 +29,7 @@ export function CardSearchBox({ initial = "" }: { initial?: string }) {
     if (q) next.set("q", q);
     else next.delete("q");
     const qs = next.toString();
-    router.push(qs ? `/cards?${qs}` : "/cards", { scroll: false });
+    router.push(qs ? `${base}?${qs}` : base, { scroll: false });
   };
 
   return (
@@ -42,7 +45,11 @@ export function CardSearchBox({ initial = "" }: { initial?: string }) {
         type="search"
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder="카드명 · 효과 · 용어 검색 (예: 아리, Ganking, 정복)"
+        placeholder={
+          lang === "en"
+            ? "Search card name, text or term (e.g. Ahri, Ganking, Conquer)"
+            : "카드명 · 효과 · 용어 검색 (예: 아리, Ganking, 정복)"
+        }
         className="w-full rounded-2xl border-2 border-line bg-card py-4 pl-14 pr-32 text-body-lg text-ink shadow-e1 outline-none transition placeholder:text-ink-soft/60 focus:border-primary focus:shadow-e2 focus:ring-4 focus:ring-primary/10"
       />
       {value && (
@@ -53,7 +60,7 @@ export function CardSearchBox({ initial = "" }: { initial?: string }) {
             go("");
           }}
           className="absolute right-[92px] top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-ink-soft transition hover:bg-subcanvas hover:text-ink"
-          aria-label="지우기"
+          aria-label={lang === "en" ? "Clear" : "지우기"}
         >
           <X className="h-4 w-4" />
         </button>
@@ -62,7 +69,7 @@ export function CardSearchBox({ initial = "" }: { initial?: string }) {
         type="submit"
         className="absolute right-2 top-1/2 -translate-y-1/2 rounded-xl bg-primary px-5 py-2.5 text-label-lg font-bold text-white shadow-[0_4px_14px_rgba(70,72,212,0.3)] transition hover:bg-primary-container"
       >
-        검색
+        {lang === "en" ? "Search" : "검색"}
       </button>
     </form>
   );

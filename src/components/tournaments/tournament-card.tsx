@@ -4,6 +4,7 @@ import { CalendarDays, MapPin, Globe, Trophy, Star } from "lucide-react";
 import type { Tournament } from "@/lib/types/database";
 import { fmtKstShort } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
+import { pick, type Lang } from "@/lib/i18n";
 
 export const STATUS_LABEL: Record<Tournament["status"], string> = {
   upcoming: "예정",
@@ -15,6 +16,23 @@ export const CATEGORY_LABEL: Record<"official" | "shop" | "community", string> =
   official: "공식",
   shop: "매장",
   community: "커뮤니티",
+};
+
+export const STATUS_LABEL_EN: Record<Tournament["status"], string> = {
+  upcoming: "Upcoming",
+  ongoing: "Live",
+  finished: "Finished",
+};
+
+export const CATEGORY_LABEL_EN: Record<"official" | "shop" | "community", string> = {
+  official: "Official",
+  shop: "Store",
+  community: "Community",
+};
+
+export const EVENT_TYPES_EN: Record<EventType, string> = {
+  "넥서스 나이트": "Nexus Night",
+  "오리진 스토어 예선": "Origins Store Qualifier",
 };
 
 export const CATEGORY_STYLE: Record<"official" | "shop" | "community", string> = {
@@ -52,13 +70,13 @@ const STATUS_STYLE: Record<Tournament["status"], string> = {
   finished: "bg-subcanvas text-ink-soft",
 };
 
-export function TournamentCard({ t }: { t: Tournament }) {
+export function TournamentCard({ t, lang = "ko" }: { t: Tournament; lang?: Lang }) {
   const eventType = eventTypeOf(t);
   // 오리진 스토어 예선은 상위 대회로 이어지는 예선이라 다른 대회보다 눈에 띄게 강조한다.
   const isOriginQualifier = eventType === "오리진 스토어 예선";
   return (
     <Link
-      href={`/tournaments/${t.slug}`}
+      href={`${lang === "en" ? "/en" : ""}/tournaments/${t.slug}`}
       className={cn(
         "group flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition",
         isOriginQualifier
@@ -83,7 +101,7 @@ export function TournamentCard({ t }: { t: Tournament }) {
               STATUS_STYLE[t.status],
             )}
           >
-            {STATUS_LABEL[t.status]}
+            {pick(lang, STATUS_LABEL[t.status], STATUS_LABEL_EN[t.status])}
           </span>
           <span
             className={cn(
@@ -91,7 +109,7 @@ export function TournamentCard({ t }: { t: Tournament }) {
               CATEGORY_STYLE[categoryOf(t)],
             )}
           >
-            {CATEGORY_LABEL[categoryOf(t)]}
+            {pick(lang, CATEGORY_LABEL[categoryOf(t)], CATEGORY_LABEL_EN[categoryOf(t)])}
           </span>
         </div>
       </div>
@@ -104,7 +122,7 @@ export function TournamentCard({ t }: { t: Tournament }) {
             )}
           >
             {isOriginQualifier && <Star className="h-3 w-3 fill-current" />}
-            {eventType}
+            {pick(lang, eventType, EVENT_TYPES_EN[eventType])}
           </span>
         )}
         <h2 className="font-display text-title-lg font-bold text-ink">{t.name}</h2>
@@ -115,7 +133,7 @@ export function TournamentCard({ t }: { t: Tournament }) {
           </span>
           <span className="inline-flex items-center gap-1.5">
             {t.is_online ? <Globe className="h-3.5 w-3.5" /> : <MapPin className="h-3.5 w-3.5" />}
-            {t.is_online ? "온라인" : (t.location ?? "장소 미정")}
+            {t.is_online ? pick(lang, "온라인", "Online") : (t.location ?? pick(lang, "장소 미정", "TBA"))}
           </span>
           {t.prize_pool && (
             <span className="inline-flex items-center gap-1.5">

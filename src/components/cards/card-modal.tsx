@@ -14,6 +14,7 @@ import { setCollectionQty } from "@/app/me/collection-actions";
 import { LocalizedCard } from "@/components/cards/localized-card";
 import { CardText } from "@/components/cards/card-text";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/lib/i18n/use-lang";
 
 const DOMAIN_BY_SLUG = new Map(CARD_DOMAINS.map((d) => [d.slug, d]));
 const TYPE_LABEL = new Map(CARD_TYPES.map((t) => [t.slug, t.label]));
@@ -31,6 +32,7 @@ export function CardModal({
   position,
   ownedQty = 0,
   onOwnedChange,
+  initialLocale = "ko",
 }: {
   card: Card;
   onClose: () => void;
@@ -40,11 +42,16 @@ export function CardModal({
   /** 내 컬렉션 보유 수량 (로그인 안 했으면 항상 0). */
   ownedQty?: number;
   onOwnedChange?: (cardId: string, qty: number) => void;
+  /** 처음 열 때 보여줄 언어 — 영어판(/en)에서는 영문 카드로 연다. */
+  initialLocale?: "ko" | "en";
 }) {
   const [printingId, setPrintingId] = useState(
     () => (card.printings.find((p) => p.isBase) ?? card.printings[0])?.id,
   );
-  const [locale, setLocale] = useState<"ko" | "en">("ko");
+  const lang = useLang();
+  const en = lang === "en";
+  const T = (ko: string, english: string) => (en ? english : ko);
+  const [locale, setLocale] = useState<"ko" | "en">(initialLocale);
   const [proxyBusy, setProxyBusy] = useState(false);
   const [qty, setQty] = useState(ownedQty);
   const [, startTransition] = useTransition();
@@ -125,7 +132,7 @@ export function CardModal({
           <button
             type="button"
             onClick={onPrev}
-            aria-label="이전 카드"
+            aria-label={T("이전 카드", "Previous card")}
             className="absolute left-1.5 top-1/2 z-20 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-scrim/55 text-white backdrop-blur-sm transition hover:bg-scrim/75"
           >
             <ChevronLeft className="h-5 w-5" />
@@ -135,7 +142,7 @@ export function CardModal({
           <button
             type="button"
             onClick={onNext}
-            aria-label="다음 카드"
+            aria-label={T("다음 카드", "Next card")}
             className="absolute right-1.5 top-1/2 z-20 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-scrim/55 text-white backdrop-blur-sm transition hover:bg-scrim/75"
           >
             <ChevronRight className="h-5 w-5" />
@@ -213,7 +220,7 @@ export function CardModal({
               type="button"
               onClick={onClose}
               className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-subcanvas text-ink-soft hover:text-ink"
-              aria-label="닫기"
+              aria-label={T("닫기", "Close")}
             >
               <X className="h-4 w-4" />
             </button>
@@ -231,32 +238,34 @@ export function CardModal({
                     locale === l ? "bg-primary text-white" : "text-ink-soft hover:bg-subcanvas",
                   )}
                 >
-                  {l === "ko" ? "한글" : "영문"}
+                  {l === "ko" ? "KO" : "EN"}
                 </button>
               ))}
             </div>
           )}
 
           <dl className="grid grid-cols-[4.5rem_1fr] gap-x-3 gap-y-2 text-body-sm">
-            <Row label="확장팩">
+            <Row label={T("확장팩", "Set")}>
               {SET_LABEL.get(card.setCode) ?? card.setCode}
             </Row>
             {cardNumber(card) && (
-              <Row label="카드 번호">
+              <Row label={T("카드 번호", "Card number")}>
                 <span className="font-mono">{cardNumber(card)}</span>
               </Row>
             )}
-            <Row label="타입">{TYPE_LABEL.get(card.type) ?? card.type}</Row>
-            <Row label="희귀도">
+            <Row label={T("타입", "Type")}>
+              {en ? (CARD_TYPES.find((t) => t.slug === card.type)?.en ?? card.type) : (TYPE_LABEL.get(card.type) ?? card.type)}
+            </Row>
+            <Row label={T("희귀도", "Rarity")}>
               <span className={cn("rounded-full px-2 py-0.5 text-label-sm font-bold", rarity.className)}>
                 {rarity.label}
               </span>
             </Row>
-            <Row label="코스트">{card.cost ?? "—"}</Row>
-            {card.power != null && <Row label="위력">{card.power}</Row>}
-            <Row label="영역">
+            <Row label={T("코스트", "Cost")}>{card.cost ?? "—"}</Row>
+            {card.power != null && <Row label={T("위력", "Might")}>{card.power}</Row>}
+            <Row label={T("영역", "Domain")}>
               <span className="flex flex-wrap gap-1.5">
-                {card.domains.length === 0 && "무색"}
+                {card.domains.length === 0 && T("무색", "Colorless")}
                 {card.domains.map((slug) => {
                   const d = DOMAIN_BY_SLUG.get(slug);
                   return (
@@ -270,7 +279,7 @@ export function CardModal({
               </span>
             </Row>
             {card.subtypes.length > 0 && (
-              <Row label="태그">
+              <Row label={T("태그", "Tags")}>
                 <span className="flex flex-wrap gap-1.5">
                   {card.subtypes.map((tag) => (
                     <Link
@@ -298,18 +307,22 @@ export function CardModal({
           )}
           {t.text && (
             <p className="-mt-1 text-label-sm text-ink-soft/70">
-              태그·<span className="font-bold text-primary-strong">[대괄호]</span> 용어를 누르면 그 효과가 있는 카드로 이동합니다.
+              {T("태그·", "Tap a tag or ")}
+              <span className="font-bold text-primary-strong">[bracket]</span>
+              {T(" 용어를 누르면 그 효과가 있는 카드로 이동합니다.", " term to find cards with that effect.")}
             </p>
           )}
           {!hasKo && (
-            <p className="text-label-sm text-ink-soft/70">한국어 번역 준비 중입니다.</p>
+            <p className="text-label-sm text-ink-soft/70">
+              {T("한국어 번역 준비 중입니다.", "Korean translation coming soon.")}
+            </p>
           )}
 
           <div className="mt-auto border-t border-line/60 pt-3">
             <div className="mb-3 flex items-center justify-between gap-3">
               <span className="flex items-center gap-1.5 text-label-lg font-bold text-ink">
                 <Layers className="h-4 w-4 text-primary" />
-                내 컬렉션
+                {T("내 컬렉션", "My collection")}
               </span>
               {qty === 0 ? (
                 <button
@@ -318,14 +331,14 @@ export function CardModal({
                   className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-label-md font-bold text-white transition hover:bg-primary-container"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  담기
+                  {T("담기", "Add")}
                 </button>
               ) : (
                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-line px-1 py-1">
                   <button
                     type="button"
                     onClick={() => bumpQty(-1)}
-                    aria-label="한 장 빼기"
+                    aria-label={T("한 장 빼기", "Remove one")}
                     className="grid h-7 w-7 place-items-center rounded text-ink-soft hover:bg-subcanvas hover:text-ink"
                   >
                     <Minus className="h-4 w-4" />
@@ -336,7 +349,7 @@ export function CardModal({
                   <button
                     type="button"
                     onClick={() => bumpQty(1)}
-                    aria-label="한 장 더"
+                    aria-label={T("한 장 더", "Add one")}
                     className="grid h-7 w-7 place-items-center rounded text-ink-soft hover:bg-subcanvas hover:text-ink"
                   >
                     <Plus className="h-4 w-4" />
@@ -351,7 +364,7 @@ export function CardModal({
               className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3.5 py-2 text-label-md font-bold text-ink-soft transition hover:border-primary/40 hover:text-ink disabled:opacity-50"
             >
               <Printer className="h-4 w-4" />
-              {proxyBusy ? "만드는 중…" : "프록시 다운로드"}
+              {proxyBusy ? T("만드는 중…", "Creating…") : T("프록시 다운로드", "Download proxy")}
             </button>
             <p className="mt-1.5 text-label-sm text-ink-soft/70">
               리프트바운드 규격(63×88mm · 300DPI) PNG. 실제 크기로 인쇄해 컷 가이드대로 자르세요.

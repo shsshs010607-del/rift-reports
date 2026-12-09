@@ -9,11 +9,12 @@ import type { Tier } from "@/lib/types/database";
 import { TIER_DECKS, TIER_META } from "@/lib/data/tier-list";
 import { getBestMetaDeckByLegend, getMetaDecks } from "@/lib/meta-decks";
 import { cn } from "@/lib/utils";
+import { pick, type Lang } from "@/lib/i18n";
 
 /**
  * 덱 티어리스트 보드 (S·A·B·C·Z). 완성 덱 연동 전까지 레전드 기준 임시 데이터.
  */
-export async function TierBoard() {
+export async function TierBoard({ lang }: { lang: Lang }) {
   let legendByName = new Map<string, Card>();
   try {
     const legends = await getCardService().searchCards({ type: "legend" });
@@ -53,7 +54,9 @@ export async function TierBoard() {
               <span className="font-display text-[24px] font-black leading-none sm:text-[40px]">
                 {s.label}
               </span>
-              <span className="hidden text-[11px] font-bold opacity-90 sm:block">{TIER_META[tier].note}</span>
+              <span className="hidden text-[11px] font-bold opacity-90 sm:block">
+                {pick(lang, TIER_META[tier].note, TIER_META[tier].noteEn)}
+              </span>
             </div>
 
             <ul className="grid flex-1 gap-2 p-2.5 [grid-template-columns:repeat(auto-fill,minmax(142px,1fr))] sm:[grid-template-columns:repeat(auto-fill,minmax(180px,1fr))]">
@@ -62,8 +65,8 @@ export async function TierBoard() {
                 const art = legend?.localization.ko?.imageUrl ?? legend?.localization.en.imageUrl ?? legend?.imageUrl;
                 const meta = (deck.metaDeckId && metaById.get(deck.metaDeckId)) || bestDeck[deck.legendEn];
                 const href = meta
-                  ? `/deck-simulator?d=${encodeURIComponent(meta.deck_code)}`
-                  : `/decks?legend=${encodeURIComponent(deck.legendEn)}`;
+                  ? `${lang === "en" ? "/en" : ""}/sim/deck?d=${encodeURIComponent(meta.deck_code)}`
+                  : `${lang === "en" ? "/en" : ""}/decks?legend=${encodeURIComponent(deck.legendEn)}`;
                 return (
                   <li key={deck.id}>
                     <Link
@@ -75,7 +78,7 @@ export async function TierBoard() {
                         {art ? (
                           <Image
                             src={art}
-                            alt={deck.keyCard}
+                            alt={pick(lang, deck.keyCard, deck.legendEn.split(" - ")[0])}
                             fill
                             sizes="(max-width:640px) 45vw, 220px"
                             className="object-cover object-top transition group-hover:scale-[1.03]"
@@ -96,17 +99,21 @@ export async function TierBoard() {
                       </div>
                       <div className="flex flex-1 flex-col gap-0.5 px-2.5 py-2">
                         <p className="truncate text-label-lg font-bold leading-tight text-ink">
-                          {deck.name}
+                          {pick(lang, deck.name, deck.nameEn ?? deck.legendEn.split(" - ")[0])}
                         </p>
-                        <p className="line-clamp-2 text-label-sm text-ink-soft">{deck.subtitle}</p>
+                        {pick(lang, deck.subtitle, deck.subtitleEn ?? "") !== "" && (
+                          <p className="line-clamp-2 text-label-sm text-ink-soft">
+                            {pick(lang, deck.subtitle, deck.subtitleEn ?? "")}
+                          </p>
+                        )}
                         <span className="mt-1 inline-flex items-center gap-0.5 self-end text-label-sm font-semibold text-primary-strong">
                           {meta ? (
                             <>
                               {meta.is_tournament && <Trophy className="h-3 w-3" />}
-                              메타 덱
+                              {pick(lang, "메타 덱", "Meta deck")}
                             </>
                           ) : (
-                            "공략"
+                            pick(lang, "공략", "Guide")
                           )}
                           <ArrowRight className="h-3 w-3" />
                         </span>
@@ -120,7 +127,11 @@ export async function TierBoard() {
         );
       })}
       <p className="px-1 text-label-sm text-ink-soft">
-        ※ 출시 초기 메타 예상 기준입니다. 대회·플레이 데이터가 쌓이면 갱신됩니다. 카드 이미지는 각 덱의 레전드입니다.
+        {pick(
+          lang,
+          "※ 출시 초기 메타 예상 기준입니다. 대회·플레이 데이터가 쌓이면 갱신됩니다. 카드 이미지는 각 덱의 레전드입니다.",
+          "※ Early-meta estimate. Updated as event and play data accumulates. Card art shows each deck's legend.",
+        )}
       </p>
     </div>
   );

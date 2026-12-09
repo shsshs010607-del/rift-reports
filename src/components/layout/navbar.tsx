@@ -4,21 +4,26 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X, Search, Home, ChevronDown } from "lucide-react";
-import { NAV_GROUPS, type NavGroup, type NavItem } from "@/lib/nav-groups";
+import { STATIC_SIM_PAGES, navGroups } from "@/lib/nav-groups";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { LogoMark } from "@/components/ui/logo";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
+import { localePath, splitLocale, type Lang } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n/use-lang";
 import type { User } from "@supabase/supabase-js";
 
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const lang = useLang();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [user, setUser] = useState<User | null>(null);
+  const groups = navGroups(lang);
+  const L = (href: string) => localePath(lang, href);
 
   useEffect(() => {
     if (!hasSupabaseEnv) return;
@@ -30,32 +35,51 @@ export function Navbar() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  // /en 접두사를 뺀 경로로 활성 메뉴를 판단한다.
+  const bare = splitLocale(pathname).path;
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+    href === "/" ? bare === "/" : bare === href || bare.startsWith(href + "/");
 
   // /cards 와 /cards/proxy 처럼 접두사가 겹치면 가장 긴 경로만 활성으로 본다.
-  const bestPath = NAV_GROUPS.flatMap((g) => g.items.map((i) => i.href.split("?")[0]))
+  const bestPath = groups
+    .flatMap((g) => g.items.map((i) => i.href.split("?")[0]))
     .filter((h) => h.startsWith("/") && !h.endsWith(".html") && isActive(h))
     .sort((a, b) => b.length - a.length)[0];
   const itemActive = (href: string) => !!bestPath && href.split("?")[0] === bestPath;
-  const groupActive = (g: NavGroup) => g.items.some((i) => itemActive(i.href));
+  const groupActive = (g: { items: { href: string }[] }) => g.items.some((i) => itemActive(i.href));
 
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const term = q.trim();
-    if (term) router.push(`/cards?q=${encodeURIComponent(term)}`);
+    if (term) router.push(`${L("/cards")}?q=${encodeURIComponent(term)}`);
+  };
+
+  const t = {
+    home: lang === "en" ? "Home" : "홈",
+    search: lang === "en" ? "Search cards…" : "카드 검색…",
+    login: lang === "en" ? "Sign in" : "로그인",
+    profile: lang === "en" ? "My profile" : "내 프로필",
+    menu: lang === "en" ? "Menu" : "메뉴",
+    comingSoon: lang === "en" ? "Coming soon" : "준비 중",
+    logo: lang === "en" ? "RIBA.GG home" : "리바지지 홈",
   };
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 bg-surface/95 shadow-header backdrop-blur-xl">
       <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-2 px-4 sm:gap-4 sm:px-gutter-desktop">
-        <Link href="/" aria-label="리바지지 홈" className="flex shrink-0 items-center">
+        <Link href={L("/")} aria-label={t.logo} className="flex shrink-0 items-center">
           <LogoMark className="shadow-e1" />
         </Link>
 
         <nav className="hidden flex-1 items-center gap-0.5 xl:flex">
-          {NAV_GROUPS.map((g) => (
-            <GroupMenu key={g.label} group={g} active={groupActive(g)} itemActive={itemActive} />
+          {groups.map((g) => (
+            <GroupMenu
+              key={g.label}
+              group={g}
+              active={groupActive(g)}
+              itemActive={itemActive}
+              lang={lang}
+            />
           ))}
         </nav>
 
@@ -66,31 +90,32 @@ export function Navbar() {
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="카드 검색…"
+              placeholder={t.search}
               className="w-36 rounded-full bg-surface-container-lowest py-2 pl-9 pr-3 text-body-sm text-on-surface shadow-xs placeholder:text-outline-variant focus:outline-none focus:ring-2 focus:ring-primary-container 2xl:w-52"
             />
           </form>
+          <LangToggle lang={lang} path={bare} />
           <ThemeToggle />
           <NotificationBell />
 
           {user ? (
             <Link
-              href="/me"
+              href={L("/me")}
               className="flex items-center gap-2 rounded-full bg-surface-container-lowest py-1 pl-1 pr-3 shadow-xs"
             >
               <span className="grid h-9 w-9 place-items-center rounded-full bg-primary-fixed text-body-md font-bold text-on-primary-fixed-variant ring-1 ring-outline-variant">
                 {(user.email ?? "U")[0].toUpperCase()}
               </span>
               <span className="hidden text-body-md font-bold leading-tight text-on-surface lg:block xl:hidden 2xl:block">
-                내 프로필
+                {t.profile}
               </span>
             </Link>
           ) : (
             <Link
-              href="/login"
+              href={L("/login")}
               className="hidden rounded-lg bg-surface-container-high px-4 py-2.5 text-body-md font-bold text-primary transition hover:bg-surface-container-highest sm:inline-flex"
             >
-              로그인
+              {t.login}
             </Link>
           )}
 
@@ -98,7 +123,7 @@ export function Navbar() {
             type="button"
             onClick={() => setOpen((v) => !v)}
             className="grid h-11 w-11 place-items-center rounded-full border-2 border-outline-variant xl:hidden"
-            aria-label="메뉴"
+            aria-label={t.menu}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -115,12 +140,12 @@ export function Navbar() {
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="카드 검색…"
+                placeholder={t.search}
                 className="w-full rounded-full bg-surface-container-lowest py-2.5 pl-10 pr-4 text-body-md text-on-surface shadow-xs placeholder:text-outline-variant focus:outline-none focus:ring-2 focus:ring-primary-container"
               />
             </form>
             <Link
-              href="/"
+              href={L("/")}
               onClick={() => setOpen(false)}
               className={cn(
                 "flex items-center gap-2 rounded-xl px-space-sm py-space-sm text-title-md transition-colors",
@@ -129,9 +154,10 @@ export function Navbar() {
                   : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface",
               )}
             >
-              <Home className="h-[18px] w-[18px]" />홈
+              <Home className="h-[18px] w-[18px]" />
+              {t.home}
             </Link>
-            {NAV_GROUPS.map((g) => (
+            {groups.map((g) => (
               <div key={g.label} className="mt-2">
                 <div className="px-space-sm pb-1 text-label-sm font-bold uppercase tracking-wide text-outline">
                   {g.label}
@@ -144,7 +170,7 @@ export function Navbar() {
                         key={item.href}
                         className="block px-space-sm py-2 text-body-md text-on-surface-variant/60"
                       >
-                        {item.label} · 준비 중
+                        {item.label} · {t.comingSoon}
                       </span>
                     );
                   const cls = cn(
@@ -154,11 +180,17 @@ export function Navbar() {
                       : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface",
                   );
                   return external ? (
-                    <a key={item.href} href={url} target="_blank" rel="noopener noreferrer" className={cls}>
+                    <a
+                      key={item.href}
+                      href={L(url)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={cls}
+                    >
                       {item.label}
                     </a>
                   ) : (
-                    <Link key={item.href} href={url} onClick={() => setOpen(false)} className={cls}>
+                    <Link key={item.href} href={L(url)} onClick={() => setOpen(false)} className={cls}>
                       {item.label}
                     </Link>
                   );
@@ -166,11 +198,11 @@ export function Navbar() {
               </div>
             ))}
             <Link
-              href={user ? "/me" : "/login"}
+              href={L(user ? "/me" : "/login")}
               onClick={() => setOpen(false)}
               className="btn-primary mt-space-sm"
             >
-              {user ? "내 프로필" : "로그인"}
+              {user ? t.profile : t.login}
             </Link>
           </div>
         </div>
@@ -179,10 +211,51 @@ export function Navbar() {
   );
 }
 
+/** KR / EN 전환 — 현재 경로를 유지한 채 접두사만 바꾼다. */
+function LangToggle({ lang, path }: { lang: Lang; path: string }) {
+  const router = useRouter();
+  const go = (next: Lang) => {
+    if (next === lang) return;
+    const search = typeof window !== "undefined" ? window.location.search : "";
+    const base = next === "en" ? `/en${path === "/" ? "" : path}` || "/en" : path;
+    router.push(`${base || "/"}${search}`);
+  };
+  return (
+    <div
+      className="flex items-center rounded-full bg-surface-container-lowest p-0.5 text-label-sm font-bold shadow-xs ring-1 ring-outline-variant/60"
+      role="group"
+      aria-label="Language"
+    >
+      <button
+        type="button"
+        onClick={() => go("ko")}
+        aria-pressed={lang === "ko"}
+        className={cn(
+          "rounded-full px-2 py-1 transition",
+          lang === "ko" ? "bg-primary text-white" : "text-on-surface-variant hover:text-on-surface",
+        )}
+      >
+        KR
+      </button>
+      <button
+        type="button"
+        onClick={() => go("en")}
+        aria-pressed={lang === "en"}
+        className={cn(
+          "rounded-full px-2 py-1 transition",
+          lang === "en" ? "bg-primary text-white" : "text-on-surface-variant hover:text-on-surface",
+        )}
+      >
+        EN
+      </button>
+    </div>
+  );
+}
+
 function subHref(href: string): { url: string; external: boolean; disabled: boolean } {
-  // 정적 HTML 페이지(예: /origins-sim.html)와 외부 주소는 앱 라우터가 아니라
-  // 새 탭으로 연다.
-  if (href.endsWith(".html") || /^https?:\/\//i.test(href)) {
+  // 정적 HTML 페이지(예: /sim/origins — public/sim/*.html 로 서빙)와 외부 주소는
+  // 앱 라우터가 아니라 새 탭으로 연다.
+  if (href.endsWith(".html") || STATIC_SIM_PAGES.includes(href) || /^https?:\/\//i.test(href)) {
     return { url: href, external: true, disabled: false };
   }
   return { url: href, external: false, disabled: false };
@@ -192,10 +265,12 @@ function GroupMenu({
   group,
   active,
   itemActive,
+  lang,
 }: {
-  group: NavGroup;
+  group: { label: string; items: { href: string; label: string; desc?: string }[] };
   active: boolean;
   itemActive: (href: string) => boolean;
+  lang: Lang;
 }) {
   const [open, setOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -234,7 +309,13 @@ function GroupMenu({
         <div className="absolute left-0 top-full z-50 pt-2">
           <div className="min-w-[210px] overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-container-lowest py-1 shadow-e2">
             {group.items.map((item) => (
-              <MenuItem key={item.href} item={item} active={itemActive(item.href)} onNavigate={() => setOpen(false)} />
+              <MenuItem
+                key={item.href}
+                item={item}
+                active={itemActive(item.href)}
+                onNavigate={() => setOpen(false)}
+                lang={lang}
+              />
             ))}
           </div>
         </div>
@@ -247,17 +328,19 @@ function MenuItem({
   item,
   active,
   onNavigate,
+  lang,
 }: {
-  item: NavItem;
+  item: { href: string; label: string; desc?: string };
   active: boolean;
   onNavigate: () => void;
+  lang: Lang;
 }) {
   const { url, external, disabled } = subHref(item.href);
   if (disabled) {
     return (
       <span className="flex items-center justify-between px-3.5 py-2 text-body-sm text-on-surface-variant/60">
         {item.label}
-        <span className="text-label-sm">준비 중</span>
+        <span className="text-label-sm">{lang === "en" ? "Soon" : "준비 중"}</span>
       </span>
     );
   }
@@ -272,11 +355,11 @@ function MenuItem({
     </>
   );
   return external ? (
-    <a href={url} target="_blank" rel="noopener noreferrer" className={cls}>
+    <a href={localePath(lang, url)} target="_blank" rel="noopener noreferrer" className={cls}>
       {body}
     </a>
   ) : (
-    <Link href={url} onClick={onNavigate} className={cls} aria-current={active ? "page" : undefined}>
+    <Link href={localePath(lang, url)} onClick={onNavigate} className={cls} aria-current={active ? "page" : undefined}>
       {body}
     </Link>
   );

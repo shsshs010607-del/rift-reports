@@ -39,6 +39,7 @@ import { ImportDialog } from "@/components/deck/import-dialog";
 import { DECK_RULES, SITE } from "@/lib/constants";
 import { createDeckShare } from "@/lib/deck/deck-share";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/lib/i18n/use-lang";
 
 /**
  * 전설의 영역에 맞춰 룬을 자동으로 채운다.
@@ -76,6 +77,8 @@ export function DeckSimulator({
   initialDeck?: Deck;
   initialCards?: Card[];
 }) {
+  const lang = useLang();
+  const en = lang === "en";
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -132,7 +135,11 @@ export function DeckSimulator({
           if (next.legendId) setPoolTab("main");
         }
       } catch {
-        flashMsg("공유된 덱을 불러오지 못했어요. 잠시 후 새로고침해 주세요.");
+        flashMsg(
+          en
+            ? "Could not load the shared deck. Please refresh in a moment."
+            : "공유된 덱을 불러오지 못했어요. 잠시 후 새로고침해 주세요.",
+        );
       } finally {
         setRestoring(false);
       }
@@ -191,13 +198,16 @@ export function DeckSimulator({
   useEffect(() => {
     if (restoring) return; // 복원 중에 빈 덱으로 URL 을 갈아치우지 않는다
     const t = setTimeout(() => {
+      // 영어판(/en/sim/deck)에서는 접두사를 유지한다. 빠뜨리면 주소가 /sim/deck 으로
+      // 바뀌면서 화면 언어까지 한국어로 되돌아간다.
+      const base = en ? "/en/sim/deck" : "/sim/deck";
       const url = shareCode
-        ? `/deck-simulator?${isDeckCode(shareCode) ? "d" : "deck"}=${shareCode}`
-        : "/deck-simulator";
+        ? `${base}?${isDeckCode(shareCode) ? "d" : "deck"}=${shareCode}`
+        : base;
       router.replace(url, { scroll: false });
     }, 400);
     return () => clearTimeout(t);
-  }, [shareCode, router, restoring]);
+  }, [shareCode, router, restoring, en]);
 
   const rd = useMemo(() => resolveDeck(deck, cacheRef.current), [deck]);
   const counts = useMemo(() => zoneCounts(rd), [rd]);
@@ -225,12 +235,16 @@ export function DeckSimulator({
           break;
         case "legend":
           setDeck((d) => fillRunes(setLegend(d, plan.id), card, runesByDomain.current));
-          flashMsg(`${card.name} 선택 · 룬 12장 자동 채움 → 다음: 챔피언`);
+          flashMsg(
+            en
+              ? `${card.name} chosen · 12 runes auto-filled → next: champion`
+              : `${card.name} 선택 · 룬 12장 자동 채움 → 다음: 챔피언`,
+          );
           advance("champion");
           break;
         case "champion":
           setDeck((d) => setChampion(d, plan.id));
-          flashMsg("선발 챔피언 완료 → 다음: 주 덱 39장");
+          flashMsg(en ? "Chosen champion set → next: 39-card main deck" : "선발 챔피언 완료 → 다음: 주 덱 39장");
           advance("main");
           break;
         case "entry":
@@ -320,9 +334,9 @@ export function DeckSimulator({
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      flashMsg("덱 이미지를 저장했어요");
+      flashMsg(en ? "Deck image saved" : "덱 이미지를 저장했어요");
     } catch {
-      flashMsg("이미지 생성에 실패했어요. 다시 시도해 주세요");
+      flashMsg(en ? "Could not create the image. Please try again." : "이미지 생성에 실패했어요. 다시 시도해 주세요");
     } finally {
       setImgBusy(false);
     }
@@ -337,8 +351,14 @@ export function DeckSimulator({
   if (restoring) {
     return (
       <div className="grid place-items-center rounded-2xl border border-line bg-card px-6 py-20 text-center">
-        <p className="text-body-md font-bold text-ink">공유된 덱을 불러오는 중…</p>
-        <p className="mt-1 text-body-sm text-ink-soft">덱 코드를 해석해 카드 목록과 맞춰 보고 있습니다.</p>
+        <p className="text-body-md font-bold text-ink">
+          {en ? "Loading the shared deck…" : "공유된 덱을 불러오는 중…"}
+        </p>
+        <p className="mt-1 text-body-sm text-ink-soft">
+          {en
+            ? "Reading the deck code and matching it against the card list."
+            : "덱 코드를 해석해 카드 목록과 맞춰 보고 있습니다."}
+        </p>
       </div>
     );
   }
@@ -350,18 +370,19 @@ export function DeckSimulator({
         <input
           value={deck.name}
           onChange={(e) => setDeck((d) => renameDeck(d, e.target.value))}
-          aria-label="덱 이름"
+          aria-label={en ? "Deck name" : "덱 이름"}
           className="min-w-40 flex-1 rounded-xl border border-line bg-subcanvas/50 px-3 py-2 text-title-md font-bold text-ink focus:border-primary focus:outline-none"
         />
         <span className="flex items-center gap-1.5 text-body-sm text-ink-soft">
-          총 {total}장{sideN > 0 && ` · 사이드 ${sideN}장`}
+          {en ? `${total} cards` : `총 ${total}장`}
+          {sideN > 0 && (en ? ` · side ${sideN}` : ` · 사이드 ${sideN}장`)}
           {isComplete ? (
             <span className="rounded-full bg-emerald/15 px-2 py-0.5 text-label-sm font-bold text-emerald">
-              완성
+              {en ? "Complete" : "완성"}
             </span>
           ) : errorCount > 0 ? (
             <span className="rounded-full bg-error/10 px-2 py-0.5 text-label-sm font-bold text-error">
-              규칙 위반 {errorCount}
+              {en ? "Rule issues" : "규칙 위반"} {errorCount}
             </span>
           ) : null}
         </span>
@@ -386,10 +407,10 @@ export function DeckSimulator({
         <div className="flex flex-col rounded-2xl border border-line bg-card">
           <div className="flex border-b border-line">
             <TabButton active={rightTab === "deck"} onClick={() => setRightTab("deck")}>
-              <Layers className="h-4 w-4" /> 덱
+              <Layers className="h-4 w-4" /> {en ? "Deck" : "덱"}
             </TabButton>
             <TabButton active={rightTab === "hand"} onClick={() => setRightTab("hand")}>
-              <Sparkles className="h-4 w-4" /> 샘플 핸드
+              <Sparkles className="h-4 w-4" /> {en ? "Sample hand" : "샘플 핸드"}
             </TabButton>
           </div>
 
@@ -412,7 +433,7 @@ export function DeckSimulator({
                   code={isDeckCode(shareCode) ? shareCode : null}
                   legendName={rd.legend?.name ?? null}
                   empty={total === 0 && sideN === 0}
-                  onLoad={(loadCode) => router.push(`/deck-simulator?d=${loadCode}`)}
+                  onLoad={(loadCode) => router.push(`${en ? "/en" : ""}/sim/deck?d=${loadCode}`)}
                 />
 
                 <button
@@ -422,25 +443,41 @@ export function DeckSimulator({
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-primary/40 bg-primary/5 px-4 py-2 text-label-md font-bold text-primary-strong transition hover:bg-primary/10 disabled:opacity-40"
                 >
                   <ImageDown className="h-4 w-4" />
-                  {imgBusy ? "이미지 만드는 중…" : "덱 이미지 저장 (PNG)"}
+                  {imgBusy
+                    ? en
+                      ? "Rendering image…"
+                      : "이미지 만드는 중…"
+                    : en
+                      ? "Save deck image (PNG)"
+                      : "덱 이미지 저장 (PNG)"}
                 </button>
 
                 <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                   <ActionButton onClick={() => setImportOpen(true)} icon={<Upload className="h-4 w-4" />}>
-                    가져오기
+                    {en ? "Import" : "가져오기"}
                   </ActionButton>
                   <ActionButton onClick={exportCode} icon={<Download className="h-4 w-4" />}>
-                    덱 코드
+                    {en ? "Deck code" : "덱 코드"}
                   </ActionButton>
                   <ActionButton onClick={copyShareLink} icon={copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}>
-                    {copied ? "복사됨" : sharing ? "링크 만드는 중…" : "공유"}
+                    {copied
+                      ? en
+                        ? "Copied"
+                        : "복사됨"
+                      : sharing
+                        ? en
+                          ? "Creating link…"
+                          : "링크 만드는 중…"
+                        : en
+                          ? "Share"
+                          : "공유"}
                   </ActionButton>
                   <ActionButton
                     onClick={() => setDeck((d) => clearDeck(d))}
                     icon={<Eraser className="h-4 w-4" />}
                     danger
                   >
-                    비우기
+                    {en ? "Clear" : "비우기"}
                   </ActionButton>
                 </div>
               </div>

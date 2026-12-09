@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0b10" />
+<script>
+/* GA4 — 이 페이지는 public/ 밑 정적 HTML이라 Next.js 레이아웃의 GoogleAnalytics 컴포넌트를
+ * 안 거친다. GTM이 "태그되지 않음"으로 잡아내서 여기 따로 심음. 허용 호스트(riba.gg)만
+ * 전송하는 것도 src/lib/analytics.ts의 gaAllowedHere()와 동일하게 맞춤. */
+(function(){
+  var GA_ID = 'G-YRZTJHB12X';
+  var ALLOWED_HOSTS = ['riba.gg', 'www.riba.gg'];
+  if (ALLOWED_HOSTS.indexOf(location.hostname.toLowerCase()) === -1) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('js', new Date());
+  gtag('config', GA_ID);
+})();
+</script>
+<script>
+/* AdSense 로더 — 이 페이지도 정적 HTML이라 layout.tsx의 AdSenseScript를 안 거친다.
+ * 광고칸 자체(#adUnit)는 본문 하단에 있음. 허용 호스트는 src/lib/ads.ts의
+ * adsAllowedHere()와 동일. */
+(function(){
+  var ADS_CLIENT = 'ca-pub-5310171214105326';
+  var ALLOWED_HOSTS = ['riba.gg', 'www.riba.gg'];
+  if (ALLOWED_HOSTS.indexOf(location.hostname.toLowerCase()) === -1) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADS_CLIENT;
+  s.crossOrigin = 'anonymous';
+  document.head.appendChild(s);
+  window.__adsAllowed = true;
+})();
+</script>
+<title>리프트바운드 오리진 언박싱 시뮬레이터</title>
+<meta name="description" content="리프트바운드 오리진(OGN) 부스터 팩·박스·카톤 개봉 시뮬레이터 — 실제 카드 데이터로 뽑아봅니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://cmsassets.rgpub.io" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+  :root{
+    --bg:#0a0b10;
+    --surface:#171a22;
+    --surface-2:#1e222c;
+    --line:#2b2f3b;
+    --line-soft:#20232d;
+    --text:#f4f1ea;
+    --text-dim:#9298a8;
+    --text-faint:#5c6273;
+    --red:#e0243f;
+    --gold:#e8b84b;
+    --gold-bright:#ffe8a8;
+    --gold-dim:#5c4a20;
+    --c-common:#8a93a6;
+    --c-uncommon:#4fd18a;
+    --c-rare:#5aa7ff;
+    --c-epic:#b073ff;
+    --c-showcase:#f2b73a;
+    --c-overnumbered:#ff8a3d;
+    --c-signature:#e0243f;
+    --c-hanbok:#ff5f8f;
+    --font-display:'Black Han Sans','Noto Sans KR',sans-serif;
+    --font-body:'Noto Sans KR',sans-serif;
+    --font-mono:'Chakra Petch',sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{color-scheme:dark;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 900px 500px at 50% -10%, #1c1424 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:36px 20px 80px;display:flex;flex-direction:column;align-items:center;}
+
+  .top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:30px;flex-wrap:wrap;}
+  .top-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .riba-link{
+    font-family:var(--font-display);font-size:14px;color:#1a0507;
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+    padding:4px 12px;border-radius:999px;text-decoration:none;letter-spacing:.02em;
+    box-shadow:0 4px 12px -4px rgba(232,184,75,.5);transition:transform .15s ease;
+  }
+  .riba-link:hover{transform:translateY(-1px);}
+  .brand{font-family:var(--font-mono);font-weight:600;font-size:12px;letter-spacing:.18em;color:var(--text-faint);text-transform:uppercase;}
+  .brand b{color:var(--red);}
+  /* 2탄 스피릿포지드 시뮬레이터로 바로 넘어가는 링크 — 상단 오른쪽에 한 줄. */
+  .crosslink{
+    display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+    font-family:var(--font-mono);font-size:11.5px;font-weight:600;letter-spacing:.04em;
+    color:var(--text-dim);background:var(--surface);border:1px solid var(--line-soft);
+    padding:6px 12px;border-radius:999px;transition:border-color .15s ease,color .15s ease;
+  }
+  .crosslink:hover{border-color:var(--gold-dim);color:var(--gold-bright);}
+  .crosslink b{color:var(--gold);}
+
+  h1.title{font-family:var(--font-display);font-weight:400;font-size:clamp(28px,5vw,46px);line-height:1.1;margin:0 0 8px;text-align:center;text-wrap:balance;}
+  h1.title .em{color:var(--gold);}
+  .sub{font-size:14px;color:var(--text-dim);text-align:center;margin:0 0 34px;line-height:1.6;max-width:560px;}
+  .sub b{color:var(--text);font-weight:700;}
+
+
+  .rarity-guide{width:100%;max-width:760px;margin-bottom:30px;}
+  .rarity-guide h2{font-family:var(--font-display);font-weight:400;font-size:16px;margin:0 0 3px;text-align:center;color:var(--gold-bright);}
+  .rarity-guide .rg-sub{font-size:11.5px;color:var(--text-faint);text-align:center;margin:0 0 14px;line-height:1.6;}
+  .rg-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
+  .rg-card{width:92px;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;}
+  .rg-img{width:92px;height:128px;border-radius:8px;overflow:hidden;background:var(--surface);border:1px solid var(--r-color,var(--line));box-shadow:0 0 14px -3px var(--r-glow,transparent);}
+  .rg-img.land{width:92px;height:66px;}
+  .rg-img img{width:100%;height:100%;object-fit:cover;display:block;}
+  .rg-label{font-size:11px;font-weight:700;color:var(--rg-color,var(--text));text-align:center;line-height:1.3;}
+  .rg-pct{font-family:var(--font-mono);font-size:10px;color:var(--text-faint);text-align:center;}
+
+  .picker{width:100%;max-width:640px;display:flex;flex-direction:column;gap:16px;margin-bottom:26px;}
+  .picker-row{display:flex;align-items:center;gap:10px;}
+  .picker-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:var(--text-faint);text-transform:uppercase;width:64px;flex:none;}
+  .picker-opts{display:flex;gap:8px;flex:1;flex-wrap:wrap;}
+  .opt-btn{
+    font-family:var(--font-mono);font-weight:600;font-size:13px;color:var(--text-dim);
+    background:var(--surface);border:1px solid var(--line-soft);border-radius:999px;
+    padding:9px 18px;cursor:pointer;transition:all .15s ease;
+  }
+  .opt-btn:hover{border-color:var(--gold-dim);color:var(--text);}
+  .opt-btn.active{background:linear-gradient(180deg,var(--gold-bright),var(--gold));color:#1a0507;border-color:transparent;}
+  .opt-btn .sc{display:block;font-size:10px;opacity:.75;margin-top:1px;}
+  .opt-btn.active .sc{opacity:.65;}
+
+  .open-btn{
+    font-family:var(--font-display);font-weight:400;font-size:20px;letter-spacing:.02em;color:#1a0507;
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold));border:none;padding:16px 48px;
+    border-radius:999px;cursor:pointer;box-shadow:0 14px 30px -10px rgba(232,184,75,.5);
+    transition:transform .18s ease, box-shadow .18s ease;margin-bottom:34px;
+  }
+  .open-btn:hover{transform:translateY(-2px);box-shadow:0 18px 36px -10px rgba(232,184,75,.65);}
+  .open-btn:active{transform:translateY(0);}
+  .open-btn:disabled{opacity:.4;cursor:default;transform:none;box-shadow:none;}
+
+  .open-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;}
+  .open-row .open-btn{margin-bottom:0;}
+  .openall-btn{
+    font-family:var(--font-mono);font-weight:700;font-size:14px;letter-spacing:.03em;color:var(--gold);
+    background:transparent;border:1px solid var(--gold-dim);padding:15px 26px;border-radius:999px;
+    cursor:pointer;transition:background .15s ease, transform .18s ease;
+  }
+  .openall-btn:hover{background:rgba(232,184,75,.12);transform:translateY(-1px);}
+
+  .pack-progress{
+    font-family:var(--font-mono);font-size:12px;color:var(--text-faint);text-align:center;margin-bottom:14px;
+  }
+  .pack-progress b{color:var(--gold);}
+  .next-pack-row{display:flex;justify-content:center;margin-top:22px;margin-bottom:6px;}
+
+  .stage{width:100%;position:relative;min-height:60px;}
+  .empty-hint{text-align:center;color:var(--text-faint);font-size:13px;padding:40px 0;}
+
+  /* ---------- pack (interactive flip) ---------- */
+  .packrow{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;perspective:1600px;margin-bottom:20px;}
+  .fcard{width:130px;height:181px;cursor:pointer;perspective:1000px;}
+  /* 전장(가로) 카드는 잘리지 않게 원본 비율 그대로 */
+  .fcard.land{width:196px;height:140px;}
+  .fcard.locked{cursor:default;}
+  .fcard-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.6,.2,1);}
+  .fcard.flipped .fcard-inner{transform:rotateY(180deg);}
+  .fface{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .fface-back{
+    background:linear-gradient(155deg,#1c1f2a,#12141b 60%);border:1px solid var(--line);
+    box-shadow:0 10px 22px -12px rgba(0,0,0,.6);transition:box-shadow .2s ease, transform .2s ease;
+  }
+  .fface-back svg{width:44px;height:44px;opacity:.55;}
+  .fcard:not(.flipped):hover .fface-back{box-shadow:0 0 0 1px var(--gold),0 0 24px 2px rgba(232,184,75,.3);transform:translateY(-3px);}
+  .fface-front{transform:rotateY(180deg);background:var(--surface);border:1px solid var(--r-color,var(--line));box-shadow:0 0 0 1px var(--r-color,transparent),0 0 22px -4px var(--r-glow,transparent);}
+  .fface-front img{width:100%;height:100%;object-fit:cover;}
+  .fface-front.hanbok{animation:hanbok-glow 1.8s ease-in-out infinite;}
+  @keyframes hanbok-glow{
+    0%,100%{box-shadow:0 0 0 1px var(--c-hanbok),0 0 20px -2px rgba(255,95,143,.5);}
+    50%{box-shadow:0 0 0 2px var(--c-hanbok),0 0 32px 2px rgba(255,95,143,.75);}
+  }
+
+  /* ---------- 쇼케이스 히트 이펙트 ---------- */
+  .fcard.showcase-hit .fface-front{animation:showcase-burst .9s cubic-bezier(.2,.8,.2,1);}
+  @keyframes showcase-burst{
+    0%{box-shadow:0 0 0 1px var(--r-color,transparent),0 0 0 0 rgba(242,183,58,.9);transform:rotateY(180deg) scale(1);}
+    35%{box-shadow:0 0 0 1px var(--r-color,transparent),0 0 46px 14px rgba(242,183,58,.85);transform:rotateY(180deg) scale(1.1);}
+    100%{box-shadow:0 0 0 1px var(--r-color,transparent),0 0 22px -4px var(--r-glow,transparent);transform:rotateY(180deg) scale(1);}
+  }
+  .fcard.showcase-hit .fface-front::after{
+    content:'';position:absolute;inset:-50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(242,183,58,.55) 35%,transparent 68%);
+    opacity:0;animation:showcase-flash .7s ease-out;
+  }
+  @keyframes showcase-flash{0%{opacity:1;transform:scale(.25);}100%{opacity:0;transform:scale(1.7);}}
+  @media (prefers-reduced-motion: reduce){
+    .fcard.showcase-hit .fface-front,
+    .fcard.showcase-hit .fface-front::after{animation:none;}
+  }
+
+  /* ---------- 팩 뜯기 인트로 ---------- */
+  .pack-tear{position:relative;width:130px;height:181px;margin:0 auto 20px;}
+  .pack-half{position:absolute;top:0;width:65px;height:181px;overflow:hidden;}
+  .pack-half.pack-left{left:0;transform-origin:left center;animation:pack-tear-left .65s cubic-bezier(.3,.7,.3,1) forwards;}
+  .pack-half.pack-right{right:0;transform-origin:right center;animation:pack-tear-right .65s cubic-bezier(.3,.7,.3,1) forwards;}
+  .pack-face{
+    width:130px;height:181px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(155deg,#1c1f2a,#12141b 60%);border:1px solid var(--gold);
+    box-shadow:0 10px 22px -12px rgba(0,0,0,.6);
+  }
+  .pack-face svg{width:44px;height:44px;opacity:.7;flex-shrink:0;}
+  .pack-half.pack-right .pack-face{margin-left:-65px;}
+  @keyframes pack-tear-left{
+    0%,20%{transform:rotate(0) translate(0,0);opacity:1;}
+    100%{transform:rotate(-22deg) translate(-26px,6px);opacity:0;}
+  }
+  @keyframes pack-tear-right{
+    0%,20%{transform:rotate(0) translate(0,0);opacity:1;}
+    100%{transform:rotate(22deg) translate(26px,6px);opacity:0;}
+  }
+  .pack-tear-flash{
+    position:absolute;inset:0;margin:auto;width:50px;height:50px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(242,183,58,.6) 40%,transparent 70%);
+    opacity:0;animation:pack-tear-flash .5s ease-out .12s forwards;
+  }
+  @keyframes pack-tear-flash{0%{opacity:0;transform:scale(.2);}40%{opacity:1;}100%{opacity:0;transform:scale(3.4);}}
+  @media (prefers-reduced-motion: reduce){
+    .pack-half, .pack-tear-flash{animation:none;opacity:0;}
+  }
+
+  /* ---------- summary + bulk grid ---------- */
+  .summary{
+    width:100%;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:22px;
+  }
+  .sum-chip{
+    font-family:var(--font-mono);font-size:12px;font-weight:600;padding:7px 14px;border-radius:999px;
+    background:var(--surface);border:1px solid var(--line-soft);color:var(--text-dim);
+  }
+  .sum-chip b{color:var(--chip-color,var(--text));font-weight:700;}
+
+  /* ---------- 구매가 / 획득 시세 / 손익 ---------- */
+  .result-stats{
+    display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:22px;
+  }
+  .rs-item{
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    background:var(--surface);border:1px solid var(--line-soft);
+    padding:10px 22px;border-radius:14px;min-width:110px;
+  }
+  .rs-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;color:var(--text-faint);text-transform:uppercase;}
+  .rs-item b{
+    font-family:var(--font-mono);font-size:16px;font-weight:700;color:var(--text);
+    font-variant-numeric:tabular-nums;display:inline-block;
+  }
+  .rs-item b.bump{animation:price-bump .35s ease;}
+  @keyframes price-bump{
+    0%{transform:scale(1);}
+    40%{transform:scale(1.18);color:#fff;}
+    100%{transform:scale(1);}
+  }
+  .rs-pl.profit{border-color:rgba(79,209,138,.5);}
+  .rs-pl.profit b{color:var(--c-uncommon);}
+  .rs-pl.loss{border-color:rgba(224,36,63,.55);}
+  .rs-pl.loss b{color:var(--red);}
+  .fprice{
+    position:absolute;left:0;right:0;bottom:0;
+    background:rgba(10,11,16,.72);
+    color:var(--gold-bright);
+    font-family:var(--font-mono);font-weight:700;font-size:11px;
+    text-align:center;padding:3px 4px;letter-spacing:.02em;
+    font-variant-numeric:tabular-nums;
+  }
+  .highlights{width:100%;margin-bottom:26px;}
+  .highlights h2{font-family:var(--font-display);font-weight:400;font-size:17px;margin:0 0 12px;text-align:center;color:var(--gold-bright);}
+  .hl-grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;}
+  .hl-card{
+    width:110px;border-radius:10px;overflow:hidden;background:var(--surface);
+    border:1px solid var(--r-color,var(--line));box-shadow:0 0 16px -4px var(--r-glow,transparent);
+    opacity:0;animation:pop-in .4s ease forwards;
+  }
+  .hl-card img{width:100%;display:block;}
+  .hl-card.land{width:158px;}
+  .hl-card.land img{aspect-ratio:7/5;object-fit:cover;}
+  .hl-card.hanbok{border-color:var(--c-hanbok);box-shadow:0 0 20px -2px rgba(255,95,143,.6);}
+  .hl-name{font-size:10px;padding:5px 6px 6px;line-height:1.3;color:var(--text-dim);}
+  .hl-price{display:block;margin-top:2px;color:var(--gold-bright);font-weight:700;font-variant-numeric:tabular-nums;}
+  .hl-ribbon{font-family:var(--font-mono);font-size:8px;font-weight:700;letter-spacing:.06em;padding:2px 6px;background:var(--c-hanbok);color:#1a0507;text-align:center;}
+
+  @keyframes pop-in{
+    0%{opacity:0;transform:scale(.85) translateY(6px);}
+    100%{opacity:1;transform:scale(1) translateY(0);}
+  }
+
+  .bulkwrap{width:100%;}
+  .bulkwrap h3{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;color:var(--text-faint);text-transform:uppercase;margin:0 0 10px;text-align:center;}
+  .bulk-grid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:640px;overflow-y:auto;padding:4px;}
+  .bulk-img{
+    width:64px;border-radius:6px;overflow:hidden;border:1px solid var(--r-color,var(--line));
+    box-shadow:0 0 10px -2px var(--r-glow,transparent);opacity:0;animation:pop-in .35s ease forwards;
+  }
+  .bulk-img img{width:100%;display:block;}
+  .bulk-img.land{width:90px;}
+  .bulk-img.land img{aspect-ratio:7/5;object-fit:cover;}
+  .bulk-img-sm{
+    width:38px;border-radius:5px;overflow:hidden;border:1px solid var(--r-color,var(--line));
+    opacity:0;animation:pop-in .3s ease forwards;
+  }
+  .bulk-img-sm img{width:100%;display:block;}
+  .bulk-img-sm.land{width:54px;}
+  .bulk-img-sm.land img{aspect-ratio:7/5;object-fit:cover;}
+
+  .again-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:28px;}
+  .again-btn{
+    font-family:var(--font-mono);font-weight:600;font-size:13px;letter-spacing:.05em;color:var(--text);
+    background:var(--surface-2);border:1px solid var(--line-soft);padding:11px 26px;border-radius:999px;
+    cursor:pointer;transition:border-color .2s ease, transform .18s ease;
+  }
+  .again-btn:hover{border-color:var(--red);transform:translateY(-1px);}
+
+  .made-in{
+    display:inline-flex;align-items:center;gap:5px;margin-top:44px;padding:8px 18px;border-radius:999px;
+    background:var(--surface);border:1px solid var(--line-soft);color:var(--text-dim);
+    font-family:var(--font-mono);font-size:12px;text-decoration:none;transition:border-color .2s ease, color .2s ease;
+  }
+  .made-in b{color:var(--red);font-weight:700;}
+  .made-in:hover{border-color:var(--red);color:var(--text);}
+  footer.note{margin-top:20px;font-size:11.5px;color:var(--text-faint);text-align:center;line-height:1.7;max-width:520px;}
+
+  /* 페이지 하단 안내 글 — 검색 유입·처음 방문자가 도구 사용법을 읽고 가도록 */
+  .guide{width:100%;max-width:760px;margin:40px auto 0;padding:28px 24px;border:1px solid var(--line-soft);border-radius:18px;background:rgba(255,255,255,.025);text-align:left;}
+  .guide h2{font-family:var(--font-display);font-size:20px;font-weight:400;margin:0 0 10px;color:var(--text);}
+  .guide h3{font-size:13.5px;font-weight:700;margin:22px 0 6px;color:var(--text);}
+  .guide p,.guide li{font-size:12.5px;line-height:1.8;color:var(--text-dim);margin:0;}
+  .guide p+p{margin-top:8px;}
+  .guide ul{margin:6px 0 0;padding-left:18px;}
+  .guide li+li{margin-top:4px;}
+  .guide .guide-en{display:none;}
+  html[lang="en"] .guide .guide-ko{display:none;}
+  html[lang="en"] .guide .guide-en{display:block;}
+  @media (max-width:640px){ .guide{padding:22px 16px;} }
+
+  .loading{text-align:center;color:var(--text-faint);font-size:13px;padding:60px 0;}
+
+  @media (max-width:640px){
+    .picker-row{flex-direction:column;align-items:flex-start;gap:8px;}
+    .picker-label{width:auto;}
+    .fcard{width:100px;height:139px;}
+    .fcard.land{width:150px;height:107px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.2s !important;}
+  }
+</style>
+</head>
+<body>
+<script src="/sim/i18n.js"></script>
+
+<div class="wrap">
+  <div class="top">
+    <div class="top-left">
+      <a href="/" class="riba-link" title="RIBA.GG 홈으로">RIBA.GG</a>
+      <div class="brand"><b>RIFTBOUND</b> · ORIGINS 언박싱</div>
+    </div>
+    <a href="/sim/spiritforged" class="crosslink">2탄 <b>스피릿포지드</b> 언박싱은 이쪽 →</a>
+  </div>
+
+  <h1 class="title">오리진 <span class="em">언박싱</span> 시뮬레이터</h1>
+  <p class="sub">실제 오리진(OGN) 카드 데이터로 팩·박스·카톤을 까봅니다. <b>돈이나 인벤토리는 없고, 그냥 까는 재미</b>만 있습니다.</p>
+
+
+  <div class="rarity-guide" id="rarityGuide" style="display:none;">
+    <h2>희귀도 안내</h2>
+    <p class="rg-sub">등급별 색 테두리 · 실제 카드 예시입니다. %는 팩 1개당 "이 등급 이상"이 나올 확률(추정치)입니다.</p>
+    <div class="rg-grid" id="rgGrid"></div>
+  </div>
+
+  <div class="picker">
+    <div class="picker-row">
+      <div class="picker-label">팩 종류</div>
+      <div class="picker-opts" id="productOpts">
+        <button class="opt-btn" data-product="5">5장 팩<span class="sc">미니 팩</span></button>
+        <button class="opt-btn" data-product="14">14장 팩<span class="sc">기본 부스터</span></button>
+      </div>
+    </div>
+    <div class="picker-row">
+      <div class="picker-label">단위</div>
+      <div class="picker-opts" id="tierOpts">
+        <button class="opt-btn" data-tier="pack">팩 <span class="sc">1개</span></button>
+        <button class="opt-btn" data-tier="box">박스 <span class="sc">24팩</span></button>
+        <button class="opt-btn" data-tier="carton">카톤 <span class="sc" id="cartonSc">6박스 · 144팩</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="open-row" id="openRow">
+    <button class="open-btn" id="openBtn" disabled>카드 불러오는 중…</button>
+    <button class="openall-btn" id="openOneNowBtn" style="display:none;">한 팩 바로 까기</button>
+    <button class="openall-btn" id="openAllBtn" style="display:none;">전체 바로 까기</button>
+  </div>
+
+  <div class="again-row" id="againRow" style="display:none;">
+    <button class="again-btn viewall-btn" id="viewAllBtn" style="display:none;">모아보기</button>
+    <button class="again-btn" id="againBtn">다시 까기</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="empty-hint">위에서 종류를 고르고 버튼을 눌러 까보세요.</div>
+  </div>
+
+  <a href="/" class="made-in">Made in <b>RIBA.GG</b></a>
+  <footer class="note">
+    실제 카드 데이터(이름·희귀도·일러스트)는 오리진(OGN) 세트를 그대로 사용합니다. 팩 봉입 확률은 중국 정식 유통사
+    Shining Soul 공개 팩 구성(7 일반·3 특별·포일 1·룬 1·희귀 이상 2)과 공개 확률표를 참고한 추정치이며, 공식
+    확률표가 아닙니다. 5장입/14장입은 히트 슬롯 등장률 자체가 다릅니다 — 5장입 희귀 이상 72.50%·서사 이상
+    10.00%·대체 일러스트 이상 3.13%·오버넘버 이상 0.50%·시그니처 0.05%, 14장입 희귀 이상 94.17%·서사 이상
+    25.83%·대체 일러스트 이상 8.33%·오버넘버 이상 1.38%·시그니처 0.14%.<br>
+    한국판 오리진 한정 "구미호(한복)" 아리는 기존 오버넘버·시그니처 아리를 대체해 표시됩니다.<br>
+    카드별 시세는 리바지지 실시간 시세(JustTCG · <span id="priceAsOf">-</span> 기준, 원화 환산)를 참고한
+    추정가입니다. <b>이 시세는 해외(주로 미국) 판매자 등록가(호가)</b>라 실제 되팔 때 받는 값보다 높고, 신작
+    초반엔 과열까지 껴 있어 그대로 쓰면 "깔 때마다 이득"처럼 비현실적으로 보입니다. 그래서 화면에 보이는
+    금액은 <b>호가의 50%</b>로 할인해 "실제로 팔면 이 정도"에 가깝게 보정한 값입니다(그래도 낙관적인
+    추정치입니다). 부스터팩 구매가는 국내 카드샵 예약판매 공지(1박스=24팩 기준 환산) 가격을 참고했으며,
+    실제 매장·시점별 판매가와 다를 수 있어 손익 계산은 참고용입니다.
+  </footer>
+
+  <section class="guide" aria-label="오리진 언박싱 시뮬레이터 안내">
+    <div class="guide-ko" lang="ko">
+      <h2>오리진 언박싱 시뮬레이터 사용법</h2>
+      <h3>무엇을 하는 화면인가요</h3>
+      <p>오리진(OGN) 카드 데이터로 부스터 팩을 까 보는 화면입니다. 5장입 미니 팩과 14장입 기본 부스터를 고르고, 팩 하나, 박스(24팩), 카톤(144팩) 단위로 열 수 있습니다. 돈이 오가거나 인벤토리에 쌓이는 것은 없고, 봉입률과 카드 구성을 미리 경험해 보는 용도입니다.</p>
+      <p>화면 위에서 팩 종류와 단위를 먼저 고르고, 아래 버튼으로 까면 됩니다. 박스와 카톤은 한 팩씩 넘기면서 볼 수도 있고 한 번에 깔 수도 있습니다.</p>
+      <h3>화면에 나오는 확률 읽는 법</h3>
+      <p>희귀도 안내의 %는 팩 1개를 깠을 때 그 등급 이상이 나올 확률을 추정한 값입니다. 5장입과 14장입은 히트 슬롯 구성이 달라서 확률이 다르게 표시됩니다. 공식 확률표는 아니고, 중국 정식 유통사가 공개한 팩 구성과 확률표를 참고해 계산한 추정치입니다. 실제 봉입과 차이가 있을 수 있습니다.</p>
+      <h3>카드 가격과 손익 계산</h3>
+      <p>카드마다 붙는 금액은 리바지지 시세표에 있는 해외 판매자 등록가를 원화로 바꾼 값입니다. 등록가는 실제로 되팔 때 받는 값보다 높아서, 화면에서는 호가의 50%로 할인해 보여 줍니다. 박스와 카톤의 손익도 이 보정된 값과 국내 카드샵 판매가를 비교한 참고치입니다. 수수료와 배송비는 빼지 않았습니다.</p>
+      <h3>이렇게 쓰면 재미있습니다</h3>
+      <ul>
+        <li>박스 단위로 까고 모아보기로 어떤 카드가 몇 장 나왔는지 확인하기</li>
+        <li>카톤까지 돌려서 시그니처가 나오는지 보기. 확률이 낮아서 몇 번은 돌려야 합니다</li>
+        <li>14장입과 5장입을 번갈아 까며 등급 분포 비교하기</li>
+        <li>같은 박스를 여러 번 까서 나오는 카드가 매번 어떻게 달라지는지 비교하기</li>
+      </ul>
+      <h3>알아 두실 점</h3>
+      <p>이 화면은 재미로 만든 시뮬레이터이고, 카드 구매를 권하는 도구가 아닙니다. 손익 숫자를 실제 구매 판단에 쓰지 마세요. 확률과 가격은 공개 자료를 바탕으로 한 추정치이며, 실제 상품의 봉입률과 시세는 다를 수 있습니다. 카드 이미지가 잠시 안 보이면 새로고침하면 대부분 해결됩니다.</p>
+      <h3>시세표 숫자와 다른 이유</h3>
+      <p>화면의 예상가는 되팔 때 받을 만한 값으로 낮춘 금액입니다. 실제 판매 등록가가 궁금하면 트레이딩의 시세표를 보세요. 시세표는 해외 등록가를 그대로 보여 주고, 이 화면은 거기서 50%를 적용한 값을 씁니다. 두 숫자가 다른 이유는 그 때문입니다.</p>
+    </div>
+    <div class="guide-en" lang="en">
+      <h2>Origins unboxing simulator guide</h2>
+      <h3>What this page does</h3>
+      <p>It opens Origins (OGN) booster packs using the real card data. Pick the 5-card mini pack or the 14-card booster, then open a single pack, a box of 24 or a carton of 144. No money and no inventory: it is a way to see the pack layout and pull rates before you buy.</p>
+      <h3>Reading the odds</h3>
+      <p>The percentages in the rarity guide are estimates of pulling that rarity or better from one pack. The 5-card and 14-card packs use different hit slots, so their odds differ. These are not official numbers. They are calculated from the pack layout and published rates of the official Chinese distributor, so real packs can differ.</p>
+      <h3>Card prices and profit</h3>
+      <p>The value on each card is the overseas listing price from our price table converted to Korean won. Listing prices run above what a card actually sells for, so the page shows 50% of the listing. Box and carton profit compares that adjusted value with Korean shop prices and is only a reference. Fees and shipping are not included.</p>
+      <h3>Ways to use it</h3>
+      <ul>
+        <li>Open a box and use the collection view to see which cards came out and how many.</li>
+        <li>Run a carton to chase a signature. The odds are low, so expect several runs.</li>
+        <li>Compare 5-card and 14-card packs to see how the rarity spread changes.</li>
+      </ul>
+      <h3>Keep in mind</h3>
+      <p>This is a simulator built for fun, not a shopping tool. Do not use the profit numbers to decide a purchase. Odds and prices are estimates from public data, and real products can differ. If card images stop loading, a refresh usually fixes it.</p>
+    </div>
+  </section>
+
+  <aside id="adUnit" aria-label="광고" style="display:none;max-width:760px;width:100%;margin:24px auto 0;text-align:center;">
+    <p style="margin:0 0 6px;font-size:12px;color:#8b8fa3;">광고</p>
+    <ins class="adsbygoogle" style="display:block;min-width:250px;width:100%" data-ad-client="ca-pub-5310171214105326" data-ad-slot="2066782718" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </aside>
+  <script>
+  (function(){
+    if (!window.__adsAllowed) return;
+    var el = document.getElementById('adUnit');
+    el.style.display = '';
+    var tries = 0;
+    var t = setInterval(function(){
+      tries++;
+      if (el.offsetWidth > 0) {
+        clearInterval(t);
+        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+      } else if (tries > 20) {
+        clearInterval(t);
+      }
+    }, 150);
+  })();
+  </script>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // 표시용 등급 — 실데이터 rarity(Common/Uncommon/Rare/Epic/Showcase) 중 Showcase 는
+  // 번호 패턴(showcaseBucket)에 따라 대체 일러스트/오버넘버/시그니처 셋으로 더 나눠 보여준다.
+  var RARITY_COLOR = {
+    Common: 'var(--c-common)',
+    Uncommon: 'var(--c-uncommon)',
+    Rare: 'var(--c-rare)',
+    Epic: 'var(--c-epic)',
+    AltArt: 'var(--c-showcase)',
+    Overnumbered: 'var(--c-overnumbered)',
+    Signature: 'var(--c-signature)'
+  };
+  var RARITY_LABEL = {
+    Common:'일반', Uncommon:'특별', Rare:'희귀', Epic:'서사',
+    AltArt:'대체 일러스트', Overnumbered:'오버넘버', Signature:'시그니처'
+  };
+  var RARITY_GLOW = {
+    Common: 'rgba(138,147,166,.35)',
+    Uncommon: 'rgba(79,209,138,.45)',
+    Rare: 'rgba(90,167,255,.5)',
+    Epic: 'rgba(176,115,255,.5)',
+    AltArt: 'rgba(242,183,58,.55)',
+    Overnumbered: 'rgba(255,138,61,.55)',
+    Signature: 'rgba(224,36,63,.6)'
+  };
+  /** 희귀도 안내 카드에 표시할 순서 + 부제(등급 자체 확률 or "기본 포함" 안내). rate 는 아래 HIT_*_RATE 정의 후 채운다. */
+  var RARITY_GUIDE_ORDER = ['Common', 'Uncommon', 'Rare', 'Epic', 'AltArt', 'Overnumbered', 'Signature'];
+  var RARITY_GUIDE_NOTE = {
+    Common: '팩마다 기본 포함',
+    Uncommon: '팩마다 기본 포함'
+  };
+
+  /** 카드 표시용 등급 키 (Showcase 는 하위 유형으로 세분화). */
+  function displayRarity(card){
+    if(card.rarity !== 'Showcase') return card.rarity;
+    var b = showcaseBucket(card);
+    return b === 'signature' ? 'Signature' : b === 'overnumbered' ? 'Overnumbered' : 'AltArt';
+  }
+  var BOX_PACKS = 24;
+  /** 카톤당 박스 수 — 상품별로 다르다 (14장입 카톤 748,800원=박스가×6, 5장입 카톤 576,000원=박스가×12). */
+  var CARTON_BOXES = { '5': 12, '14': 6 };
+
+  /**
+   * 봉입 확률 — "[카드 상식 #1] 카드 등급 알아보기" 글의 공식 확률표(5장입/14장입 각각
+   * 따로 실려 있음) 그대로. 5장입과 14장입은 희귀·서사·대체일러 등장률 자체가 다르다 —
+   * 팩 크기가 커질수록 히트 슬롯 품질도 같이 올라가는 구조(단순히 5장입 확률 × 14/5 가
+   * 아니라 상품마다 독립적으로 공시된 값):
+   *   5장입  — 희귀 이상 72.50% · 서사 이상 10.00% · 대체일러 이상 3.13%
+   *            · 오버넘버 이상 0.50% · 시그니처 0.05%
+   *   14장입 — 희귀 이상 94.17% · 서사 이상 25.83% · 대체일러 이상 8.33%
+   *            · 오버넘버 이상 1.38%(≈1/72) · 시그니처 0.14%
+   * 각 값은 "이 등급 이상이 나올 확률"(누적치)이며, r 이 그보다 작으면 해당 등급 이상으로
+   * 판정한다. rare 밑으로도 못 미치면(5장입 27.5% · 14장입 5.83%) 희귀조차 못 뜨고 그냥
+   * 특별로 채워진다 — 예전엔 이 케이스가 없어 히트 슬롯이 두 상품 모두 100% 희귀
+   * 이상 확정이었는데, 표와 맞지 않아 추가했다. (예전엔 5장입 값을 14장입에도 그대로
+   * 돌려썼는데, 실제로는 상품별로 달라서 상품별 표로 분리함.)
+   */
+  var HIT_RATES = {
+    '5': { rare: 0.7250, epic: 0.1000, altart: 0.0313, overnumbered: 0.005, signature: 0.0005 },
+    '14': { rare: 0.9417, epic: 0.2583, altart: 0.0833, overnumbered: 1 / 72, signature: 0.0014 }
+  };
+  /** 카톤 1개당 오버넘버 누적 상한 — 확정 1장 이후로도 더 뜰 수 있지만 5장 이상은 나오지 않는다. */
+  var MAX_OVERNUMBERED_PER_CARTON = 4;
+  /** 확정 1장 이후 추가로 한 장씩 더 나올 확률 — 낮게 잡아 "가끔 보너스"로 체감되게 한다(1장 92% · 2장 7% · 3장 이상 1% 미만). */
+  var CARTON_BONUS_OVERNUMBERED_RATE = 0.08;
+
+  function fmtPct(rate){
+    return (rate * 100).toLocaleString('ko-KR', { minimumFractionDigits: rate < 0.01 ? 2 : 1, maximumFractionDigits: 2 }) + '%';
+  }
+  // Rare/Epic/AltArt/Overnumbered/Signature 는 상품(5/14장입)마다 값이 달라 renderRarityGuide()에서
+  // state.product 기준으로 매번 다시 채운다 (여기서 한 번만 채우지 않음).
+
+  /**
+   * 오리진 부스터팩 1팩당 원화 가격 — 국내 카드샵 예약판매 공지(2026-09-13 마감분) 기준.
+   * 5장입: 팩 2,000원 · 박스(24팩) 48,000원 · 카톤(12박스·288팩) 576,000원 (박스가 × 12, 완전히 일치).
+   * 14장입: 팩 5,200원 · 박스(24팩) 124,800원 · 카톤(6박스·144팩) 748,800원 (박스가 × 6, 완전히 일치).
+   * 매장·시점에 따라 달라질 수 있음.
+   */
+  var PACK_PRICE_KRW = { '5': 2000, '14': 5200 };
+
+  var stage = document.getElementById('stage');
+  var openRow = document.getElementById('openRow');
+  var openBtn = document.getElementById('openBtn');
+  var openOneNowBtn = document.getElementById('openOneNowBtn');
+  var openAllBtn = document.getElementById('openAllBtn');
+  var productOpts = document.getElementById('productOpts');
+  var tierOpts = document.getElementById('tierOpts');
+  var againRow = document.getElementById('againRow');
+  var againBtn = document.getElementById('againBtn');
+  var viewAllBtn = document.getElementById('viewAllBtn');
+
+  var POOLS = null;
+  var state = { product: '14', tier: 'pack' };
+  /** 박스/카톤을 "한 팩씩 까기"로 진행 중일 때만 값이 있음 — { packs, index, purchase, total } */
+  var session = null;
+
+  function setActive(container, attr, value){
+    Array.prototype.forEach.call(container.querySelectorAll('.opt-btn'), function(btn){
+      btn.classList.toggle('active', btn.dataset[attr] === value);
+    });
+  }
+  var cartonSc = document.getElementById('cartonSc');
+  function updateCartonLabel(){
+    var boxes = cartonBoxes(state.product);
+    cartonSc.textContent = boxes + '박스 · ' + (boxes * BOX_PACKS) + '팩';
+  }
+  setActive(productOpts, 'product', state.product);
+  setActive(tierOpts, 'tier', state.tier);
+  updateCartonLabel();
+
+  productOpts.addEventListener('click', function(e){
+    var btn = e.target.closest('.opt-btn');
+    if(!btn) return;
+    state.product = btn.dataset.product;
+    setActive(productOpts, 'product', state.product);
+    updateCartonLabel();
+    renderRarityGuide();
+    resetStage();
+  });
+  tierOpts.addEventListener('click', function(e){
+    var btn = e.target.closest('.opt-btn');
+    if(!btn) return;
+    state.tier = btn.dataset.tier;
+    setActive(tierOpts, 'tier', state.tier);
+    resetStage();
+  });
+
+  function formatWon(n){
+    return '₩' + n.toLocaleString('ko-KR');
+  }
+  function formatWonSigned(n){
+    var sign = n > 0 ? '+' : n < 0 ? '-' : '';
+    return sign + '₩' + Math.abs(n).toLocaleString('ko-KR');
+  }
+  /**
+   * 시세(호가) → "현실적으로 되팔 때 받을 만한 값" 할인.
+   * JustTCG 시세는 판매자 등록가(호가)라 실제 매입가(카드샵 buylist)보다 높고,
+   * 신생 TCG 특성상 초반 과열도 껴 있음. 배송비·수수료 감안하면 저가 벌크 카드는 사실상 0에 수렴.
+   * 절반(50%)으로 깎아 표시 — 그래도 낙관적인 추정치임은 안내 문구에 명시.
+   */
+  var REALIZED_VALUE_RATE = 0.5;
+  function cardPrice(c){
+    return typeof c.price === 'number' ? Math.round(c.price * REALIZED_VALUE_RATE) : null;
+  }
+
+  /** 구매가 / 획득 시세 / 손익 3단 요약. id 를 붙여둬서 팩 모드에서 실시간 갱신 가능. */
+  function resultStatsHtml(purchase, total){
+    var pl = total - purchase;
+    var plClass = pl > 0 ? 'profit' : pl < 0 ? 'loss' : '';
+    return '' +
+      '<div class="result-stats">' +
+        '<div class="rs-item"><span class="rs-label">구매가</span><b>' + formatWon(purchase) + '</b></div>' +
+        '<div class="rs-item"><span class="rs-label">획득 시세</span><b id="rsTotal">' + formatWon(total) + '</b></div>' +
+        '<div class="rs-item rs-pl ' + plClass + '" id="rsPlWrap"><span class="rs-label">손익</span><b id="rsPl">' + formatWonSigned(pl) + '</b></div>' +
+      '</div>';
+  }
+
+  var RUNE_COMMON_POOL = [];
+  var RUNE_ALTART_POOL = [];
+  var ALTART_POOL = [];
+  var OVERNUMBERED_POOL = [];
+  var SIGNATURE_POOL = [];
+
+  /** 쇼케이스 카드를 세부 등급으로 분류 — 번호에 "*" 있으면 시그니처, 299 이상이면 초편(오버넘버). */
+  function showcaseBucket(c){
+    var num = c.id.split('-')[1] || '';
+    if(num.indexOf('*') !== -1) return 'signature';
+    if(parseInt(num, 10) >= 299) return 'overnumbered';
+    return 'altart';
+  }
+
+  var rarityGuideEl = document.getElementById('rarityGuide');
+  var rgGrid = document.getElementById('rgGrid');
+  /** 희귀도별 대표 카드 하나씩 뽑아 색·확률과 함께 보여주는 안내 그리드. */
+  function renderRarityGuide(){
+    if(!rgGrid) return;
+    var rates = HIT_RATES[state.product] || HIT_RATES['14'];
+    RARITY_GUIDE_NOTE.Rare = fmtPct(rates.rare) + ' 이상';
+    RARITY_GUIDE_NOTE.Epic = fmtPct(rates.epic) + ' 이상';
+    RARITY_GUIDE_NOTE.AltArt = fmtPct(rates.altart) + ' 이상';
+    RARITY_GUIDE_NOTE.Overnumbered = fmtPct(rates.overnumbered) + ' 이상';
+    RARITY_GUIDE_NOTE.Signature = fmtPct(rates.signature) + ' 이상';
+    var poolFor = {
+      Common: POOLS.Common,
+      Uncommon: POOLS.Uncommon,
+      Rare: POOLS.Rare,
+      Epic: POOLS.Epic,
+      AltArt: ALTART_POOL,
+      Overnumbered: OVERNUMBERED_POOL,
+      Signature: SIGNATURE_POOL
+    };
+    var html = RARITY_GUIDE_ORDER.map(function(r){
+      var pool = poolFor[r];
+      if(!pool || !pool.length) return '';
+      var card = pick(pool);
+      var color = RARITY_COLOR[r];
+      var glow = RARITY_GLOW[r];
+      return '' +
+        '<div class="rg-card">' +
+          '<div class="rg-img" style="--r-color:' + color + ';--r-glow:' + glow + '">' +
+            '<img src="' + sized(card.img, 184) + '" alt="' + card.name + '">' +
+          '</div>' +
+          '<div class="rg-label" style="--rg-color:' + color + '">' + RARITY_LABEL[r] + '</div>' +
+          '<div class="rg-pct">' + (RARITY_GUIDE_NOTE[r] || '') + '</div>' +
+        '</div>';
+    }).join('');
+    if(!html) return;
+    rgGrid.innerHTML = html;
+    rarityGuideEl.style.display = '';
+  }
+
+  fetch('/origins-cards.json').then(function(r){ return r.json(); }).then(function(payload){
+    var cards = payload.cards || payload; // 구버전(순수 배열) 폴백
+    POOLS = {};
+    cards.forEach(function(c){
+      (POOLS[c.rarity] = POOLS[c.rarity] || []).push(c);
+      if(c.type === 'Rune'){
+        (c.rarity === 'Showcase' ? RUNE_ALTART_POOL : RUNE_COMMON_POOL).push(c);
+      }
+    });
+    (POOLS.Showcase || []).forEach(function(c){
+      if(c.type === 'Rune') return; // 룬은 별도 룬 슬롯(drawRune)에서만 등장 — 히트 슬롯과 중복 집계 방지
+      var b = showcaseBucket(c);
+      if(b === 'signature') SIGNATURE_POOL.push(c);
+      else if(b === 'overnumbered') OVERNUMBERED_POOL.push(c);
+      else ALTART_POOL.push(c);
+    });
+    var priceAsOf = document.getElementById('priceAsOf');
+    if(priceAsOf && payload.updatedAt) priceAsOf.textContent = payload.updatedAt;
+    renderRarityGuide();
+    updateOpenButtons();
+  }).catch(function(){
+    openBtn.textContent = '카드 데이터를 불러오지 못했습니다';
+  });
+
+  function pick(arr){
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  /**
+   * 카드 이미지는 원본이 744×1039 풀사이즈라 장당 ~700KB — 카톤(최대 288팩) "전체 바로
+   * 까기"처럼 2,000장 넘게 한 번에 그리면 디코딩 메모리만 수 GB까지 튀어서 브라우저 탭이
+   * out of memory 로 죽는다. Sanity CDN(cmsassets.rgpub.io)이 ?w= 리사이즈를 지원해서
+   * 렌더 크기에 맞는 폭만 요청한다 — 이 한 줄이 없으면 위 문제가 실제로 재현된다.
+   */
+  // 리엇 카드 CDN(Sanity)은 w=/fm=/q= 로 리사이즈·변환을 해준다 — webp 로 받으면 PNG 대비 약 6배 작다.
+  function sized(url, w){
+    var u = url + (url.indexOf('?') > -1 ? '&' : '?') + 'w=' + w;
+    return /cmsassets.rgpub.io/.test(url) ? u + '&fm=webp&q=70' : u;
+  }
+
+  function drawOne(rarity){
+    return pick(POOLS[rarity]);
+  }
+
+  /**
+   * 히트 슬롯 중 오버넘버·시그니처가 아닌 나머지(이색아트/서사/희귀/미스)만 다시 뽑을 때 쓰는
+   * 헬퍼 — 카톤에서 오버넘버 배분이 이미 끝난 팩이 우연히 오버넘버를 굴렸을 때 대체용으로만 쓴다.
+   */
+  function drawHitFallback(rates){
+    var r = Math.random();
+    if(r < rates.altart && ALTART_POOL.length) return pick(ALTART_POOL);
+    if(r < rates.epic) return drawOne('Epic');
+    if(r < rates.rare) return drawOne('Rare');
+    return drawOne('Uncommon');
+  }
+
+  /**
+   * 희귀 이상 "히트" 슬롯 — 상품별(5장입/14장입) 확률표를 난수 하나로 순서대로 판정한다.
+   * signature < overnumbered < altart < epic < rare 순으로 문턱값이 커지도록 표에 이미 중첩돼
+   * 있어서(예: 대체일러 이상 3.13% 안에 오버넘버·시그니처가 포함됨), 한 번의 난수를 그 순서로만
+   * 비교하면 표의 "이 등급 이상" 수치가 그대로 재현된다. (예전엔 오버넘버/시그니처 판정과 이색아트
+   * /서사/희귀 판정을 서로 다른 난수 두 번으로 나눠 굴렸는데, 그러면 두 확률이 곱해져서 표보다
+   * 살짝 낮은 값이 나오는 버그가 있었다 — 지금은 난수 하나로 합쳐서 고쳤다.)
+   */
+  function drawHit(product){
+    var rates = HIT_RATES[product] || HIT_RATES['14'];
+    var r = Math.random();
+    if(r < rates.signature && SIGNATURE_POOL.length) return { card: pick(SIGNATURE_POOL), type: 'signature' };
+    if(r < rates.overnumbered && OVERNUMBERED_POOL.length) return { card: pick(OVERNUMBERED_POOL), type: 'overnumbered' };
+    if(r < rates.altart && ALTART_POOL.length) return { card: pick(ALTART_POOL), type: 'fallback' };
+    if(r < rates.epic) return { card: drawOne('Epic'), type: 'fallback' };
+    if(r < rates.rare) return { card: drawOne('Rare'), type: 'fallback' };
+    return { card: drawOne('Uncommon'), type: 'fallback' };
+  }
+
+  /** 포일 슬롯 — 등급은 랜덤(보통 일반·특별 위주). */
+  function drawFoil(){
+    return Math.random() < 0.7 ? drawOne('Common') : drawOne('Uncommon');
+  }
+
+  /** 룬 슬롯 — 대부분 기본 룬, 이색아트 룬은 다른 이색아트와 같은 확률로만. 룬 슬롯은 14장입에만 있다. */
+  function drawRune(){
+    if(Math.random() < HIT_RATES['14'].altart && RUNE_ALTART_POOL.length) return pick(RUNE_ALTART_POOL);
+    return RUNE_COMMON_POOL.length ? pick(RUNE_COMMON_POOL) : drawOne('Common');
+  }
+
+  /**
+   * 팩 구성 — 14장 기본 부스터: 7 일반 · 3 특별 · 포일 1 · 룬 1 · 희귀 이상 2(그중 1장이 히트 슬롯).
+   * hitCard: 히트 슬롯에 넣을 카드를 미리 정해서 줄 때(카톤 보장 슬롯용) — 없으면 독립 확률로 직접 뽑는다.
+   */
+  function openPack(size, hitCard){
+    var hit = hitCard || drawHit(size).card;
+    if(size === '5'){
+      return [drawOne('Common'), drawOne('Common'), drawOne('Common'), drawOne('Uncommon'), hit];
+    }
+    var cards = [];
+    for(var i=0;i<7;i++) cards.push(drawOne('Common'));
+    for(var j=0;j<3;j++) cards.push(drawOne('Uncommon'));
+    cards.push(drawFoil());
+    cards.push(drawRune());
+    cards.push(hit);
+    cards.push(drawOne('Rare'));
+    return cards;
+  }
+
+  /**
+   * 카톤 전용 — 오버넘버 장수를 팩 144장 각각의 독립 확률로 누적시키면(144 × 1/72 ≈ 평균 2장) "확정 1장"이
+   * 거의 항상 자연스럽게 채워지고도 2~4장이 흔해져 버려서, 오버넘버 장수를 먼저 통째로 한 번에 정해서
+   * 배분한다: 1장은 항상 확정, 그 이후로는 CARTON_BONUS_OVERNUMBERED_RATE 확률로 한 장씩 더(최대
+   * MAX_OVERNUMBERED_PER_CARTON까지) — "1장 확정 + 가끔 보너스"가 실제로 체감되도록.
+   * 이렇게 정해진 장수만큼 무작위 팩에 오버넘버를 확정 배치하고, 나머지 팩은 상품별 독립 확률(HIT_RATES)로
+   * 그대로 굴리되 거기서 오버넘버가 나오면(이미 배분이 끝났으므로) 대체 등급으로 돌린다. 시그니처는 별도
+   * 보장·상한 없이 순수 확률(보통 0, 가끔 1, 아주 드물게 2 이상)로 둔다.
+   */
+  function buildCartonPacks(product, packCount){
+    var overnumberedTotal = OVERNUMBERED_POOL.length ? 1 : 0;
+    while(overnumberedTotal > 0 && overnumberedTotal < MAX_OVERNUMBERED_PER_CARTON && Math.random() < CARTON_BONUS_OVERNUMBERED_RATE){
+      overnumberedTotal++;
+    }
+    var forcedIdx = {};
+    while(Object.keys(forcedIdx).length < overnumberedTotal){
+      forcedIdx[Math.floor(Math.random() * packCount)] = true;
+    }
+    var packs = [];
+    for(var i=0;i<packCount;i++){
+      var hitCard;
+      if(forcedIdx[i]){
+        hitCard = pick(OVERNUMBERED_POOL);
+      } else {
+        var draw = drawHit(product);
+        hitCard = draw.type === 'overnumbered' ? drawHitFallback(HIT_RATES[product] || HIT_RATES['14']) : draw.card;
+      }
+      packs.push(openPack(product, hitCard));
+    }
+    return packs;
+  }
+
+  /** 지정한 단위(팩/박스/카톤)만큼 팩 배열을 만든다 — 카톤만 보장 슬롯 배분을 거친다. */
+  function buildPacks(product, tier, packCount){
+    if(tier === 'carton') return buildCartonPacks(product, packCount);
+    var packs = [];
+    for(var i=0;i<packCount;i++) packs.push(openPack(product));
+    return packs;
+  }
+
+  function cartonBoxes(product){
+    return CARTON_BOXES[product] || 6;
+  }
+  function packsForTier(tier){
+    if(tier === 'pack') return 1;
+    if(tier === 'box') return BOX_PACKS;
+    return BOX_PACKS * cartonBoxes(state.product);
+  }
+
+  function packPrice(product){
+    return PACK_PRICE_KRW[product] || 0;
+  }
+  function purchasePrice(product, tier){
+    return packPrice(product) * packsForTier(tier);
+  }
+
+  function cardVisual(card){
+    var r = displayRarity(card);
+    return {
+      color: RARITY_COLOR[r] || 'var(--line)',
+      glow: card.hanbok ? 'rgba(255,95,143,.55)' : (RARITY_GLOW[r] || 'transparent')
+    };
+  }
+
+  /**
+   * 뒤집을 수 있는 카드 한 장. 뒤집히면 onFlip(price) 호출.
+   * instant=true 면 클릭을 기다리지 않고 생성 즉시 뒤집힌 상태로 보여준다("바로 까기"용).
+   */
+  function buildFlipCard(card, onFlip, instant){
+    var el = document.createElement('div');
+    el.className = 'fcard' + (card.orientation === 'landscape' ? ' land' : '');
+    el.innerHTML =
+      '<div class="fcard-inner">' +
+        '<div class="fface fface-back">' +
+          '<svg viewBox="0 0 100 100"><path d="M50 10 C 65 20, 80 30, 78 50 C 76 68, 62 80, 50 90 C 38 80, 24 68, 22 50 C 20 30, 35 20, 50 10 Z" fill="none" stroke="#e8b84b" stroke-width="4"/><circle cx="50" cy="50" r="8" fill="#e8b84b"/></svg>' +
+        '</div>' +
+        '<div class="fface fface-front"></div>' +
+      '</div>';
+    function reveal(){
+      if(el.classList.contains('flipped')) return;
+      el.classList.add('flipped');
+      var front = el.querySelector('.fface-front');
+      var v = cardVisual(card);
+      front.style.setProperty('--r-color', v.color);
+      front.style.setProperty('--r-glow', v.glow);
+      if(card.hanbok) front.classList.add('hanbok');
+      if(card.rarity === 'Showcase') el.classList.add('showcase-hit');
+      var img = document.createElement('img');
+      img.src = sized(card.img, card.orientation === 'landscape' ? 420 : 260);
+      img.alt = card.name;
+      front.appendChild(img);
+      var price = cardPrice(card);
+      if(price != null){
+        var badge = document.createElement('div');
+        badge.className = 'fprice';
+        badge.textContent = formatWon(price);
+        front.appendChild(badge);
+      }
+      onFlip(price);
+    }
+    if(instant){
+      el.classList.add('locked');
+      reveal();
+    } else {
+      el.addEventListener('click', reveal);
+    }
+    return el;
+  }
+
+  var PACK_RUNE_SVG = '<svg viewBox="0 0 100 100"><path d="M50 10 C 65 20, 80 30, 78 50 C 76 68, 62 80, 50 90 C 38 80, 24 68, 22 50 C 20 30, 35 20, 50 10 Z" fill="none" stroke="#e8b84b" stroke-width="4"/><circle cx="50" cy="50" r="8" fill="#e8b84b"/></svg>';
+
+  /** 팩을 뜯는 짧은 인트로 애니메이션을 재생한 뒤 onDone 호출. */
+  function playPackTear(onDone){
+    stage.innerHTML =
+      '<div class="pack-tear">' +
+        '<div class="pack-half pack-left"><div class="pack-face">' + PACK_RUNE_SVG + '</div></div>' +
+        '<div class="pack-half pack-right"><div class="pack-face">' + PACK_RUNE_SVG + '</div></div>' +
+        '<div class="pack-tear-flash"></div>' +
+      '</div>';
+    setTimeout(onDone, 650);
+  }
+
+  /** 결과 통계 바(구매가/획득 시세/손익)를 값이 바뀔 때마다 갱신 + 살짝 튀는 애니메이션. */
+  function bumpStats(totalAmt, plAmt, plWrap, total, purchase){
+    totalAmt.textContent = formatWon(total);
+    totalAmt.classList.remove('bump'); void totalAmt.offsetWidth; totalAmt.classList.add('bump');
+    var pl = total - purchase;
+    plAmt.textContent = formatWonSigned(pl);
+    plAmt.classList.remove('bump'); void plAmt.offsetWidth; plAmt.classList.add('bump');
+    plWrap.classList.toggle('profit', pl > 0);
+    plWrap.classList.toggle('loss', pl < 0);
+  }
+
+  function renderPack(cards, purchase){
+    playPackTear(function(){
+      stage.innerHTML = resultStatsHtml(purchase, 0) + '<div class="packrow" id="packRow"></div>';
+      var row = document.getElementById('packRow');
+      var totalAmt = document.getElementById('rsTotal');
+      var plAmt = document.getElementById('rsPl');
+      var plWrap = document.getElementById('rsPlWrap');
+      var total = 0;
+      cards.forEach(function(card){
+        row.appendChild(buildFlipCard(card, function(price){
+          if(price == null) return;
+          total += price;
+          bumpStats(totalAmt, plAmt, plWrap, total, purchase);
+        }));
+      });
+    });
+  }
+
+  /** 박스/카톤을 "한 팩씩 까기"로 볼 때, 현재 세션의 팩 하나를 보여준다. */
+  function renderSessionPack(){
+    function build(){
+      var pack = session.packs[session.index];
+      var remaining = session.packs.length - session.index - 1;
+      stage.innerHTML =
+        resultStatsHtml(session.purchase, session.total) +
+        '<div class="pack-progress">팩 <b>' + (session.index + 1) + '</b> / ' + session.packs.length +
+        ' · 남은 <b>' + remaining + '</b>팩</div>' +
+        '<div class="packrow" id="packRow"></div>' +
+        '<div class="next-pack-row" id="nextPackRow"></div>';
+      var row = document.getElementById('packRow');
+      var totalAmt = document.getElementById('rsTotal');
+      var plAmt = document.getElementById('rsPl');
+      var plWrap = document.getElementById('rsPlWrap');
+      var nextPackRow = document.getElementById('nextPackRow');
+      var flipped = 0;
+      var isLast = session.index + 1 >= session.packs.length;
+
+      pack.forEach(function(card){
+        row.appendChild(buildFlipCard(card, function(price){
+          flipped++;
+          if(price != null){
+            session.total += price;
+            bumpStats(totalAmt, plAmt, plWrap, session.total, session.purchase);
+          }
+          if(flipped === pack.length){
+            nextPackRow.innerHTML =
+              '<button class="open-btn" id="nextPackBtn">' +
+              (isLast ? '결과 모아보기' : '다음 팩 열기 (' + (session.index + 2) + '/' + session.packs.length + ')') +
+              '</button>';
+            document.getElementById('nextPackBtn').addEventListener('click', function(){
+              if(isLast){
+                finishToAll();
+              } else {
+                session.index++;
+                renderSessionPack();
+              }
+            });
+          }
+        }, session.instant));
+      });
+
+      viewAllBtn.style.display = '';
+    }
+
+    // 팩 뜯기 인트로는 박스/카톤 세션의 첫 팩에서만 — 매 팩마다 반복하면 늘어짐.
+    if(session.index === 0) playPackTear(build);
+    else build();
+  }
+
+  /** 세션의 남은 카드까지 전부 모아서 요약(모아보기) 화면으로 전환. */
+  function finishToAll(){
+    if(!session) return;
+    var allCards = [].concat.apply([], session.packs);
+    var purchase = session.purchase;
+    session = null;
+    viewAllBtn.style.display = 'none';
+    renderBulk(allCards, purchase);
+  }
+
+  /** 하이라이트/이미지 표시 대상 등급 — 일반·특별을 제외한 전부. */
+  function isHitTier(card){
+    var r = displayRarity(card);
+    return r !== 'Common' && r !== 'Uncommon';
+  }
+
+  function renderBulk(cards, purchase){
+    var counts = {};
+    var total = 0;
+    cards.forEach(function(c){
+      var r = displayRarity(c);
+      counts[r] = (counts[r]||0) + 1;
+      var price = cardPrice(c);
+      if(price != null) total += price;
+    });
+
+    var summaryHtml = Object.keys(RARITY_LABEL).map(function(r){
+      return '<span class="sum-chip" style="--chip-color:' + (RARITY_COLOR[r]) + '">' + RARITY_LABEL[r] + ' <b>' + (counts[r]||0) + '</b></span>';
+    }).join('');
+
+    // 한번에 모아볼 땐 비싼 카드부터, 같은 카드는 항상 붙여서 — 없는 가격은 맨 뒤로.
+    var sorted = cards.slice().sort(function(a, b){
+      if(a.id === b.id) return 0;
+      var pa = cardPrice(a), pb = cardPrice(b);
+      if(pa == null) pa = -1;
+      if(pb == null) pb = -1;
+      if(pa !== pb) return pb - pa;
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    });
+    cards = sorted;
+
+    var highlights = cards.filter(isHitTier);
+
+    var hlHtml = '';
+    if(highlights.length){
+      hlHtml = '<div class="highlights"><h2>★ 하이라이트 (' + highlights.length + '장) ★</h2><div class="hl-grid">' +
+        highlights.map(function(c, i){
+          var v = cardVisual(c);
+          var price = cardPrice(c);
+          return '<div class="hl-card' + (c.hanbok?' hanbok':'') + (c.orientation === 'landscape' ? ' land' : '') + '" style="--r-color:' + v.color + ';--r-glow:' + v.glow + ';animation-delay:' + Math.min(i*15,600) + 'ms">' +
+            (c.hanbok ? '<div class="hl-ribbon">한정</div>' : '') +
+            '<img src="' + sized(c.img, 220) + '" alt="' + c.name + '">' +
+            '<div class="hl-name">' + c.name + (price != null ? '<span class="hl-price">' + formatWon(price) + '</span>' : '') + '</div>' +
+          '</div>';
+        }).join('') +
+      '</div></div>';
+    }
+
+    var bulkHtml = '<div class="bulkwrap"><h3>전체 ' + cards.length + '장</h3><div class="bulk-grid">' +
+      cards.map(function(c, i){
+        var v = cardVisual(c);
+        var delay = Math.min((i % 60) * 12, 700);
+        var price = cardPrice(c);
+        if(isHitTier(c)){
+          return '<div class="bulk-img' + (c.orientation === 'landscape' ? ' land' : '') + '" style="--r-color:' + v.color + ';--r-glow:' + v.glow + ';animation-delay:' + delay + 'ms" title="' + c.name + (price != null ? ' · ' + formatWon(price) : '') + '"><img src="' + sized(c.img, 180) + '" alt="' + c.name + '" loading="lazy"></div>';
+        }
+        return '<div class="bulk-img-sm' + (c.orientation === 'landscape' ? ' land' : '') + '" style="--r-color:' + v.color + ';animation-delay:' + delay + 'ms" title="' + c.name + (price != null ? ' · ' + formatWon(price) : '') + '"><img src="' + sized(c.img, 120) + '" alt="' + c.name + '" loading="lazy"></div>';
+      }).join('') +
+    '</div></div>';
+
+    stage.innerHTML = resultStatsHtml(purchase, total) + '<div class="summary">' + summaryHtml + '</div>' + hlHtml + bulkHtml;
+    againRow.style.display = 'flex';
+  }
+
+  function generateCards(packCount){
+    var packs = buildPacks(state.product, state.tier, packCount);
+    return [].concat.apply([], packs);
+  }
+
+  /** 열기 버튼(들) 표시 상태를 현재 단위(팩/박스/카톤)에 맞춰 갱신. */
+  function updateOpenButtons(){
+    if(!POOLS) return; // 카드 데이터 로딩 중엔 로딩 문구를 건드리지 않음
+    openBtn.style.display = '';
+    openBtn.disabled = false;
+    openAllBtn.textContent = '전체 바로 까기';
+    openAllBtn.style.display = '';
+    if(state.tier === 'pack'){
+      // 팩 1개: 한 장씩 뒤집기 / 14장 한번에 바로 까기 둘 다 제공. "한 팩 바로 까기"는 전체와 동일해 생략.
+      openBtn.textContent = '까기';
+      openOneNowBtn.style.display = 'none';
+    } else {
+      // 박스·카톤: 한 팩씩(클릭으로 뒤집기) / 한 팩씩(바로 공개) / 전체 한번에, 셋 다 제공.
+      openBtn.textContent = '한 팩씩 까기';
+      openOneNowBtn.textContent = '한 팩 바로 까기';
+      openOneNowBtn.style.display = '';
+    }
+  }
+
+  function afterOpen(hasSession){
+    openRow.style.display = 'none';
+    againRow.style.display = 'flex';
+    viewAllBtn.style.display = hasSession ? '' : 'none';
+  }
+
+  function doOpenSinglePack(){
+    var purchase = purchasePrice(state.product, state.tier);
+    renderPack(openPack(state.product), purchase);
+    afterOpen(false);
+  }
+
+  function startPackByPack(instant){
+    var n = packsForTier(state.tier);
+    var packs = buildPacks(state.product, state.tier, n);
+    session = { packs: packs, index: 0, purchase: purchasePrice(state.product, state.tier), total: 0, instant: !!instant };
+    renderSessionPack();
+    afterOpen(true);
+  }
+
+  function doOpenAllAtOnce(){
+    var purchase = purchasePrice(state.product, state.tier);
+    renderBulk(generateCards(packsForTier(state.tier)), purchase);
+    afterOpen(false);
+  }
+
+  function resetStage(){
+    session = null;
+    stage.innerHTML = '<div class="empty-hint">위에서 종류를 고르고 버튼을 눌러 까보세요.</div>';
+    openRow.style.display = 'flex';
+    againRow.style.display = 'none';
+    viewAllBtn.style.display = 'none';
+    updateOpenButtons();
+  }
+
+  openBtn.addEventListener('click', function(){
+    if(!POOLS) return;
+    if(state.tier === 'pack') doOpenSinglePack();
+    else startPackByPack(false);
+  });
+  openOneNowBtn.addEventListener('click', function(){
+    if(!POOLS) return;
+    startPackByPack(true);
+  });
+  openAllBtn.addEventListener('click', function(){
+    if(!POOLS) return;
+    doOpenAllAtOnce();
+  });
+  viewAllBtn.addEventListener('click', finishToAll);
+  againBtn.addEventListener('click', function(){
+    resetStage();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
+</script>
+</body>
+</html>

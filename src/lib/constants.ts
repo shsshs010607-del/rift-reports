@@ -48,44 +48,63 @@ export const SITE = {
 export const RIFTBOUND_NEWS = [
   {
     tag: "대회",
+    tagEn: "Event",
     title: "국내 매장 대회 정식 신청 시작",
+    titleEn: "Store event registration opens in Korea",
     summary:
       "PlayRiftbound.com에서 스토어 예선·넥서스 나이트 신청이 열렸습니다. 스토어 예선은 코리아 메이저 진출자를 가리는 매장별 예선(상위 2명 진출), 넥서스 나이트는 매주 열리는 캐주얼 매장 대회입니다.",
+    summaryEn:
+      "Store Qualifier and Nexus Night registration is open on PlayRiftbound.com. Store Qualifiers send the top 2 players to the Korea Major; Nexus Night is a weekly casual store event.",
     date: "2026-09-15",
     url: "https://playriftbound.com/ko-KR/events/",
   },
   {
     tag: "공지",
+    tagEn: "Notice",
     title: "새 단장한 PlayRiftbound.com 공개",
+    titleEn: "The redesigned PlayRiftbound.com is live",
     summary: "대회 찾기·참가 신청을 위한 새 플랫폼이 9월 14일 정식 오픈합니다.",
+    summaryEn: "A new platform for finding events and registering opened on September 14.",
     date: "2026-09-04",
     url: "https://playriftbound.com/ko-KR/news/announcements/introducing-the-new-playriftboundcom",
   },
   {
     tag: "공지",
+    tagEn: "Notice",
     title: "벤데타 2.0 추첨 안내 (FAQ)",
+    titleEn: "Vendetta 2.0 drawing FAQ",
     summary: "벤데타 제품 2차 추첨 방식에 대한 공식 안내입니다.",
+    summaryEn: "Official guidance on the second Vendetta product drawing.",
     date: "2026-09-04",
     url: "https://playriftbound.com/ko-KR/news/announcements/product-drawing-faq/",
   },
   {
     tag: "대회",
+    tagEn: "Event",
     title: "싱가포르 대회 top 8 덱 정리",
+    titleEn: "Singapore event: the top 8 decks",
     summary: "케넨 위주였던 top 8을 아칼리 덱이 뚫고 우승했습니다.",
+    summaryEn: "An Akali deck broke through a Kennen-heavy top 8 to take the title.",
     date: "2026-09-09",
     url: "https://playriftbound.com/en-us/news/organizedplay/singapores-top-decks",
   },
   {
     tag: "이벤트",
+    tagEn: "Promo",
     title: "시크릿 가든 번들 오프라인 이벤트",
+    titleEn: "Secret Garden Bundle store events",
     summary: "연말까지 시크릿 가든 번들을 만나볼 수 있는 매장·행사 안내.",
+    summaryEn: "Stores and events where you can find the Secret Garden Bundle through the end of the year.",
     date: "2026-09-11",
     url: "https://playriftbound.com/en-us/news/announcements/secret-garden-bundle-events/",
   },
   {
     tag: "대회",
+    tagEn: "Event",
     title: "LA, 올해 마지막 지역 예선",
+    titleEn: "Los Angeles hosts the last Regional Qualifier",
     summary: "2026 시즌 마지막 지역 예선(Regional Qualifier)이 로스앤젤레스에서 열립니다.",
+    summaryEn: "The final Regional Qualifier of the 2026 season takes place in Los Angeles.",
     date: "2026-09-11",
     url: "https://playriftbound.com/en-us/news/organizedplay/all-eyes-on-los-angeles",
   },
@@ -150,10 +169,10 @@ export const NAV_PRIMARY: readonly {
   },
   { href: "/collection", label: "내 컬렉션" },
   {
-    href: "/deck-simulator",
+    href: "/sim/deck",
     label: "덱 시뮬레이터",
     children: [
-      { href: "/deck-simulator", label: "덱 빌더" },
+      { href: "/sim/deck", label: "덱 빌더" },
       { href: "/decks", label: "메타 덱" },
     ],
   },
@@ -162,13 +181,13 @@ export const NAV_PRIMARY: readonly {
   { href: "/community", label: "커뮤니티" },
   { href: "/tiers?quiz=1", label: "MBTI 덱 찾기" },
   {
-    href: "/origins-sim.html",
+    href: "/sim/origins",
     label: "언박싱 시뮬레이터",
     external: true,
     children: [
-      { href: "/origins-sim.html", label: "오리진 언박싱" },
-      { href: "/spiritforged-sim.html", label: "스피릿포지드 언박싱" },
-      { href: "/nexus-promo-sim.html", label: "넥서스 나이트 프로모" },
+      { href: "/sim/origins", label: "오리진 언박싱" },
+      { href: "/sim/spiritforged", label: "스피릿포지드 언박싱" },
+      { href: "/sim/promo", label: "넥서스 나이트 프로모" },
     ],
   },
 ];
@@ -186,6 +205,26 @@ export const NAV_SECONDARY = [
 export const NAV_ITEMS = [...NAV_PRIMARY, ...NAV_SECONDARY] as const;
 
 /** 대한민국 시/도 (카드샵 지역 필터). */
+export const KR_SIDO_EN: Record<string, string> = {
+  서울: "Seoul",
+  부산: "Busan",
+  대구: "Daegu",
+  인천: "Incheon",
+  광주: "Gwangju",
+  대전: "Daejeon",
+  울산: "Ulsan",
+  세종: "Sejong",
+  경기: "Gyeonggi",
+  강원: "Gangwon",
+  충북: "Chungbuk",
+  충남: "Chungnam",
+  전북: "Jeonbuk",
+  전남: "Jeonnam",
+  경북: "Gyeongbuk",
+  경남: "Gyeongnam",
+  제주: "Jeju",
+};
+
 export const KR_SIDO = [
   "서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종",
   "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주",
@@ -292,13 +331,13 @@ export const CARD_DOMAINS = [
 ] as const;
 
 export const CARD_TYPES = [
-  { slug: "champion", label: "챔피언" },
-  { slug: "unit", label: "유닛" },
-  { slug: "spell", label: "주문" },
-  { slug: "gear", label: "도구" },
-  { slug: "rune", label: "룬" },
-  { slug: "battlefield", label: "전장" },
-  { slug: "legend", label: "레전드" },
+  { slug: "champion", label: "챔피언", en: "Champion" },
+  { slug: "unit", label: "유닛", en: "Unit" },
+  { slug: "spell", label: "주문", en: "Spell" },
+  { slug: "gear", label: "도구", en: "Gear" },
+  { slug: "rune", label: "룬", en: "Rune" },
+  { slug: "battlefield", label: "전장", en: "Battlefield" },
+  { slug: "legend", label: "레전드", en: "Legend" },
 ] as const;
 
 /**
@@ -341,11 +380,21 @@ export const DECK_RULES = {
  * 기본 카드를 눌러 모달에서 비교한다. (CardPrinting.treatment)
  */
 export const CARD_RARITIES = [
-  { slug: "common", label: "일반" },
-  { slug: "uncommon", label: "특별" },
-  { slug: "rare", label: "희귀" },
-  { slug: "epic", label: "서사" },
+  { slug: "common", label: "일반", en: "Common" },
+  { slug: "uncommon", label: "특별", en: "Uncommon" },
+  { slug: "rare", label: "희귀", en: "Rare" },
+  { slug: "epic", label: "서사", en: "Epic" },
 ] as const;
+
+/** 변형 인쇄판 영문 표기 (/en 카드 모달). */
+export const CARD_TREATMENTS_EN = {
+  base: "Base",
+  alt_art: "Alternate art",
+  showcase: "Showcase",
+  signature: "Signature",
+  overnumbered: "Overnumbered",
+  promo: "Promo",
+} as const;
 
 /** 변형 인쇄판 표기 (모달 비교용 라벨). */
 export const CARD_TREATMENTS = {

@@ -8,6 +8,7 @@ import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { saveDeck, deleteSavedDeck, listMyDecks } from "@/lib/actions/decks";
 import type { SavedDeck } from "@/lib/types/database";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/lib/i18n/use-lang";
 
 export function SaveDeckControls({
   deckName,
@@ -22,6 +23,9 @@ export function SaveDeckControls({
   empty: boolean;
   onLoad: (code: string) => void;
 }) {
+  const lang = useLang();
+  const en = lang === "en";
+  const T = (ko: string, english: string) => (en ? english : ko);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [open, setOpen] = useState(false);
   const [decks, setDecks] = useState<SavedDeck[]>([]);
@@ -41,12 +45,12 @@ export function SaveDeckControls({
 
   function onSave() {
     if (!code) {
-      setMsg("카드를 더 추가하면 저장할 수 있어요.");
+      setMsg(T("카드를 더 추가하면 저장할 수 있어요.", "Add some cards before saving."));
       return;
     }
     start(async () => {
       const res = await saveDeck({ name: deckName, code, legendName });
-      setMsg(res.error ?? "저장했습니다.");
+      setMsg(res.error ?? T("저장했습니다.", "Saved."));
       if (!res.error) refresh();
       setTimeout(() => setMsg(null), 2500);
     });
@@ -63,10 +67,21 @@ export function SaveDeckControls({
   if (!signedIn) {
     return (
       <p className="rounded-xl bg-subcanvas px-3 py-2 text-body-sm text-ink-soft">
-        <Link href="/login?next=/deck-simulator" className="font-bold text-primary-strong">
-          로그인
-        </Link>
-        하면 덱을 저장할 수 있어요.
+        {en ? (
+          <>
+            <Link href="/en/login?next=/en/sim/deck" className="font-bold text-primary-strong">
+              Sign in
+            </Link>{" "}
+            to save your decks.
+          </>
+        ) : (
+          <>
+            <Link href="/login?next=/sim/deck" className="font-bold text-primary-strong">
+              로그인
+            </Link>
+            하면 덱을 저장할 수 있어요.
+          </>
+        )}
       </p>
     );
   }
@@ -81,7 +96,7 @@ export function SaveDeckControls({
           className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-label-md font-bold text-white transition hover:bg-primary-container disabled:opacity-50"
         >
           {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bookmark className="h-4 w-4" />}
-          덱 저장
+          {T("덱 저장", "Save deck")}
         </button>
         <button
           type="button"
@@ -93,7 +108,7 @@ export function SaveDeckControls({
               : "border-line text-ink-soft hover:text-ink",
           )}
         >
-          <FolderOpen className="h-4 w-4" />내 덱
+          <FolderOpen className="h-4 w-4" />{T("내 덱", "My decks")}
         </button>
       </div>
 
@@ -106,7 +121,9 @@ export function SaveDeckControls({
       {open && (
         <ul className="flex flex-col divide-y divide-line/50 overflow-hidden rounded-lg border border-line/60 bg-card">
           {decks.length === 0 ? (
-            <li className="px-3 py-4 text-center text-body-sm text-ink-soft">저장한 덱이 없어요.</li>
+            <li className="px-3 py-4 text-center text-body-sm text-ink-soft">
+              {T("저장한 덱이 없어요.", "No saved decks yet.")}
+            </li>
           ) : (
             decks.map((d) => (
               <li key={d.id} className="flex items-center gap-2 px-3 py-2">
@@ -128,7 +145,7 @@ export function SaveDeckControls({
                       refresh();
                     })
                   }
-                  aria-label="삭제"
+                  aria-label={T("삭제", "Delete")}
                   className="shrink-0 rounded p-1 text-ink-soft hover:text-coral"
                 >
                   <Trash2 className="h-4 w-4" />

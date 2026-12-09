@@ -24,29 +24,33 @@ export function domainWash(slugs: readonly string[]): string {
 
 export const RARITY_STYLE: Record<
   string,
-  { label: string; className: string; ring: string }
+  { label: string; labelEn: string; className: string; ring: string }
 > = {
   common: {
     label: "일반",
+    labelEn: "Common",
     className: "bg-surface-container text-on-surface-variant",
     ring: "transparent",
   },
   uncommon: {
     label: "특별",
+    labelEn: "Uncommon",
     className: "bg-tertiary-fixed text-on-tertiary-fixed",
     ring: "#4ede9f",
   },
   rare: {
     label: "희귀",
+    labelEn: "Rare",
     className: "bg-primary-fixed text-on-primary-fixed-variant",
     ring: "#6063ee",
   },
   epic: {
     label: "서사",
+    labelEn: "Epic",
     className: "bg-secondary-fixed text-on-secondary-fixed-variant",
     ring: "#fea619",
   },
 };
 
 export const rarityStyle = (slug: string) =>
-  RARITY_STYLE[slug] ?? { label: slug, className: "bg-surface-container text-on-surface-variant", ring: "transparent" };
+  RARITY_STYLE[slug] ?? { label: slug, labelEn: slug, className: "bg-surface-container text-on-surface-variant", ring: "transparent" };

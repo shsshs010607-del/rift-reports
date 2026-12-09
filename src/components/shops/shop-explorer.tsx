@@ -13,7 +13,8 @@ import {
   Store,
   X,
 } from "lucide-react";
-import { KR_SIDO, KAKAO_MAP_KEY } from "@/lib/constants";
+import { KR_SIDO, KR_SIDO_EN, KAKAO_MAP_KEY } from "@/lib/constants";
+import { useLang } from "@/lib/i18n/use-lang";
 import type { Shop } from "@/lib/types/database";
 import { cn } from "@/lib/utils";
 import { ShopMap } from "@/components/shops/shop-map";
@@ -22,6 +23,9 @@ const kakaoMapUrl = (s: Shop) =>
   `https://map.kakao.com/?q=${encodeURIComponent(`${s.name} ${s.sido} ${s.sigungu ?? ""}`.trim())}`;
 
 export function ShopExplorer({ shops }: { shops: Shop[] }) {
+  const lang = useLang();
+  const en = lang === "en";
+  const T = (ko: string, english: string) => (en ? english : ko);
   const [sido, setSido] = useState("");
   const [officialOnly, setOfficialOnly] = useState(false);
   const [q, setQ] = useState("");
@@ -84,7 +88,7 @@ export function ShopExplorer({ shops }: { shops: Shop[] }) {
               )}
             >
               {t === "list" ? <Store className="h-4 w-4" /> : <MapIcon className="h-4 w-4" />}
-              {t === "list" ? "목록" : "지도"}
+              {t === "list" ? (en ? "List" : "목록") : en ? "Map" : "지도"}
             </button>
           ))}
         </div>
@@ -94,7 +98,10 @@ export function ShopExplorer({ shops }: { shops: Shop[] }) {
         <div className="flex flex-col gap-2">
           <ShopMap shops={shops} />
           <p className="px-1 text-body-sm text-ink-soft">
-            마커를 누르면 매장명과 카카오맵 링크가 나옵니다. 위치는 대략적이며 방문 전 확인하세요.
+            {T(
+              "마커를 누르면 매장명과 카카오맵 링크가 나옵니다. 위치는 대략적이며 방문 전 확인하세요.",
+              "Tap a marker for the shop name and a Kakao Map link. Locations are approximate — check before visiting.",
+            )}
           </p>
         </div>
       )}
@@ -108,7 +115,7 @@ export function ShopExplorer({ shops }: { shops: Shop[] }) {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="매장명 · 지역 검색 (예: 홍대, 서면, 카드팜)"
+            placeholder={T("매장명 · 지역 검색 (예: 홍대, 서면, 카드팜)", "Search shops or regions (e.g. Hongdae, Seomyeon)")}
             className="w-full rounded-full border border-line bg-card py-2.5 pl-10 pr-9 text-body-md text-ink placeholder:text-ink-soft/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
           />
           {q && (
@@ -116,7 +123,7 @@ export function ShopExplorer({ shops }: { shops: Shop[] }) {
               type="button"
               onClick={() => setQ("")}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-soft hover:text-ink"
-              aria-label="검색어 지우기"
+              aria-label={T("검색어 지우기", "Clear search")}
             >
               <X className="h-4 w-4" />
             </button>
@@ -133,7 +140,7 @@ export function ShopExplorer({ shops }: { shops: Shop[] }) {
           )}
         >
           <ShieldCheck className="h-4 w-4" />
-          공인샵만
+          {T("공인샵만", "Sanctioned only")}
         </button>
       </div>
 
@@ -141,7 +148,7 @@ export function ShopExplorer({ shops }: { shops: Shop[] }) {
       {!searching && shops.length > 0 && (
         <div className="rounded-2xl border border-line/70 bg-card p-3">
           <p className="mb-2 px-1 text-label-sm font-bold text-ink-soft">
-            지역을 선택하세요 · 총 {shops.length}곳
+            {en ? `Pick a region · ${shops.length} shops` : `지역을 선택하세요 · 총 ${shops.length}곳`}
           </p>
           <div className="flex flex-wrap gap-1.5">
             {sidos.map((s) => (
@@ -159,7 +166,7 @@ export function ShopExplorer({ shops }: { shops: Shop[] }) {
                     : "bg-subcanvas text-ink-soft hover:bg-subcanvas/70 hover:text-ink",
                 )}
               >
-                {s}
+                {en ? (KR_SIDO_EN[s] ?? s) : s}
                 <span
                   className={cn(
                     "rounded-full px-1.5 text-[11px] font-black",
@@ -183,7 +190,7 @@ export function ShopExplorer({ shops }: { shops: Shop[] }) {
                   : "border-line text-ink-soft hover:border-primary/40",
               )}
             >
-              {showAll ? "전체 접기" : "전체 보기"}
+              {showAll ? T("전체 접기", "Collapse") : T("전체 보기", "Show all")}
             </button>
           </div>
         </div>
@@ -195,18 +202,28 @@ export function ShopExplorer({ shops }: { shops: Shop[] }) {
         ) : !revealed ? (
           <p className="grid place-items-center gap-2 rounded-2xl border border-dashed border-line/80 bg-card p-10 text-center text-body-sm text-ink-soft">
             <MapPin className="h-6 w-6" />
-            위에서 지역을 선택하거나 매장명으로 검색해 보세요.
+            {T("위에서 지역을 선택하거나 매장명으로 검색해 보세요.", "Pick a region above or search by shop name.")}
           </p>
         ) : view.length === 0 ? (
           <p className="grid place-items-center rounded-2xl border border-line/70 bg-card p-12 text-center text-body-sm text-ink-soft">
-            {searching ? `"${q.trim()}" 검색 결과가 없습니다.` : "조건에 맞는 매장이 없습니다."}
+            {searching
+              ? en
+                ? `No results for "${q.trim()}".`
+                : `"${q.trim()}" 검색 결과가 없습니다.`
+              : T("조건에 맞는 매장이 없습니다.", "No shops match these filters.")}
           </p>
         ) : (
           <>
             <div className="flex items-center justify-between px-1">
               <p className="text-label-md font-bold text-ink">
-                {searching ? "검색 결과" : sido || "전체"}
-                <span className="ml-1.5 text-ink-soft">{view.length}곳</span>
+                {searching
+                  ? T("검색 결과", "Results")
+                  : sido
+                    ? en
+                      ? (KR_SIDO_EN[sido] ?? sido)
+                      : sido
+                    : T("전체", "All")}
+                <span className="ml-1.5 text-ink-soft">{view.length}{en ? " shops" : "곳"}</span>
               </p>
               {(sido || showAll || officialOnly) && !searching && (
                 <button
@@ -218,7 +235,7 @@ export function ShopExplorer({ shops }: { shops: Shop[] }) {
                   }}
                   className="text-label-sm font-bold text-ink-soft hover:text-error"
                 >
-                  접기
+                  {T("접기", "Collapse")}
                 </button>
               )}
             </div>
@@ -226,7 +243,7 @@ export function ShopExplorer({ shops }: { shops: Shop[] }) {
               <section key={region}>
                 {(grouped.length > 1 || searching) && (
                   <h3 className="mb-2 flex items-baseline gap-1.5 px-1 text-title-md font-bold text-ink">
-                    {region}
+                    {en ? (KR_SIDO_EN[region] ?? region) : region}
                     <span className="text-label-sm font-normal text-ink-soft">{items.length}</span>
                   </h3>
                 )}
@@ -247,20 +264,22 @@ export function ShopExplorer({ shops }: { shops: Shop[] }) {
 }
 
 function ShopItem({ s }: { s: Shop }) {
+  const lang = useLang();
+  const en = lang === "en";
   return (
     <li className="flex flex-col rounded-2xl border border-line/70 bg-card p-3.5">
       <div className="flex items-center gap-2">
         {s.is_official && (
           <span className="inline-flex items-center gap-1 rounded-md bg-yellow-100 px-1.5 py-0.5 text-[11px] font-bold text-yellow-800">
             <ShieldCheck className="h-3 w-3" />
-            공인샵
+            {en ? "Sanctioned" : "공인샵"}
           </span>
         )}
         <span className="font-display text-title-md font-bold text-ink">{s.name}</span>
       </div>
       <p className="mt-1 flex items-start gap-1.5 text-body-sm text-ink-soft">
         <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        {s.sido} {s.sigungu ?? ""} · {s.address}
+        {en ? (KR_SIDO_EN[s.sido] ?? s.sido) : s.sido} {s.sigungu ?? ""} · {s.address}
       </p>
       {(s.phone || s.hours) && (
         <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-body-sm text-ink-soft">
@@ -288,7 +307,7 @@ function ShopItem({ s }: { s: Shop }) {
           className="inline-flex items-center gap-1.5 rounded-lg bg-[#FEE500] px-3 py-1.5 text-label-sm font-bold text-[#191600] transition hover:bg-[#f5dd00]"
         >
           <MapIcon className="h-3.5 w-3.5" />
-          카카오맵에서 보기
+          {en ? "Open in Kakao Map" : "카카오맵에서 보기"}
         </a>
         {s.url && (
           <a
@@ -298,7 +317,7 @@ function ShopItem({ s }: { s: Shop }) {
             className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-label-sm font-bold text-ink-soft transition hover:text-ink"
           >
             <ExternalLink className="h-3.5 w-3.5" />
-            홈페이지
+            {en ? "Website" : "홈페이지"}
           </a>
         )}
       </div>
@@ -308,12 +327,18 @@ function ShopItem({ s }: { s: Shop }) {
 
 /** 매장 정보 제보 유도 배너 — 사이트 내부 문의 링크가 삭제되어 문구와 버튼을 뺐다. */
 function EmptyState() {
+  const lang = useLang();
+  const en = lang === "en";
   return (
     <div className="grid place-items-center rounded-2xl border border-line/70 bg-card p-12 text-center">
       <MapPin className="h-8 w-8 text-ink-soft" />
-      <p className="mt-3 font-display text-title-md text-ink">등록된 카드샵이 없습니다</p>
+      <p className="mt-3 font-display text-title-md text-ink">
+        {en ? "No card shops registered yet" : "등록된 카드샵이 없습니다"}
+      </p>
       <p className="mt-1 max-w-sm text-body-sm text-ink-soft">
-        운영진이 매장을 등록하면 여기 지역별로 표시됩니다.
+        {en
+          ? "Shops appear here by region once the team registers them."
+          : "운영진이 매장을 등록하면 여기 지역별로 표시됩니다."}
       </p>
     </div>
   );

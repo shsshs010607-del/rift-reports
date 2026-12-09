@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowRight, Layers, LayoutGrid, Package, TrendingUp, Wallet, Wand2, Newspaper } from "lucide-react";
 
 import { CarouselClient } from "@/components/home/carousel-client";
+import { pick, type Lang } from "@/lib/i18n";
 import { getLatestReports } from "@/lib/queries";
 import { fmtKstDate } from "@/lib/datetime";
 import type { Report } from "@/lib/types/database";
@@ -13,26 +14,26 @@ import type { Report } from "@/lib/types/database";
  * 1번 슬라이드는 고정 프로모가 아니라 **최신 리포트**다 — 방문자 전원의 첫 카드가
  * 그날 쓴 글이 되게 한다(자동 넘김이 없어 1번은 사실상 고정 노출).
  */
-export async function HomeHeroCarousel() {
+export async function HomeHeroCarousel({ lang }: { lang: Lang }) {
   const [latest] = await getLatestReports(1);
   return (
     <CarouselClient>
-      {latest ? <LatestReportSlide report={latest} /> : null}
-      <IntroSlide />
-      <MbtiSlide />
-      <CollectionValueSlide />
-      <ToolsSlide />
+      {latest ? <LatestReportSlide report={latest} lang={lang} /> : null}
+      <IntroSlide lang={lang} />
+      <MbtiSlide lang={lang} />
+      <CollectionValueSlide lang={lang} />
+      <ToolsSlide lang={lang} />
     </CarouselClient>
   );
 }
 
-function LatestReportSlide({ report }: { report: Report }) {
+function LatestReportSlide({ report, lang }: { report: Report; lang: Lang }) {
   return (
     <SlideShell className="border-primary/25 bg-gradient-to-br from-primary-wash via-card to-card" priority>
       <div className="max-w-[74%] sm:max-w-[64%]">
         <p className="flex flex-wrap items-center gap-2 text-label-sm font-bold uppercase tracking-wide text-primary-strong">
           <Newspaper className="h-3.5 w-3.5" />
-          최신 리포트
+          {pick(lang, "최신 리포트", "Latest report")}
           {report.tag && (
             <span className="rounded-full bg-card/80 px-2 py-0.5 text-[11px] font-bold normal-case text-ink-soft ring-1 ring-line">
               {report.tag}
@@ -47,10 +48,10 @@ function LatestReportSlide({ report }: { report: Report }) {
         )}
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Link
-            href={`/reports/${report.slug}`}
+            href={`${lang === "en" ? "/en" : ""}/reports/${report.slug}`}
             className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-label-sm font-bold text-white transition hover:bg-primary-container"
           >
-            글 읽기
+            {pick(lang, "글 읽기", "Read")}
             <ArrowRight className="h-4 w-4" />
           </Link>
           {report.published_at && (
@@ -102,7 +103,7 @@ const INTRO_ART =
 const TOOLS_ART =
   "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/2c804ec513085702763a9145fac93a8adb6c4783-1488x2078.png?accountingTag=RB";
 
-function IntroSlide() {
+function IntroSlide({ lang }: { lang: Lang }) {
   return (
     <SlideShell
       className="border-primary/20 bg-gradient-to-br from-primary-wash via-card to-card"
@@ -111,30 +112,37 @@ function IntroSlide() {
     >
       <div className="max-w-[68%] sm:max-w-[58%]">
         <p className="text-label-sm font-bold uppercase tracking-wide text-primary-strong">
-          Riftbound 한국 게임 정보
+          {pick(lang, "Riftbound 한국 게임 정보", "Riftbound game info")}
         </p>
-        <h2 className="mt-1 font-display text-headline-md leading-none text-ink">리바지지</h2>
+        <h2 className="mt-1 font-display text-headline-md leading-none text-ink">
+          {pick(lang, "리바지지", "RIBA.GG")}
+        </h2>
         <p className="mt-0.5 font-display text-[11px] font-bold uppercase tracking-[0.2em] text-ink-soft/70">
           RIBA.GG
         </p>
         <p className="mt-2.5 text-body-sm leading-snug text-ink-soft">
-          리프트바운드 TCG 국내 유저를 위한 정보 허브 — 메타 덱, 카드 DB, 덱 시뮬레이터, 실시간
-          시세, 매장 대회.{" "}
-          <span className="hidden text-ink-soft/70 sm:inline">모든 콘텐츠 한국 스탠다드 메타 기준.</span>
+          {pick(
+            lang,
+            "리프트바운드 TCG 국내 유저를 위한 정보 허브 — 메타 덱, 카드 DB, 덱 시뮬레이터, 실시간 시세, 매장 대회.",
+            "An info hub for Riftbound TCG players — meta decks, card DB, deck builder, live prices and store events.",
+          )}{" "}
+          <span className="hidden text-ink-soft/70 sm:inline">
+            {pick(lang, "모든 콘텐츠 한국 스탠다드 메타 기준.", "All content follows the Korean Standard meta.")}
+          </span>
         </p>
         <div className="mt-3.5 flex flex-wrap gap-2">
           <Link
-            href="/cards"
+            href={lang === "en" ? "/en/cards" : "/cards"}
             className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-label-sm font-bold text-white transition hover:bg-primary-container"
           >
             <LayoutGrid className="h-4 w-4" />
-            카드 검색
+            {pick(lang, "카드 검색", "Card search")}
           </Link>
           <Link
-            href="/tiers"
+            href={lang === "en" ? "/en/tiers" : "/tiers"}
             className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-4 py-2 text-label-sm font-bold text-ink-soft transition hover:border-primary/40 hover:text-ink"
           >
-            덱 티어리스트
+            {pick(lang, "덱 티어리스트", "Tier list")}
           </Link>
         </div>
       </div>
@@ -148,7 +156,7 @@ const MBTI_ART = [
   "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/fbce641f5e4d8cdf2956e8ead5884b6cd3ccd90d-744x1040.png?accountingTag=RB",
 ];
 
-function MbtiSlide() {
+function MbtiSlide({ lang }: { lang: Lang }) {
   return (
     <SlideShell className="border-tertiary/25 bg-gradient-to-br from-tertiary/[0.08] via-card to-card">
       <div className="flex items-center gap-4">
@@ -166,57 +174,65 @@ function MbtiSlide() {
         <div className="min-w-0">
           <p className="inline-flex items-center gap-1.5 text-label-sm font-bold uppercase tracking-wide text-tertiary">
             <Wand2 className="h-3.5 w-3.5" />
-            8문항 · 16유형
+            {pick(lang, "8문항 · 16유형", "8 questions · 16 types")}
           </p>
           <h2 className="mt-1 font-display text-headline-md leading-tight text-ink">
-            내 MBTI에 맞는 덱은?
+            {pick(lang, "내 MBTI에 맞는 덱은?", "Which deck fits your MBTI?")}
           </h2>
           <p className="mt-1.5 text-body-sm leading-snug text-ink-soft">
-            성향 질문 8개로 MBTI를 뽑고, 16유형별 어울리는 리프트바운드 덱과 상극 덱을 알려드려요.
+            {pick(
+              lang,
+              "성향 질문 8개로 MBTI를 뽑고, 16유형별 어울리는 리프트바운드 덱과 상극 덱을 알려드려요.",
+              "Answer 8 questions to get your MBTI, then see the Riftbound decks that suit you — and the ones that clash.",
+            )}
           </p>
         </div>
       </div>
       <div className="mt-3.5 flex flex-wrap gap-2">
         <Link
-          href="/tiers?quiz=1"
+          href={lang === "en" ? "/en/tiers?quiz=1" : "/tiers?quiz=1"}
           className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-label-sm font-bold text-white transition hover:bg-primary-container"
         >
           <Wand2 className="h-4 w-4" />
-          MBTI 덱 찾기
+          {pick(lang, "MBTI 덱 찾기", "Find my MBTI deck")}
           <ArrowRight className="h-4 w-4" />
         </Link>
         <Link
-          href="/tiers"
+          href={lang === "en" ? "/en/tiers" : "/tiers"}
           className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-4 py-2 text-label-sm font-bold text-ink-soft transition hover:border-primary/40 hover:text-ink"
         >
-          덱 티어표
+          {pick(lang, "덱 티어표", "Tier list")}
         </Link>
       </div>
     </SlideShell>
   );
 }
 
-function CollectionValueSlide() {
+function CollectionValueSlide({ lang }: { lang: Lang }) {
   return (
     <SlideShell className="border-[#f2b73a]/25 bg-gradient-to-br from-[#f2b73a]/[0.09] via-card to-card">
       <div className="max-w-[78%] sm:max-w-[64%]">
         <p className="inline-flex items-center gap-1.5 text-label-sm font-bold uppercase tracking-wide text-[#c8901e]">
           <Wallet className="h-3.5 w-3.5" />
-          실시간 시세 자동 계산
+          {pick(lang, "실시간 시세 자동 계산", "Live price valuation")}
         </p>
         <h2 className="mt-1 font-display text-headline-md leading-tight text-ink">
-          내 카드, 얼마어치야?
+          {pick(lang, "내 카드, 얼마어치야?", "What is my collection worth?")}
         </h2>
         <p className="mt-1.5 text-body-sm leading-snug text-ink-soft">
-          보유 카드를 검색해서 수량만 담으면 실시간 시세로 총 가치를 바로 계산해 드려요.
+          {pick(
+            lang,
+            "보유 카드를 검색해서 수량만 담으면 실시간 시세로 총 가치를 바로 계산해 드려요.",
+            "Add the cards you own and get the total value at live prices.",
+          )}
         </p>
         <div className="mt-3.5 flex flex-wrap gap-2">
           <Link
-            href="/collection"
+            href={lang === "en" ? "/en/collection" : "/collection"}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#c8901e] px-4 py-2 text-label-sm font-bold text-white transition hover:opacity-90"
           >
             <Wallet className="h-4 w-4" />
-            내 컬렉션 가치 계산하기
+            {pick(lang, "내 컬렉션 가치 계산하기", "Value my collection")}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -225,50 +241,58 @@ function CollectionValueSlide() {
   );
 }
 
-function ToolsSlide() {
+function ToolsSlide({ lang }: { lang: Lang }) {
   return (
     <SlideShell
       className="border-line bg-gradient-to-br from-tertiary/[0.07] via-card to-card"
       art={TOOLS_ART}
     >
       <div className="max-w-[68%] sm:max-w-[60%]">
-        <p className="text-label-sm font-bold uppercase tracking-wide text-tertiary">지금 바로</p>
-        <h2 className="mt-1 font-display text-headline-md leading-tight text-ink">덱 짜고 · 시세 보고</h2>
+        <p className="text-label-sm font-bold uppercase tracking-wide text-tertiary">
+          {pick(lang, "지금 바로", "Right now")}
+        </p>
+        <h2 className="mt-1 font-display text-headline-md leading-tight text-ink">
+          {pick(lang, "덱 짜고 · 시세 보고", "Build a deck · check prices")}
+        </h2>
         <p className="mt-2 text-body-sm leading-snug text-ink-soft">
-          전체 카드로 덱을 조립하고 오프닝 핸드를 돌려보세요. 카드 시세는 사흘마다 갱신됩니다.
+          {pick(
+            lang,
+            "전체 카드로 덱을 조립하고 오프닝 핸드를 돌려보세요. 카드 시세는 사흘마다 갱신됩니다.",
+            "Assemble a deck from the full card pool and test opening hands. Prices refresh every few days.",
+          )}
         </p>
         <div className="mt-3.5 flex flex-wrap gap-2">
           <Link
-            href="/deck-simulator"
+            href={lang === "en" ? "/en/sim/deck" : "/sim/deck"}
             className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-label-sm font-bold text-white transition hover:bg-primary-container"
           >
             <Layers className="h-4 w-4" />
-            덱 시뮬레이터
+            {pick(lang, "덱 시뮬레이터", "Deck builder")}
           </Link>
           <Link
-            href="/trading"
+            href={lang === "en" ? "/en/trading" : "/trading"}
             className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-4 py-2 text-label-sm font-bold text-ink-soft transition hover:border-primary/40 hover:text-ink"
           >
             <TrendingUp className="h-4 w-4" />
-            카드 시세
+            {pick(lang, "카드 시세", "Card prices")}
           </Link>
           <a
-            href="/origins-sim.html"
+            href={lang === "en" ? "/en/sim/origins" : "/sim/origins"}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-4 py-2 text-label-sm font-bold text-ink-soft transition hover:border-primary/40 hover:text-ink"
           >
             <Package className="h-4 w-4" />
-            1탄 오리진 언박싱
+            {pick(lang, "1탄 오리진 언박싱", "Origins unboxing")}
           </a>
           <a
-            href="/spiritforged-sim.html"
+            href={lang === "en" ? "/en/sim/spiritforged" : "/sim/spiritforged"}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-label-sm font-bold text-white transition hover:bg-primary-container"
           >
             <Package className="h-4 w-4" />
-            2탄 스피릿포지드 언박싱
+            {pick(lang, "2탄 스피릿포지드 언박싱", "Spiritforged unboxing")}
           </a>
         </div>
       </div>
