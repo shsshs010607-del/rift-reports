@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getPublicReport, getReports } from "@/lib/queries";
 import { ReportDetailView } from "@/views/report-detail-view";
 import { pageAlternates } from "@/lib/i18n";
+import { reportExcerpt, reportTitle } from "@/lib/i18n/reports";
 
 export const revalidate = 1800;
 
@@ -16,8 +17,8 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const report = await getPublicReport(params.slug);
   if (!report) return { title: "Report" };
   return {
-    title: report.title,
-    description: report.excerpt ?? undefined,
+    title: reportTitle(report, "en"),
+    description: reportExcerpt(report, "en") ?? undefined,
     openGraph: report.cover_image_url ? { images: [report.cover_image_url] } : undefined,
     alternates: pageAlternates(`/reports/${params.slug}`),
   };
