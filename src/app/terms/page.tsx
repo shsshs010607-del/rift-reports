@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { pageAlternates } from "@/lib/i18n";
 import Link from "next/link";
 import { PageHeading } from "@/components/ui/page-heading";
 import { SITE } from "@/lib/constants";
 
-export const metadata: Metadata = { title: "이용약관", alternates: { canonical: "/terms" } };
+export const metadata: Metadata = { title: "이용약관", alternates: pageAlternates("/terms") };
 
 const UPDATED = "2026년 9월 7일";
 
