@@ -7,7 +7,7 @@ import { pageAlternates } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
-  description: "How RIBA.GG handles personal data — accounts, analytics, advertising and your choices.",
+  description: "How RIBA.GG handles personal data, accounts, analytics, advertising and your choices.",
   alternates: pageAlternates("/privacy"),
 };
 

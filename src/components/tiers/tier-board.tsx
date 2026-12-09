@@ -42,12 +42,12 @@ export async function TierBoard({ lang }: { lang: Lang }) {
         return (
           <section
             key={tier}
-            className="flex items-stretch overflow-hidden rounded-2xl border border-line bg-card"
+            className="flex items-stretch overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest"
           >
             {/* 티어 레터 — 색 바. 모바일에서는 폭을 줄여 덱 카드 자리를 넓힌다(감사 §3-5). */}
             <div
               className={cn(
-                "flex w-9 shrink-0 flex-col items-center justify-center gap-0.5 py-3 text-white sm:w-20",
+                "flex w-9 shrink-0 flex-col items-center justify-center gap-0.5 border-r border-outline-variant/70 py-3 sm:w-16",
                 s.headerBg,
               )}
             >
@@ -71,10 +71,10 @@ export async function TierBoard({ lang }: { lang: Lang }) {
                   <li key={deck.id}>
                     <Link
                       href={href}
-                      className="group flex h-full flex-col overflow-hidden rounded-xl border border-line/70 bg-card transition hover:-translate-y-0.5 hover:border-primary/40"
+                      className="group flex h-full flex-col overflow-hidden rounded-md border border-outline-variant/80 bg-surface-container-lowest transition hover:border-primary/40"
                     >
                       {/* 카드 상단 절반만 (아트 + 이름) */}
-                      <div className="relative aspect-[16/10] overflow-hidden bg-subcanvas">
+                      <div className="relative aspect-[16/10] overflow-hidden bg-surface-container">
                         {art ? (
                           <Image
                             src={art}
@@ -106,7 +106,7 @@ export async function TierBoard({ lang }: { lang: Lang }) {
                             {pick(lang, deck.subtitle, deck.subtitleEn ?? "")}
                           </p>
                         )}
-                        <span className="mt-1 inline-flex items-center gap-0.5 self-end text-label-sm font-semibold text-primary-strong">
+                        <span className="mt-1 inline-flex items-center gap-0.5 self-end text-[11px] font-semibold text-primary">
                           {meta ? (
                             <>
                               {meta.is_tournament && <Trophy className="h-3 w-3" />}
@@ -126,7 +126,7 @@ export async function TierBoard({ lang }: { lang: Lang }) {
           </section>
         );
       })}
-      <p className="px-1 text-label-sm text-ink-soft">
+      <p className="px-1 text-[11px] leading-relaxed text-outline">
         {pick(
           lang,
           "※ 출시 초기 메타 예상 기준입니다. 대회·플레이 데이터가 쌓이면 갱신됩니다. 카드 이미지는 각 덱의 레전드입니다.",

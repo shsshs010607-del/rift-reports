@@ -7,7 +7,7 @@ import { pageAlternates } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "Terms of use",
-  description: "Terms for using RIBA.GG — user content, community rules and disclaimers.",
+  description: "Terms for using RIBA.GG, user content, community rules and disclaimers.",
   alternates: pageAlternates("/terms"),
 };
 

@@ -26,16 +26,16 @@ export function Footer() {
   const en = lang === "en";
 
   return (
-    <footer className="mt-space-3xl w-full bg-surface-container-low shadow-[0_-4px_20px_-2px_rgba(99,102,241,0.04)]">
-      <div className="mx-auto max-w-[1280px] px-gutter-desktop py-space-2xl">
-        <AdSenseUnit className="mb-space-2xl border-b border-outline-variant/50 pb-space-xl" />
+    <footer className="mt-10 w-full border-t border-outline-variant bg-surface-container-lowest">
+      <div className="mx-auto max-w-[1280px] px-gutter-desktop py-8">
+        <AdSenseUnit className="mb-6 border-b border-outline-variant/70 pb-5" />
 
-        <div className="mb-space-2xl grid grid-cols-1 gap-space-xl md:grid-cols-4">
+        <div className="mb-6 grid grid-cols-1 gap-6 md:grid-cols-4">
           <div className="space-y-space-sm md:col-span-2">
             <LogoMark />
             <p className="max-w-md text-body-sm text-on-surface-variant">
               {en
-                ? "Riftbound (League of Legends TCG) info hub — tier list, card DB, deck builder, prices and store events."
+                ? "Riftbound (League of Legends TCG) info hub with tier list, card DB, deck builder, prices and store events."
                 : `${SITE.description}.`}
             </p>
             <p className="text-body-sm text-on-surface-variant">

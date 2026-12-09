@@ -68,10 +68,10 @@ export function Navbar() {
   };
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-surface/95 shadow-header backdrop-blur-xl">
-      <div className="mx-auto flex h-[68px] max-w-[1280px] items-center px-4 sm:px-gutter-desktop">
-        <Link href={L("/")} aria-label={t.logo} className="mr-2 flex shrink-0 items-center xl:mr-3">
-          <LogoMark className="shadow-e1" />
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-outline-variant bg-surface-container-lowest/95 backdrop-blur">
+      <div className="mx-auto flex h-[60px] max-w-[1280px] items-center px-4 sm:px-gutter-desktop">
+        <Link href={L("/")} aria-label={t.logo} className="mr-3 flex shrink-0 items-center xl:mr-5">
+          <LogoMark className="h-8 w-[132px] rounded-md" />
         </Link>
 
         {/* 큰 메뉴 4개 — 로고 옆에 붙여 시선이 왼쪽에서 오른쪽으로 한 번에 흐르게 한다. */}
@@ -96,11 +96,11 @@ export function Navbar() {
               onChange={(e) => setQ(e.target.value)}
               placeholder={t.search}
               aria-label={t.search}
-              className="w-36 rounded-full bg-surface-container-lowest py-2 pl-9 pr-3 text-body-sm text-on-surface shadow-xs transition-[width] duration-200 placeholder:text-outline-variant focus:w-52 focus:outline-none focus:ring-2 focus:ring-primary-container 2xl:w-44 2xl:focus:w-60"
+              className="w-40 rounded-md border border-outline-variant bg-surface-container-low py-1.5 pl-9 pr-3 text-body-sm text-on-surface transition-[width] duration-200 placeholder:text-outline focus:w-56 focus:border-primary focus:bg-surface-container-lowest focus:outline-none 2xl:w-48 2xl:focus:w-64"
             />
           </form>
 
-          <span className="mx-0.5 hidden h-6 w-px bg-outline-variant/70 lg:block" aria-hidden />
+          <span className="mx-1 hidden h-5 w-px bg-outline-variant lg:block" aria-hidden />
 
           <LangToggle lang={lang} path={bare} />
           <ThemeToggle />
@@ -110,16 +110,16 @@ export function Navbar() {
             <Link
               href={L("/me")}
               aria-label={t.profile}
-              className="flex items-center gap-2 rounded-full bg-surface-container-lowest p-0.5 shadow-xs ring-1 ring-outline-variant/50 transition hover:ring-outline-variant"
+              className="flex items-center gap-2 rounded-full transition hover:opacity-90"
             >
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-primary-fixed text-body-md font-bold text-on-primary-fixed-variant">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-primary-fixed text-[13px] font-bold text-on-primary-fixed-variant">
                 {(user.email ?? "U")[0].toUpperCase()}
               </span>
             </Link>
           ) : (
             <Link
               href={L("/login")}
-              className="hidden rounded-full bg-surface-container-high px-3.5 py-2 text-body-sm font-bold text-primary transition hover:bg-surface-container-highest sm:inline-flex"
+              className="hidden rounded-md bg-primary px-3 py-1.5 text-[13px] font-bold text-white transition hover:bg-primary-container sm:inline-flex"
             >
               {t.login}
             </Link>
@@ -128,7 +128,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="grid h-10 w-10 place-items-center rounded-full border border-outline-variant text-on-surface-variant transition hover:bg-surface-container min-[1140px]:hidden"
+            className="grid h-8 w-8 place-items-center rounded-md border border-outline-variant text-on-surface-variant transition hover:bg-surface-container min-[1140px]:hidden"
             aria-label={t.menu}
             aria-expanded={open}
           >
@@ -139,7 +139,7 @@ export function Navbar() {
 
       {/* ── 모바일 메뉴: 기능별 묶음 ── */}
       {open && (
-        <div className="max-h-[calc(100vh-68px)] overflow-y-auto border-t border-outline-variant/60 bg-surface min-[1140px]:hidden">
+        <div className="max-h-[calc(100vh-60px)] overflow-y-auto border-t border-outline-variant/60 bg-surface min-[1140px]:hidden">
           <div className="mx-auto flex max-w-[1280px] flex-col gap-1 px-gutter-desktop py-3">
             <form onSubmit={submitSearch} className="relative mb-1 flex items-center">
               <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-outline" />
@@ -149,7 +149,7 @@ export function Navbar() {
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={t.search}
                 aria-label={t.search}
-                className="w-full rounded-full bg-surface-container-lowest py-2.5 pl-10 pr-4 text-body-md text-on-surface shadow-xs placeholder:text-outline-variant focus:outline-none focus:ring-2 focus:ring-primary-container"
+                className="w-full rounded-md border border-outline-variant bg-surface-container-low py-2.5 pl-10 pr-4 text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
               />
             </form>
             <Link
@@ -237,7 +237,7 @@ function LangToggle({ lang, path }: { lang: Lang; path: string }) {
   };
   return (
     <div
-      className="flex items-center rounded-full bg-surface-container-lowest p-0.5 text-label-sm font-bold shadow-xs ring-1 ring-outline-variant/60"
+      className="flex items-center gap-0.5 rounded-md border border-outline-variant bg-surface-container-low p-0.5 text-label-sm font-bold"
       role="group"
       aria-label="Language"
     >
@@ -246,7 +246,7 @@ function LangToggle({ lang, path }: { lang: Lang; path: string }) {
         onClick={() => go("ko")}
         aria-pressed={lang === "ko"}
         className={cn(
-          "rounded-full px-1.5 py-1 transition",
+          "rounded-[3px] px-1.5 py-1 transition",
           lang === "ko" ? "bg-primary text-white" : "text-on-surface-variant hover:text-on-surface",
         )}
       >
@@ -257,7 +257,7 @@ function LangToggle({ lang, path }: { lang: Lang; path: string }) {
         onClick={() => go("en")}
         aria-pressed={lang === "en"}
         className={cn(
-          "rounded-full px-1.5 py-1 transition",
+          "rounded-[3px] px-1.5 py-1 transition",
           lang === "en" ? "bg-primary text-white" : "text-on-surface-variant hover:text-on-surface",
         )}
       >
@@ -309,10 +309,10 @@ function GroupMenu({
         aria-expanded={open}
         aria-haspopup="menu"
         className={cn(
-          "flex items-center gap-0.5 whitespace-nowrap rounded-full px-2.5 py-2 text-body-md transition-colors",
+          "flex items-center gap-0.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[14px] transition-colors",
           active
-            ? "bg-surface-container-high font-bold text-primary"
-            : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface",
+            ? "bg-primary-fixed font-bold text-primary"
+            : "font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface",
         )}
       >
         {group.label}
@@ -324,7 +324,7 @@ function GroupMenu({
       {open && (
         // pt-2 = 버튼과 메뉴 사이를 hover 가능한 다리로 만들어 메뉴가 닫히지 않게 한다.
         <div className="absolute left-0 top-full z-50 pt-2">
-          <div className="min-w-[230px] overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-container-lowest py-1 shadow-e2">
+          <div className="min-w-[230px] overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest py-1 shadow-e2">
             {group.items.map((item) => (
               <Fragment key={item.href}>
                 {item.divider && <div className="my-1 border-t border-outline-variant/50" />}

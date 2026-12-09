@@ -72,7 +72,7 @@ const STR = {
     medianRank: "중간값 {rank}위 (10~90%: {p10}~{p90}위)",
     recBadge: "지금 {rec} · {pts}점 · 남은 {left}경기",
     recBadgeDone: "최종 {rec} · {pts}점 · 스위스 종료",
-    actReach: "남은 {left}경기에서 {need} 최종 {final}, {pts}점 — 컷 확률 {rate}.",
+    actReach: "남은 {left}경기에서 {need} 하면 최종 {final}, {pts}점. 컷 확률 {rate}.",
     actAbove: "지금 {pts}점이면 이미 컷 라인을 넘었습니다.",
     actOut: "남은 {left}경기를 모두 이겨도 최대 {max}점입니다. 이번 컷 승점에는 닿기 어렵습니다.",
     actSafe: "지금 페이스면 컷이 거의 확정입니다.",
@@ -81,7 +81,7 @@ const STR = {
     unitWin: "승",
     unitDraw: "무",
     cutLine: "컷 승점 (버블)",
-    cutLineHint: "컷 마지막 자리의 승점 — 보통 {mode}점, 10~90% {p10}~{p90}점",
+    cutLineHint: "컷 마지막 자리의 승점. 보통 {mode}점, 10~90% 구간 {p10}~{p90}점",
     safeLine: "사실상 확정 승점",
     safeLineHint: "{pts}점 이상이면 99% 이상 진출 (최대 관측 탈락 {strict}점)",
     recordHint: "무승부 없이 끝났을 때의 전적 기준",
@@ -169,7 +169,7 @@ const STR = {
     idRateHint: "Chance two players inside the cut intentionally draw",
     iIdLast: "I take an ID in the final round",
     myOmw: "My OMW% (optional)",
-    myOmwHint: "Leave blank if you do not know it — it is estimated from players on the same score.",
+    myOmwHint: "Leave blank if you do not know it. It is estimated from players on the same score.",
     myOmwPlaceholder: "e.g. 64.6",
     run: "Run again",
     running: "Calculating",
@@ -183,22 +183,22 @@ const STR = {
     medianRank: "Median {rank} (10–90%: {p10}–{p90})",
     recBadge: "Now {rec} · {pts} pts · {left} to play",
     recBadgeDone: "Final {rec} · {pts} pts · Swiss complete",
-    actReach: "Go {need} in your last {left} to finish on {pts} pts (final {final}) — {rate} to make the cut.",
+    actReach: "Go {need} in your last {left} to finish on {pts} pts (final {final}). Cut chance {rate}.",
     actAbove: "Your {pts} pts already sits above the cut line.",
     actOut: "Even winning out only reaches {max} pts. The cut line is out of reach this time.",
     actSafe: "At this pace the cut is all but locked in.",
-    actDone: "Swiss is complete — final {final}, {pts} pts.",
+    actDone: "Swiss is complete. Final {final}, {pts} pts.",
     hintLine: "The cut line is usually {mode} pts (10–90%: {p10}–{p90})",
     unitWin: "W",
     unitDraw: "D",
     cutLine: "Cut line (bubble)",
-    cutLineHint: "Points of the last advancing spot — usually {mode}, 10–90%: {p10}–{p90}",
+    cutLineHint: "Points of the last advancing spot. Usually {mode}, 10-90% range {p10}-{p90}",
     safeLine: "Effectively safe points",
     safeLineHint: "{pts}+ points made the cut 99%+ of the time (highest missed: {strict})",
     recordHint: "Records without draws",
     outcomeTitle: "Cut chance by points gained",
     outcomeLead: "How many more points in your last {n} rounds gets you in.",
-    outcomeEmpty: "No rounds remaining — the Swiss stage is already complete.",
+    outcomeEmpty: "No rounds remaining. The Swiss stage is already complete.",
     outcomeNeed: "Target",
     colResult: "Remaining",
     colRemPoints: "More pts",
@@ -444,14 +444,14 @@ export function CutCalculator() {
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <p className="text-label-sm font-bold uppercase tracking-wide text-primary-strong">{c.kicker}</p>
+        <p className="text-[11px] font-semibold text-on-surface-variant">{c.kicker}</p>
         <h1 className="mt-1 font-display text-headline-md text-ink">{c.title}</h1>
         <p className="mt-1.5 max-w-3xl text-body-md leading-relaxed text-ink-soft">{c.lead}</p>
       </header>
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)] xl:items-start">
         {/* ── 입력 ── */}
-        <section className="surface flex flex-col gap-4 p-4 sm:p-5 xl:sticky xl:top-[88px] xl:max-h-[calc(100vh-104px)] xl:overflow-y-auto">
+        <section className="surface flex flex-col gap-4 p-4 sm:p-5 xl:sticky xl:top-[76px] xl:max-h-[calc(100vh-92px)] xl:overflow-y-auto">
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-1.5 text-title-md font-bold text-ink">
               <Calculator className="h-4 w-4 text-primary" />
@@ -845,12 +845,12 @@ export function ResultView({
   const plan = buildPlan(c, lang, input, result);
   const tone =
     p >= 0.6
-      ? "from-emerald/15 to-card border-emerald/30"
+      ? "bg-emerald-50 border-emerald-200"
       : p >= 0.35
-        ? "from-primary/10 to-card border-primary/25"
+        ? "bg-primary-fixed/70 border-primary/25"
         : p >= 0.15
-          ? "from-amber-400/10 to-card border-amber-400/25"
-          : "from-subcanvas to-card border-line";
+          ? "bg-amber-50 border-amber-200"
+          : "bg-surface-container-low border-outline-variant";
 
   const records = result.recordCounts.filter((r) => r.points >= Math.max(0, result.cutPoints.p10 - 6));
   const draws = result.withDraws;
@@ -859,17 +859,17 @@ export function ResultView({
   return (
     <>
       {/* 1초 요약 */}
-      <div className={cn("rounded-2xl border bg-gradient-to-br p-5 sm:p-6", tone)}>
-        <p className="inline-flex items-center rounded-full bg-card/80 px-2.5 py-1 text-label-sm font-bold text-ink-soft ring-1 ring-line/70">
+      <div className={cn("rounded-lg border p-5 sm:p-6", tone)}>
+        <p className="inline-flex items-center rounded-[3px] border border-outline-variant/70 bg-surface-container-lowest/70 px-2 py-0.5 text-[11px] font-bold text-on-surface-variant">
           {plan.badge}
         </p>
 
         <div className="mt-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div>
-            <p className="text-label-sm font-bold uppercase tracking-wide text-ink-soft">{c.cutProbability}</p>
+            <p className="text-[12px] font-semibold text-on-surface-variant">{c.cutProbability}</p>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="font-display text-[46px] font-black leading-none text-ink">{pct(p)}</span>
-              <span className="rounded-full bg-card px-2 py-0.5 text-label-sm font-bold text-ink-soft ring-1 ring-line">
+              <span className="rounded-[3px] bg-surface-container-lowest px-2 py-0.5 text-[11px] font-bold text-on-surface-variant ring-1 ring-outline-variant">
                 {quality(p, c)}
               </span>
             </div>
@@ -890,14 +890,14 @@ export function ResultView({
           </div>
         </div>
 
-        <p className="mt-4 rounded-xl bg-card/80 px-3.5 py-3 text-body-md font-bold leading-relaxed text-ink ring-1 ring-line/70">
+        <p className="mt-4 rounded-md bg-surface-container-lowest/80 px-3.5 py-3 text-[13px] font-semibold leading-relaxed text-on-surface ring-1 ring-outline-variant/70">
           {plan.line}
         </p>
         {plan.hint && <p className="mt-1.5 text-body-sm text-ink-soft">{plan.hint}</p>}
 
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-card/70 ring-1 ring-line/60">
+        <div className="mt-4 h-1.5 overflow-hidden rounded-[2px] bg-surface-container-lowest/80 ring-1 ring-outline-variant/60">
           <div
-            className="h-full rounded-full bg-primary"
+            className="h-full rounded-[2px] bg-primary"
             style={{ width: `${Math.max(1, Math.min(100, p * 100))}%` }}
           />
         </div>

@@ -11,7 +11,7 @@ import { pageAlternates } from "@/lib/i18n";
 export const metadata: Metadata = {
   title: { default: "RIBA.GG · Riftbound game info", template: "%s · RIBA.GG" },
   description:
-    "Riftbound (League of Legends TCG) info hub — card DB, meta decks, tier list, deck builder, prices and tournament tools.",
+    "Riftbound (League of Legends TCG) info hub, card DB, meta decks, tier list, deck builder, prices and tournament tools.",
   alternates: pageAlternates("/"),
   openGraph: {
     siteName: "RIBA.GG",
