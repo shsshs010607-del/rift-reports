@@ -6,7 +6,7 @@ import { pageAlternates } from "@/lib/i18n";
 export const metadata: Metadata = {
   title: "Swiss Cut Calculator",
   description:
-    "Swiss tournament cut calculator — enter field size, rounds, cut size, your record and IDs to simulate your cut points, advance chance and OMW% tiebreaker impact.",
+    "Swiss tournament cut calculator, enter field size, rounds, cut size, your record and IDs to simulate your cut points, advance chance and OMW% tiebreaker impact.",
   alternates: pageAlternates("/sim/cut-calculator"),
   openGraph: {
     title: "Swiss Cut Calculator · RIBA.GG",
