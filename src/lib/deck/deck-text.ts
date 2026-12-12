@@ -64,6 +64,9 @@ function matchHead(line: string): keyof typeof HEAD | null {
 export function parseDecklist(text: string): ParsedDecklist {
   const out: ParsedDecklist = { name: null, legendName: null, championName: null, lines: [] };
   let section: TextSection = "main";
+  // 리프트아틀라스 형식은 "Legend:" / "Champion:" 줄 다음에 "1 이름" 이 온다.
+  // 그 한 줄은 덱 구성이 아니라 전설·챔피언으로 받는다.
+  let pending: "legendName" | "championName" | null = null;
 
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
@@ -79,16 +82,27 @@ export function parseDecklist(text: string): ParsedDecklist {
       const name = inline[2].trim();
       if (/전설|레전드|legend/i.test(inline[1])) out.legendName = name;
       else out.championName = name;
+      pending = null;
       continue;
     }
 
     const head = matchHead(line);
     if (head) {
       if (head === "legend" || head === "champion") {
-        section = "main"; // 헤더만 있고 값이 다음 줄 — 드묾, 메인 취급
+        section = "main";
+        pending = head === "legend" ? "legendName" : "championName";
       } else {
         section = head;
+        pending = null;
       }
+      continue;
+    }
+
+    // "Legend:" 다음 줄의 "1 이름" — 수량 표기는 떼고 이름만 쓴다.
+    if (pending) {
+      const name = line.replace(/^\d{1,2}\s*x?\s+/i, "").trim();
+      if (name) out[pending] = name;
+      pending = null;
       continue;
     }
 
@@ -97,7 +111,8 @@ export function parseDecklist(text: string): ParsedDecklist {
     if (m) {
       out.lines.push({
         section,
-        qty: Math.max(1, Math.min(9, Number(m[1]))),
+        // 룬은 한 이름으로 12장까지 들어간다 — 9장으로 자르면 룬 합계가 어긋난다.
+        qty: Math.max(1, Math.min(12, Number(m[1]))),
         name: m[2].trim(),
       });
     } else {
@@ -105,4 +120,49 @@ export function parseDecklist(text: string): ParsedDecklist {
     }
   }
   return out;
+}
+
+/**
+ * 리프트아틀라스(play.riftatlas.com) Import Deck 과 이 사이트 임포터가 같이 읽는
+ * 붙여넣기용 텍스트. 섹션 이름은 두 임포터가 공통으로 아는 영문 표기를 쓰고,
+ * 카드 이름만 호출부에서 언어별로 바꿔 넣는다.
+ *
+ * Legend:
+ * 1 Draven, Glorious Executioner
+ *
+ * Champion:
+ * 1 Draven, Showboat
+ *
+ * MainDeck:
+ * 3 Spinning Axe
+ * ...
+ * Battlefields:
+ * 1 Zaun Warrens
+ * Runes:
+ * 6 Fury Rune
+ * Sideboard:
+ * 1 Beast Below
+ */
+export function formatDecklistImport(input: {
+  legend: string | null;
+  champion: string | null;
+  main: { name: string; qty: number }[];
+  battlefields: { name: string; qty: number }[];
+  runes: { name: string; qty: number }[];
+  side: { name: string; qty: number }[];
+}): string {
+  const out: string[] = [];
+  if (input.legend) out.push("Legend:", `1 ${input.legend}`, "");
+  if (input.champion) out.push("Champion:", `1 ${input.champion}`, "");
+  const section = (label: string, rows: { name: string; qty: number }[]) => {
+    if (rows.length === 0) return;
+    out.push(`${label}:`);
+    for (const r of rows) out.push(`${r.qty} ${r.name}`);
+    out.push("");
+  };
+  section("MainDeck", input.main);
+  section("Battlefields", input.battlefields);
+  section("Runes", input.runes);
+  section("Sideboard", input.side);
+  return `${out.join("\n").trim()}\n`;
 }
