@@ -183,7 +183,7 @@ export const PAGE_GUIDES: Record<"deck" | "shops" | "tiers" | "tournaments", { k
     ko: {
       title: "티어리스트 기준과 읽는 법",
       intro:
-        "티어는 최근 대회에서 어떤 덱이 어디까지 올라갔는지를 정리한 참고표입니다. 순위 자체보다 어떤 대회 결과가 반영됐는지 함께 보세요.",
+        "티어는 최근 대회에서 어떤 덱이 어디까지 올라갔는지를 정리한 참고표입니다. 순위 자체보다 어떤 대회 결과가 반영됐는지 함께 보세요. 지금 목록은 한국 2탄 스피릿포지드 금지 7장 기준에 2탄 마지막 RQ인 애틀랜타 결과를 엮어 만들었습니다.",
       sections: [
         {
           heading: "무엇을 보고 나눴나",
@@ -219,7 +219,7 @@ export const PAGE_GUIDES: Record<"deck" | "shops" | "tiers" | "tournaments", { k
     en: {
       title: "How the tier list is built",
       intro:
-        "A tier list summarises where decks have been finishing in recent events. Read it together with the results behind each placement.",
+        "A tier list summarises where decks have been finishing in recent events. Read it together with the results behind each placement. The current list follows the Korean Spiritforged ban list and the last Spiritforged RQ in Atlanta.",
       sections: [
         {
           heading: "What goes into it",
