@@ -89,7 +89,13 @@ const SET_LETTER = new Map<string, string>(
   CARD_SET_CODES.map((c, i) => [c, String.fromCharCode(65 + i)]),
 );
 
-type RefCard = { id: string; setCode: string; collectorNumber: string | null };
+type RefCard = {
+  id: string;
+  setCode: string;
+  collectorNumber: string | null;
+  /** 토큰 카드인지 판별용 (supertype === "token"). */
+  supertype?: string | null;
+};
 
 export interface DeckRefMaps {
   refById: Map<string, string>;
@@ -101,6 +107,10 @@ export function buildDeckRefMaps(cards: RefCard[]): DeckRefMaps {
   const refById = new Map<string, string>();
   const idByRef = new Map<string, string>();
   for (const c of cards) {
+    // 토큰은 덱에 넣을 수 없고, 같은 수집번호의 실제 카드와 ref 가 겹친다
+    // (예: SFD-003 토큰 '골드' ↔ SFD-003 '광기의 피'). 먼저 잡히면 덱 코드가
+    // 엉뚱한 카드로 풀리므로 맵에서 뺀다.
+    if (c.supertype === "token") continue;
     const num = (c.collectorNumber ?? "").replace(/\D+/g, "");
     const letter = SET_LETTER.get(c.setCode);
     if (!num || !letter) continue;
