@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { pick, type Lang } from "@/lib/i18n";
 
 /**
- * 덱 티어리스트 보드 (S·A·B·C·Z). 완성 덱 연동 전까지 레전드 기준 임시 데이터.
+ * 덱 티어리스트 보드 (S·A·B·C·Z). 레전드 기준, 2탄 스피릿포지드 한국 기준 + 애틀랜타 RQ.
  */
 export async function TierBoard({ lang }: { lang: Lang }) {
   let legendByName = new Map<string, Card>();
@@ -88,14 +88,6 @@ export async function TierBoard({ lang }: { lang: Lang }) {
                             {deck.keyCard}
                           </div>
                         )}
-                        {deck.id === "yi" && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src="/decks/dazzling-aurora-badge.png"
-                            alt=""
-                            className="absolute right-1.5 top-1.5 z-10 h-7 w-7 rounded-full border-2 border-card object-cover shadow-e1"
-                          />
-                        )}
                       </div>
                       <div className="flex flex-1 flex-col gap-0.5 px-2.5 py-2">
                         <p className="truncate text-label-lg font-bold leading-tight text-ink">
@@ -129,8 +121,8 @@ export async function TierBoard({ lang }: { lang: Lang }) {
       <p className="px-1 text-[11px] leading-relaxed text-outline">
         {pick(
           lang,
-          "※ 출시 초기 메타 예상 기준입니다. 대회·플레이 데이터가 쌓이면 갱신됩니다. 카드 이미지는 각 덱의 레전드입니다.",
-          "※ Early-meta estimate. Updated as event and play data accumulates. Card art shows each deck's legend.",
+          "※ 한국 2탄 스피릿포지드 금지 7장 기준입니다. 2탄 마지막 RQ인 애틀랜타 결과를 반영했고, 한국에서만 아직 살아 있는 카드가 있는 덱은 그만큼 올려 뒀습니다. 앞으로 국내 대회 결과가 쌓이면 다시 조정합니다. 카드 이미지는 각 덱의 레전드입니다.",
+          "※ Korean Spiritforged rules (seven cards banned). Tiers follow the last Spiritforged RQ in Atlanta, and decks holding cards that are still legal only here sit a step higher. Revised as Korean event results come in. Card art shows each deck's legend.",
         )}
       </p>
     </div>
