@@ -36,8 +36,8 @@ export async function TiersView({ lang }: { lang: Lang }) {
           title={pick(lang, "덱 티어리스트", "Deck tier list")}
           description={pick(
             lang,
-            "현재 메타 예상 기준 · 덱을 누르면 시뮬레이터로, 등록된 메타 덱이 없으면 공략으로 이동",
-            "Current meta estimate · tap a deck to open the builder, or its guide when no list is registered",
+            "한국 2탄 스피릿포지드 기준 · 애틀랜타 RQ 결과 반영 · 덱을 누르면 덱리스트나 시뮬레이터로 이동",
+            "Korean Spiritforged rules · built on the Atlanta RQ results · tap a deck for its list or the builder",
           )}
         />
         <Suspense fallback={null}>

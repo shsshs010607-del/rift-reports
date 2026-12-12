@@ -12,7 +12,7 @@ import { pick, type Lang } from "@/lib/i18n";
 type DeckCardData = {
   /** legend_ref(A299) → 레전드 아트 URL */
   images: Record<string, string>;
-  /** 카드 ref(A299) → 덱 미리보기용 이름·타입 */
+  /** 카드 ref(A299) → 덱 미리보기·텍스트 복사용 이름(표시명·영문명·한글명)·타입 */
   index: DeckCardIndex;
 };
 
@@ -39,7 +39,12 @@ async function deckCardData(decks: MetaDeckView[], lang: Lang): Promise<DeckCard
     for (const c of cards) {
       const ref = refById.get(c.id);
       if (!ref || !used.has(ref)) continue;
-      index[ref] = { n: resolveCardText(c, lang).name, t: c.type };
+      index[ref] = {
+        n: resolveCardText(c, lang).name,
+        en: c.localization.en.name,
+        ko: c.localization.ko?.name ?? c.name,
+        t: c.type,
+      };
     }
     return { images, index };
   } catch {

@@ -32,23 +32,41 @@ export function ImportDialog({
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<string | null>(null);
 
+  /** "Master Yi - Wuju Bladesman (Starter)" / "Master Yi, Wuju Bladesman" 를 같은 이름으로 본다. */
+  function normName(s: string): string {
+    return s
+      .toLowerCase()
+      .replace(/\((starter|입문자)\)/g, "")
+      .replace(/[,\-–]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
   async function resolveName(name: string): Promise<Card | null> {
-    try {
-      const res = await fetch(`/api/cards?q=${encodeURIComponent(name)}&limit=8`);
-      if (!res.ok) return null;
-      const data = (await res.json()) as { cards: Card[] };
-      const lower = name.toLowerCase();
-      return (
-        data.cards.find(
-          (c) => c.name.toLowerCase() === lower || c.localization.en.name.toLowerCase() === lower,
-        ) ??
-        data.cards.find((c) => c.name.toLowerCase().startsWith(lower)) ??
-        data.cards[0] ??
-        null
-      );
-    } catch {
-      return null;
+    // 리프트아틀라스는 쉼표 표기("Draven, Glorious Executioner")를 쓴다. 이 사이트 카드 DB 는
+    // 하이픈 표기라 쉼표 그대로는 검색이 비므로, 표기를 바꿔 한 번 더 시도한다.
+    const queries = [...new Set([name, name.replace(/\s*,\s*/g, " - ")])];
+    const target = normName(name);
+    for (const [i, q] of queries.entries()) {
+      try {
+        const res = await fetch(`/api/cards?q=${encodeURIComponent(q)}&limit=8`);
+        if (!res.ok) continue;
+        const data = (await res.json()) as { cards: Card[] };
+        const exact = data.cards.find(
+          (c) => normName(c.name) === target || normName(c.localization.en.name) === target,
+        );
+        if (exact) return exact;
+        const prefix = data.cards.find(
+          (c) => normName(c.name).startsWith(target) || normName(c.localization.en.name).startsWith(target),
+        );
+        if (prefix) return prefix;
+        // 마지막 시도에서도 정확히 안 걸리면 예전처럼 첫 결과로 (사용자가 보고 고칠 수 있게).
+        if (i === queries.length - 1 && data.cards[0]) return data.cards[0];
+      } catch {
+        /* 다음 표기 시도 */
+      }
     }
+    return null;
   }
 
   async function run() {
