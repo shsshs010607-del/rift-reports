@@ -5,7 +5,7 @@ import { MetaDeckBrowser, type DeckCardIndex } from "@/components/decks/meta-dec
 import { CoupangPick } from "@/components/partner/coupang-pick";
 import { getMetaDecks, type MetaDeckView } from "@/lib/meta-decks";
 import { getCardService } from "@/lib/services/cardService";
-import { buildDeckRefMaps } from "@/lib/deck/deck-code";
+import { buildDeckRefMaps, parseDeckCodeRefs } from "@/lib/deck/deck-code";
 import { resolveCardText } from "@/lib/types/card";
 import { pick, type Lang } from "@/lib/i18n";
 
@@ -31,9 +31,16 @@ async function deckCardData(decks: MetaDeckView[], lang: Lang): Promise<DeckCard
     }
 
     // 덱 코드에 실제로 등장하는 ref 만 남긴다(전체 카드맵을 클라이언트로 보내지 않는다).
+    // 전설·챔피언 ref 는 수량(q) 없이 앞 구간에만 있어서, 정규식만으로는 빠진다 —
+    // 파서로 풀어 네 구간을 모두 모은다(복사 텍스트에 전설·챔피언 이름이 ref 로 찍히던 원인).
     const used = new Set<string>();
     for (const d of decks) {
-      for (const m of (d.deck_code ?? "").matchAll(/([A-Z]\d+)q\d/g)) used.add(m[1]);
+      const parsed = parseDeckCodeRefs(d.deck_code);
+      if (!parsed) continue;
+      if (parsed.legendRef) used.add(parsed.legendRef);
+      if (parsed.championRef) used.add(parsed.championRef);
+      for (const e of parsed.main) used.add(e.ref);
+      for (const e of parsed.side) used.add(e.ref);
     }
     const index: DeckCardIndex = {};
     for (const c of cards) {
