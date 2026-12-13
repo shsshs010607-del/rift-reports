@@ -245,6 +245,67 @@
     "등급별 색 테두리 · 실제 카드 예시입니다. %는 팩 1개당 이 등급 이상이 나올 확률(1탄 공식 비율 기준)입니다.": "Border colours and real examples by rarity. Percentages are the chance per pack of pulling this rarity or better (Set 1 official rates).",
     "희귀 이상 2": "2 rare or better",
     "라이엇이 2탄의 등급별 세부 확률은 따로 발표하지 않아서,": "Riot has not published detailed Set 2 rarity odds, so",
+
+    // ── 2026-12-14 편의성 업데이트 (빠른 개봉·공유·구매) ──
+    "1탄 오리진": "Set 1 Origins",
+    "2탄 스피릿포지드": "Set 2 Spiritforged",
+    "한 번에 다 뒤집기": "Reveal all",
+    "다 뒤집기": "Reveal all",
+    "결과 바로 보기": "See result now",
+    "결과 전체 보기": "See full result",
+    "결과 모아보기": "See all results",
+    "바로 1팩 더 까기": "Open one more pack",
+    "한 팩 더 까기": "Open another pack",
+    "이 단위로 다시 까기": "Open this unit again",
+    "이 팩 최고 카드": "Best card in this pack",
+    "이번 개봉 최고가": "Top pull",
+    "최고가": "Top value",
+    "오늘 내 최고": "Today's best",
+    "오늘 최고": "Today's best",
+    "오늘 손익": "Today's value",
+    "오늘 기록": "Today",
+    "내 최고 기록": "My best pull",
+    "기록 없음": "No record yet",
+    "회": "runs",
+    "번 까기": "runs",
+    "결과 공유하기": "Share result",
+    "이미지 저장": "Save image",
+    "카톡·인스타로 바로 보내거나, 이미지로 저장하세요": "Send it straight to KakaoTalk or Instagram, or save it as an image",
+    "공유 창 여는 중…": "Opening share sheet…",
+    "공유 창을 열었어요": "Share sheet opened",
+    "공유가 안 되면 이미지 저장이나 링크 복사를 써 주세요": "If sharing fails, use Save image or Copy link",
+    "실제 팩 구매하기": "Buy real packs",
+    "쿠팡 →": "Coupang →",
+    "리프트바운드 부스터 구매하러 가기": "Buy Riftbound boosters",
+    "스피릿포지드 부스터 구매하러 가기": "Buy Spiritforged boosters",
+    "오리진 부스터 구매하러 가기": "Buy Origins boosters",
+    "팩 다시 까기": "Open a pack again",
+    "박스 다시 까기": "Open a box again",
+    "카톤 다시 까기": "Open a carton again",
+    "이 단위로 다시 까기": "Open this again",
+    "팩 1개": "1 pack",
+    "팩 1개 · 14장": "1 pack · 14 cards",
+    "박스 24팩 · 14장": "Box · 24 packs · 14 cards",
+    "카톤 144팩 · 14장": "Carton · 144 packs · 14 cards",
+    "박스/카톤 전체 · 14장": "Whole box/carton · 14 cards",
+    "박스/카톤 전체": "Whole box/carton",
+    "박스 24팩": "Box · 24 packs",
+    "카톤 144팩": "Carton · 144 packs",
+    "이번 개봉 베스트 풀 TOP 3": "Best pulls from this opening",
+    "해외 시세 기준 예상가가 가장 높은 카드": "Highest estimated value in this opening",
+    "예상가 합계": "Total estimate",
+    "해외 시세 기준": "Overseas market",
+    "카드 가격은": "Card prices are",
+    "입니다 · 미국 TCGplayer": " · US TCGplayer",
+    "일반": "Common",
+    "특별": "Uncommon",
+    "희귀": "Rare",
+    "서사": "Epic",
+    "대체 일러스트": "Alternate art",
+    "오버넘버": "Overnumbered",
+    "오버넘버드": "Overnumbered",
+    "시그니처": "Signature",
+    "토큰": "Token",
   };
 
   // 페이지별 추가 사전 (예: MBTI 문항·유형)
@@ -291,6 +352,14 @@
     if ((m = /^(\d+)팩$/.exec(t))) return keepSpace(raw, m[1] + " packs");
     if ((m = /^(\d+)박스$/.exec(t))) return keepSpace(raw, m[1] + " boxes");
     if ((m = /^다음 팩 열기 \((\d+)\/(\d+)\)$/.exec(t))) return keepSpace(raw, "Open next pack (" + m[1] + "/" + m[2] + ")");
+    if ((m = /^다음 팩 \((\d+)\/(\d+)\)$/.exec(t))) return keepSpace(raw, "Next pack (" + m[1] + "/" + m[2] + ")");
+    if ((m = /^· (\d+)회$/.exec(t))) return keepSpace(raw, "· " + m[1] + " runs");
+    if ((m = /^([가-힣 ]+) · (₩[\d,]+)$/.exec(t))) {
+      var rl = DICT[m[1]];
+      if (rl) return keepSpace(raw, rl + " · " + m[2]);
+    }
+    if ((m = /^입니다 · 미국 TCGplayer (.+?) · 환율 (.+?)원\. 국내 실거래·매입가는 더 낮을 수 있어 손익은 참고용입니다\.$/.exec(t)))
+      return keepSpace(raw, " · US TCGplayer " + m[1] + " · rate " + m[2] + " KRW. Local trades and buy prices can be lower, so profit/loss is a reference only.");
     if ((m = /^결과 모아보기$/.exec(t))) return keepSpace(raw, "See all results");
     if ((m = /^★ 하이라이트 \((\d+)장\) ★$/.exec(t))) return keepSpace(raw, "★ Highlights (" + m[1] + " cards) ★");
     if ((m = /^· 남은 (\d+)팩$/.exec(t))) return keepSpace(raw, "· " + m[1] + " left");
