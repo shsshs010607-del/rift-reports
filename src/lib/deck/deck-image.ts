@@ -9,7 +9,9 @@ import type { Card } from "@/lib/types/card";
 const FONT = '"Pretendard Variable", Pretendard, "Noto Sans KR", system-ui, sans-serif';
 
 function proxied(src: string, w: number) {
-  return `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75`;
+  // next.config.mjs의 imageSizes([96, 192, 384])에 맞춰 384로 요청 (256 등 없는 w는 Next/Vercel에서 400 Bad Request 반환)
+  const validW = w <= 192 ? 192 : 384;
+  return `/_next/image?url=${encodeURIComponent(src)}&w=${validW}&q=75`;
 }
 
 function loadImg(src: string, w: number): Promise<HTMLImageElement | null> {
@@ -72,8 +74,8 @@ export async function renderDeckImage(
   ctx.scale(scale, scale);
   ctx.textBaseline = "top";
 
-  // 배경
-  ctx.fillStyle = "#fcf8ff";
+  // 배경 (OP.GG / Dark 톤)
+  ctx.fillStyle = "#121218";
   ctx.fillRect(0, 0, W, H);
 
   const counts = {
@@ -84,12 +86,13 @@ export async function renderDeckImage(
   };
 
   // ── 헤더 ──
-  ctx.fillStyle = "#4648d4";
+  ctx.fillStyle = "#1e1e2d";
   rr(ctx, PAD, PAD, W - PAD * 2, 64, 16);
   ctx.fill();
   ctx.fillStyle = "#ffffff";
   ctx.font = `800 30px ${FONT}`;
   ctx.fillText(opts.deckName || "새 덱", PAD + 22, PAD + 15, W - PAD * 2 - 260);
+  ctx.fillStyle = "#94a3b8";
   ctx.font = `700 18px ${FONT}`;
   ctx.textAlign = "right";
   ctx.fillText(
@@ -103,7 +106,7 @@ export async function renderDeckImage(
 
   // ── 전설 · 챔피언 ──
   if (heroH) {
-    ctx.fillStyle = "#181445";
+    ctx.fillStyle = "#f1f5f9";
     ctx.font = `800 20px ${FONT}`;
     ctx.fillText("전설 · 선발 챔피언", PAD, y);
     y += 30;
@@ -138,14 +141,14 @@ export async function renderDeckImage(
           ctx.restore();
         }
       }
-      ctx.strokeStyle = "#e3dfff";
+      ctx.strokeStyle = "#334155";
       ctx.lineWidth = 2;
       rr(ctx, x, y, hw, CH, 12);
       ctx.stroke();
-      ctx.fillStyle = "#464554";
+      ctx.fillStyle = "#94a3b8";
       ctx.font = `700 15px ${FONT}`;
       ctx.fillText(label, x + 2, y + CH + 6);
-      ctx.fillStyle = "#181445";
+      ctx.fillStyle = "#f8fafc";
       ctx.font = `800 16px ${FONT}`;
       ctx.fillText(trim(ctx, card.name, hw), x + 2, y + CH + 26);
     }
@@ -153,7 +156,7 @@ export async function renderDeckImage(
   }
 
   // ── 주 덱 ──
-  ctx.fillStyle = "#181445";
+  ctx.fillStyle = "#f1f5f9";
   ctx.font = `800 20px ${FONT}`;
   ctx.fillText(`주 덱 ${counts.main}`, PAD, y);
   y += 34;
@@ -162,7 +165,7 @@ export async function renderDeckImage(
 
   // ── 사이드덱 ──
   if (side.length) {
-    ctx.fillStyle = "#181445";
+    ctx.fillStyle = "#f1f5f9";
     ctx.font = `800 20px ${FONT}`;
     ctx.fillText(`사이드덱 ${counts.side}`, PAD, y);
     y += 34;
@@ -172,7 +175,7 @@ export async function renderDeckImage(
 
   // ── 전장 · 룬 ──
   if (extraH) {
-    ctx.fillStyle = "#181445";
+    ctx.fillStyle = "#f1f5f9";
     ctx.font = `800 20px ${FONT}`;
     ctx.fillText(`전장 ${counts.bf} · 룬 ${counts.rune}`, PAD, y);
     y += 30;
@@ -183,7 +186,7 @@ export async function renderDeckImage(
       const isLand = e.card.orientation === "landscape";
       const w = isLand ? Math.round(lh * 1.6) : Math.round(lh / 1.4);
       if (src) {
-        const img = await loadImg(src, 256);
+        const img = await loadImg(src, 384);
         if (img) {
           ctx.save();
           rr(ctx, x, y, w, lh, 10);
@@ -192,7 +195,7 @@ export async function renderDeckImage(
           ctx.restore();
         }
       }
-      ctx.strokeStyle = "#e3dfff";
+      ctx.strokeStyle = "#334155";
       ctx.lineWidth = 2;
       rr(ctx, x, y, w, lh, 10);
       ctx.stroke();
@@ -207,11 +210,11 @@ export async function renderDeckImage(
   }
 
   // ── 푸터 ──
-  ctx.fillStyle = "#464554";
+  ctx.fillStyle = "#94a3b8";
   ctx.font = `600 15px ${FONT}`;
   if (opts.code) ctx.fillText(`덱 코드  ${opts.code}`, PAD, H - PAD - 8);
   ctx.textAlign = "right";
-  ctx.fillStyle = "#4648d4";
+  ctx.fillStyle = "#38bdf8";
   ctx.font = `800 16px ${FONT}`;
   ctx.fillText(`리바지지 · ${opts.siteUrl ?? "riba.gg"}`, W - PAD, H - PAD - 8);
   ctx.textAlign = "left";
@@ -237,7 +240,7 @@ async function drawGrid(
     const cy = y0 + Math.floor(i / cols) * (ch + 22);
     const src = artOf(card);
     if (src) {
-      const img = await loadImg(src, 256);
+      const img = await loadImg(src, 384);
       if (img) {
         ctx.save();
         rr(ctx, cx, cy, cw, ch, 8);
@@ -246,12 +249,12 @@ async function drawGrid(
         ctx.restore();
       }
     }
-    ctx.strokeStyle = "#e3dfff";
+    ctx.strokeStyle = "#334155";
     ctx.lineWidth = 1.5;
     rr(ctx, cx, cy, cw, ch, 8);
     ctx.stroke();
     if (typeof card.cost === "number") {
-      ctx.fillStyle = "rgba(24,20,69,0.9)";
+      ctx.fillStyle = "rgba(15,23,42,0.9)";
       ctx.beginPath();
       ctx.arc(cx + 13, cy + 13, 11, 0, Math.PI * 2);
       ctx.fill();
@@ -262,7 +265,7 @@ async function drawGrid(
       ctx.textAlign = "left";
     }
     badge(ctx, cx + cw - 4, cy + 4, `×${qty}`);
-    ctx.fillStyle = "#181445";
+    ctx.fillStyle = "#cbd5e1";
     ctx.font = `600 11px ${FONT}`;
     ctx.fillText(trim(ctx, card.name, cw + 6), cx, cy + ch + 4);
   }
@@ -271,7 +274,7 @@ async function drawGrid(
 function badge(ctx: CanvasRenderingContext2D, right: number, top: number, text: string) {
   ctx.font = "800 13px sans-serif";
   const w = ctx.measureText(text).width + 10;
-  ctx.fillStyle = "#4648d4";
+  ctx.fillStyle = "#2563eb";
   rr(ctx, right - w, top, w, 20, 6);
   ctx.fill();
   ctx.fillStyle = "#fff";
