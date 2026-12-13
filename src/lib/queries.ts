@@ -222,3 +222,21 @@ export function getUpcomingTournaments(limit = 3) {
       .slice(0, limit);
   }, []);
 }
+
+/** 끝난 대회 최근순 — 다가오는 대회가 없을 때 홈에서 최근 결과를 대신 보여준다. */
+export function getRecentTournaments(limit = 3) {
+  return safe<Tournament[]>(async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("tournaments")
+      .select("*")
+      .lte("starts_at", new Date().toISOString())
+      .order("starts_at", { ascending: false })
+      .limit(limit + 10);
+    if (error) throw error;
+    return (data ?? [])
+      .map((t) => withLiveStatus(t))
+      .filter((t) => t.status === "finished")
+      .slice(0, limit);
+  }, []);
+}

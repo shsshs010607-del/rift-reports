@@ -22,29 +22,31 @@ export const STATIC_SIM_PAGES: readonly string[] = [
 ];
 
 /**
- * 상단바 — 큰 메뉴 4개. 라벨은 짧게(2~4자) 유지만 하고, 세부 페이지는
- * 드롭다운에 그대로 남긴다. href 가 ".html" 이거나 STATIC_SIM_PAGES 면 새 탭.
+ * 상단바 1열 — 드롭다운 없이 바로 보이는 핵심 메뉴.
+ * 순서는 GA4 실제 조회수 순위(카드 DB → 티어리스트 → 덱 시뮬레이터 → 메타 덱 →
+ * 2탄 언박싱 → 시세 → 리포트)를 그대로 따른다. 자주 쓰는 것이 왼쪽에 온다.
  */
-export const NAV_GROUPS: readonly NavGroup[] = [
+export const PRIMARY_NAV: readonly NavItem[] = [
+  { href: "/cards", label: "카드 DB", labelEn: "Card DB", desc: "카드 검색 · 필터", descEn: "Search & filters" },
+  { href: "/tiers", label: "티어리스트", labelEn: "Tier list", desc: "레전드별 티어", descEn: "Tiers by legend" },
+  { href: "/sim/deck", label: "덱 시뮬레이터", labelEn: "Deck builder", desc: "덱 구성 · 샘플 핸드", descEn: "Build & sample hand" },
+  { href: "/decks", label: "메타 덱", labelEn: "Meta decks", desc: "대회 덱리스트", descEn: "Tournament decklists" },
+  { href: "/sim/spiritforged", label: "2탄 언박싱", labelEn: "Set 2 unboxing", desc: "팩 · 박스 까기", descEn: "Open set 2 packs" },
+  { href: "/trading", label: "시세", labelEn: "Prices", desc: "카드 시세 · 추이", descEn: "Prices & trends" },
+  { href: "/reports", label: "리포트", labelEn: "Reports", desc: "메타 분석 · 대회 후기", descEn: "Meta analysis & recaps" },
+];
+
+/**
+ * `더보기` 하나로 모은 보조 메뉴. 예전의 4개 드롭다운(가이드·카드덱·도구·매장대회)을
+ * 여기로 통합했다. 핵심 기능은 1열에 다 나와 있고, 여기에는 가끔 쓰는 것만 남긴다.
+ */
+export const MORE_NAV: readonly NavGroup[] = [
   {
     label: "가이드",
     labelEn: "Guides",
     items: [
-      { href: "/reports", label: "리포트", labelEn: "Reports", desc: "메타 분석 · 대회 후기", descEn: "Meta analysis & event recaps" },
       { href: "/rules", label: "초보자 가이드", labelEn: "Beginner guide", desc: "규칙 · 진행", descEn: "Rules & flow" },
-      { href: "/glossary", label: "용어", labelEn: "Glossary", desc: "공식 용어집", descEn: "Official terms" },
-    ],
-  },
-  {
-    label: "카드·덱",
-    labelEn: "Cards & decks",
-    items: [
-      { href: "/cards", label: "카드 검색", labelEn: "Card search", desc: "카드 DB · 필터", descEn: "Card DB & filters" },
-      { href: "/decks", label: "메타 덱", labelEn: "Meta decks", desc: "대회 덱리스트", descEn: "Tournament decklists" },
-      { href: "/tiers", label: "덱 티어리스트", labelEn: "Tier list", desc: "레전드별 티어", descEn: "Tiers by legend" },
-      { href: "/sim/deck", label: "덱 빌더", labelEn: "Deck builder", desc: "덱 구성 · 샘플 핸드", descEn: "Build & sample hand" },
-      { href: "/collection", label: "내 컬렉션", labelEn: "My collection", desc: "보유 카드 관리", descEn: "Manage your cards", divider: true },
-      { href: "/trading", label: "트레이딩", labelEn: "Trading", desc: "시세 · 가격 추이", descEn: "Prices & trends" },
+      { href: "/glossary", label: "용어사전", labelEn: "Glossary", desc: "공식 용어집", descEn: "Official terms" },
     ],
   },
   {
@@ -52,11 +54,8 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     labelEn: "Tools",
     items: [
       { href: "/sim/cut-calculator", label: "스위스 컷 계산기", labelEn: "Swiss cut calculator", desc: "컷 확률 · OMW", descEn: "Cut odds & OMW" },
+      { href: "/collection", label: "내 컬렉션", labelEn: "My collection", desc: "보유 카드 관리", descEn: "Manage your cards" },
       { href: "/cards/proxy", label: "프록시 출력", labelEn: "Proxy print", desc: "덱 프록시 인쇄", descEn: "Print deck proxies" },
-      { href: "/sim/origins", label: "오리진 언박싱", labelEn: "Origins unboxing", desc: "1탄 팩·박스 까기", descEn: "Open set 1 packs" },
-      { href: "/sim/spiritforged", label: "스피릿포지드 언박싱", labelEn: "Spiritforged unboxing", desc: "2탄 팩·박스 까기", descEn: "Open set 2 packs" },
-      { href: "/sim/promo", label: "넥서스 나이트 프로모", labelEn: "Nexus Night promo", desc: "프로모 팩 까기", descEn: "Open promo packs" },
-      { href: "/tiers?quiz=1", label: "MBTI 덱 찾기", labelEn: "MBTI deck finder", desc: "나에게 맞는 덱", descEn: "Find your deck" },
     ],
   },
   {
@@ -69,12 +68,25 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   },
 ];
 
-/** 언어에 맞는 메뉴 묶음. */
-export function navGroups(lang: "ko" | "en"): {
+/** 언어에 맞춘 1열 메뉴. */
+export function primaryNav(lang: "ko" | "en"): {
+  href: string;
+  label: string;
+  desc?: string;
+}[] {
+  return PRIMARY_NAV.map((i) => ({
+    href: i.href,
+    label: lang === "en" ? i.labelEn : i.label,
+    desc: lang === "en" ? i.descEn : i.desc,
+  }));
+}
+
+/** 언어에 맞춘 더보기 묶음. */
+export function moreNav(lang: "ko" | "en"): {
   label: string;
   items: { href: string; label: string; desc?: string; divider?: boolean }[];
 }[] {
-  return NAV_GROUPS.map((g) => ({
+  return MORE_NAV.map((g) => ({
     label: lang === "en" ? g.labelEn : g.label,
     items: g.items.map((i) => ({
       href: i.href,
