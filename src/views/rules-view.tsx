@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, ExternalLink, FileText, Gamepad2, MapPin, Printer } from "lucide-react";
 
 import { BeginnerGuide, GUIDE_TOC } from "@/components/rules/beginner-guide";
+import { RESOURCE_EXAMPLE } from "@/content/beginner-guide";
 import { getCardService, CardServiceError } from "@/lib/services/cardService";
 import type { Card } from "@/lib/types/card";
 import { pick, type Lang } from "@/lib/i18n";
@@ -19,6 +20,11 @@ const RULES_HUB_EN = "https://playriftbound.com/en-us/rules-hub/";
 async function pickExampleCard(): Promise<Card | null> {
   try {
     const all = await getCardService().getAllCards();
+    // 05 자원 섹션 예시 — 카이사 - 진화(에너지 6 + 정신 힘 1). 인쇄판 id로도 찾는다.
+    for (const id of RESOURCE_EXAMPLE.cardIds) {
+      const kaisa = all.find((c) => c.id === id || c.printings.some((p) => p.id === id));
+      if (kaisa) return kaisa;
+    }
     return (
       all.find(
         (c) => c.type === "unit" && typeof c.cost === "number" && c.cost >= 2 && c.cost <= 4 && c.domains.length === 1,
