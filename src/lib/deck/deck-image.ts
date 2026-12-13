@@ -210,14 +210,21 @@ export async function renderDeckImage(
   }
 
   // ── 푸터 ──
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = `600 15px ${FONT}`;
-  if (opts.code) ctx.fillText(`덱 코드  ${opts.code}`, PAD, H - PAD - 8);
+  const brand = `리바지지 · ${opts.siteUrl ?? "riba.gg"}`;
+  ctx.font = `800 16px ${FONT}`;
+  const brandW = ctx.measureText(brand).width;
   ctx.textAlign = "right";
   ctx.fillStyle = "#38bdf8";
-  ctx.font = `800 16px ${FONT}`;
-  ctx.fillText(`리바지지 · ${opts.siteUrl ?? "riba.gg"}`, W - PAD, H - PAD - 8);
+  ctx.fillText(brand, W - PAD, H - PAD - 8);
   ctx.textAlign = "left";
+  if (opts.code) {
+    // 덱 코드는 길어서 브랜드 글자와 겹친다 — 남는 폭에 맞춰 자른다.
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = `600 15px ${FONT}`;
+    const label = "덱 코드  ";
+    const room = W - PAD * 2 - brandW - 32 - ctx.measureText(label).width;
+    ctx.fillText(label + trim(ctx, opts.code, room), PAD, H - PAD - 8);
+  }
 
   return await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob 실패"))), "image/png");
