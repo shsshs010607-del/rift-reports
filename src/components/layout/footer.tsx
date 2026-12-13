@@ -7,6 +7,8 @@ import { AdSenseUnit } from "@/components/ads/adsense-unit";
 import { localePath } from "@/lib/i18n";
 import { useLang } from "@/lib/i18n/use-lang";
 
+const AD_EMAIL = "shsshs010607@gmail.com";
+
 const TOOLS = [
   { href: "/tiers", label: "덱 티어리스트", labelEn: "Tier list" },
   { href: "/cards", label: "카드 정보", labelEn: "Card DB" },
@@ -40,8 +42,8 @@ export function Footer() {
             </p>
             <p className="text-body-sm text-on-surface-variant">
               {en
-                ? "Unofficial fan site. Riftbound / League of Legends assets are property of Riot Games."
-                : "비공식 팬 사이트입니다. Riftbound / League of Legends 관련 자산의 저작권은 Riot Games 에 있습니다."}
+                ? "Rift-Reports is an independent service not endorsed by or connected to Riot Games. Riftbound and League of Legends assets belong to Riot Games and their respective owners."
+                : "Rift-Reports는 라이엇 게임즈가 보증하거나 대변하지 않는 독립 서비스입니다. Riftbound와 League of Legends 관련 자산의 권리는 라이엇 게임즈와 각 권리자에게 있습니다."}
             </p>
           </div>
 
@@ -78,6 +80,15 @@ export function Footer() {
             <Link href={L("/terms")} className="transition-colors hover:text-on-surface">
               {en ? "Terms" : "이용약관"}
             </Link>
+            <a
+              href={`mailto:${AD_EMAIL}?subject=${encodeURIComponent(
+                en ? "riba.gg partnership inquiry" : "riba.gg 광고·제휴 문의",
+              )}`}
+              className="transition-colors hover:text-on-surface"
+              title={AD_EMAIL}
+            >
+              {en ? "Ads & partnerships" : "광고 · 제휴 문의"}
+            </a>
           </div>
         </div>
       </div>
