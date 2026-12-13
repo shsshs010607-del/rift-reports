@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "개인정보처리방침", alternate
 
 const UPDATED = "2026년 12월 1일";
 /** 운영자 연락처 — AdSense 심사·개인정보 문의가 실제로 닿는 주소. (심사 요건: 공개된 문의 수단) */
-const CONTACT_EMAIL = "shsshs010607@gmail.com";
+const CONTACT_EMAIL = "contact@riba.gg";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
