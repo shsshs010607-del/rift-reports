@@ -232,11 +232,16 @@ export function getRecentTournaments(limit = 3) {
       .select("*")
       .lte("starts_at", new Date().toISOString())
       .order("starts_at", { ascending: false })
-      .limit(limit + 10);
+      .limit(limit + 40);
     if (error) throw error;
-    return (data ?? [])
-      .map((t) => withLiveStatus(t))
-      .filter((t) => t.status === "finished")
-      .slice(0, limit);
+    const rows = (data ?? []).map((t) => withLiveStatus(t)).filter((t) => t.status === "finished");
+    // 매장 대회가 최근순으로 먼저 잡히더라도, 홈에는 공식 대회(메이저·RQ)를 먼저 보여준다.
+    rows.sort((a, b) => {
+      const pa = a.category === "official" ? 0 : 1;
+      const pb = b.category === "official" ? 0 : 1;
+      if (pa !== pb) return pa - pb;
+      return new Date(b.starts_at).getTime() - new Date(a.starts_at).getTime();
+    });
+    return rows.slice(0, limit);
   }, []);
 }
