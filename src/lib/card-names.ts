@@ -36,6 +36,7 @@ const addKeys = (map: Map<string, string>, en: string, ko: string) => {
 /** 스냅샷에서 영문 full name → 공식 한글 full name 맵을 만든다. */
 function buildMap(): Map<string, string> {
   const map = new Map<string, string>();
+  const basePairs: [string, string][] = [];
   let snapshot: { en?: RawCard[]; ko?: RawCard[] };
   try {
     snapshot = JSON.parse(
@@ -79,7 +80,23 @@ function buildMap(): Map<string, string> {
 
     if (!isHangul(koName)) continue;
     addKeys(map, enName, koName);
+
+    // 시세 데이터의 print.name 은 부제 없는 기본 이름("Super Mega Death Rocket!")으로
+    // 오는 경우가 많다. 부제까지 붙인 키만 있으면 한글명 매칭에 실패해 영문이 그대로
+    // 노출되므로, 기본 이름 키도 함께 넣어 둔다. 같은 기본 이름이 여러 장이면
+    // 어느 쪽인지 알 수 없으니 넣지 않는다.
+    if (c.subtitle && c.name?.trim() && koRaw.name?.trim()) {
+      basePairs.push([c.name.trim(), koRaw.name.trim()]);
+    }
   }
+
+  const baseCount = new Map<string, number>();
+  for (const [base] of basePairs) baseCount.set(keyOf(base), (baseCount.get(keyOf(base)) ?? 0) + 1);
+  for (const [base, ko] of basePairs) {
+    const k = keyOf(base);
+    if (baseCount.get(k) === 1 && !map.has(k) && isHangul(ko)) map.set(k, ko);
+  }
+
   return map;
 }
 
