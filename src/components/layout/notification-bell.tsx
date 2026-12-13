@@ -20,7 +20,7 @@ const KIND_ICON = {
   comment: MessageSquare,
 } as const;
 
-export function NotificationBell() {
+export function NotificationBell({ onDark = false }: { onDark?: boolean }) {
   const lang = useLang();
   const en = lang === "en";
   const [feed, setFeed] = useState<Feed>({ items: [], unread: 0, signedIn: false });
@@ -101,11 +101,20 @@ export function NotificationBell() {
         type="button"
         aria-label={en ? "Notifications" : "알림"}
         onClick={toggle}
-        className="relative grid h-10 w-10 place-items-center rounded-full bg-surface-container-lowest text-on-surface-variant shadow-xs transition-colors hover:text-on-surface"
+        className={
+          onDark
+            ? "relative grid h-8 w-8 place-items-center rounded-md text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+            : "relative grid h-10 w-10 place-items-center rounded-full bg-surface-container-lowest text-on-surface-variant shadow-xs transition-colors hover:text-on-surface"
+        }
       >
         <Bell className="h-[18px] w-[18px]" />
         {feed.unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-error px-1 text-[10px] font-black leading-none text-white ring-2 ring-surface-container-lowest">
+          <span
+            className={cn(
+              "absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-error px-1 text-[10px] font-black leading-none text-white ring-2",
+              onDark ? "ring-[#0b1220]" : "ring-surface-container-lowest",
+            )}
+          >
             {feed.unread > 9 ? "9+" : feed.unread}
           </span>
         )}

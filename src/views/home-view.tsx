@@ -1,103 +1,84 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import {
-  Layers,
-  LayoutGrid,
-  Trophy,
-  Store,
-  Newspaper,
-  ArrowUpDown,
-  BookOpen,
-  Library,
-  Calculator,
-  Sparkles,
-} from "lucide-react";
 
+import { HomeHero } from "@/components/home/home-hero";
 import { HomeLatestReports } from "@/components/home/home-latest-reports";
-import { HomeQuickBar } from "@/components/home/home-quick-bar";
-import { HomeBeginnerGuide } from "@/components/home/home-beginner-guide";
-import { MetaSnapshot } from "@/components/home/meta-snapshot";
-import { OfficialLinks } from "@/components/home/official-links";
 import { HomePriceMini } from "@/components/home/home-price-mini";
-import { HomeExtras } from "@/components/home/home-extras";
-import { Panel, PanelHeader } from "@/components/ui/panel";
-import { localePath, pick, type Lang } from "@/lib/i18n";
+import { HomeEventsNews } from "@/components/home/home-events-news";
+import { MetaSnapshot } from "@/components/home/meta-snapshot";
+import { pick, type Lang } from "@/lib/i18n";
 
-// 홈은 메타 티어·최신 리포트·다가오는 대회·시세를 한 화면에 모은 대시보드다.
+// 홈은 히어로 → 추천 메타 → 최신 리포트·시세 → 대회·소식 순서로 한눈에 읽힌다.
 export const HOME_REVALIDATE = 3600;
 
-const SECTIONS = [
-  { href: "/cards", label: "카드 정보", labelEn: "Card DB", icon: LayoutGrid },
-  { href: "/tiers", label: "덱 티어리스트", labelEn: "Tier list", icon: Trophy },
-  { href: "/sim/deck", label: "덱 시뮬레이터", labelEn: "Deck builder", icon: Layers },
-  { href: "/sim/cut-calculator", label: "스위스 컷 계산기", labelEn: "Swiss cut calculator", icon: Calculator },
-  { href: "/sim/spiritforged", label: "2탄 언박싱", labelEn: "Set 2 unboxing", icon: Sparkles, external: true },
-  { href: "/collection", label: "내 컬렉션", labelEn: "My collection", icon: Library },
-  { href: "/trading", label: "트레이딩", labelEn: "Trading", icon: ArrowUpDown },
-  { href: "/reports", label: "리포트", labelEn: "Reports", icon: Newspaper },
-  { href: "/rules", label: "초보자 가이드", labelEn: "Beginner guide", icon: BookOpen },
-  { href: "/shops", label: "주변 매장", labelEn: "Local stores", icon: Store },
-];
+/** 히어로 자리를 미리 잡아 두는 스켈레톤 (다크 배너와 같은 톤). */
+function HeroFallback() {
+  return <div className="h-[300px] animate-pulse rounded-xl border border-[#1e293b] bg-[#0b1220]" />;
+}
 
 function PanelFallback({ className }: { className?: string }) {
-  return <div className={`animate-pulse rounded-lg border border-outline-variant bg-surface-container-lowest ${className ?? "h-56"}`} />;
+  return (
+    <div
+      className={`animate-pulse rounded-lg border border-outline-variant bg-surface-container-lowest ${className ?? "h-56"}`}
+    />
+  );
 }
+
+/** 보조 도구 — 예전 '전체 메뉴' 그리드와 초보자 배너를 한 줄 링크로 압축했다. */
+const TOOLS = [
+  { href: "/rules", ko: "초보자 가이드", en: "Beginner guide" },
+  { href: "/glossary", ko: "용어사전", en: "Glossary" },
+  { href: "/sim/cut-calculator", ko: "스위스 컷 계산기", en: "Swiss cut calculator" },
+  { href: "/collection", ko: "내 컬렉션", en: "My collection" },
+  { href: "/shops", ko: "주변 매장", en: "Local stores" },
+  { href: "/cards/proxy", ko: "프록시 출력", en: "Proxy print" },
+];
 
 /** 홈 — 게임 정보 대시보드. */
 export function HomeView({ lang }: { lang: Lang }) {
+  const en = lang === "en";
   return (
     <div className="flex flex-col gap-4">
-      <HomeQuickBar lang={lang} />
+      <Suspense fallback={<HeroFallback />}>
+        <HomeHero lang={lang} />
+      </Suspense>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start">
-        <div className="flex min-w-0 flex-col gap-4">
-          <Suspense fallback={<PanelFallback className="h-44" />}>
-            <MetaSnapshot lang={lang} />
-          </Suspense>
-          <Suspense fallback={<PanelFallback className="h-72" />}>
-            <HomeLatestReports lang={lang} />
-          </Suspense>
-          <Suspense fallback={<PanelFallback className="h-40" />}>
-            <HomeExtras lang={lang} />
-          </Suspense>
-        </div>
+      <Suspense fallback={<PanelFallback className="h-72" />}>
+        <MetaSnapshot lang={lang} />
+      </Suspense>
 
-        <aside className="flex min-w-0 flex-col gap-4">
-          <Suspense fallback={<PanelFallback className="h-80" />}>
-            <HomePriceMini lang={lang} />
-          </Suspense>
-          <OfficialLinks lang={lang} />
-          <HomeBeginnerGuide lang={lang} />
-        </aside>
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <Suspense fallback={<PanelFallback className="h-72" />}>
+          <HomeLatestReports lang={lang} />
+        </Suspense>
+        <Suspense fallback={<PanelFallback className="h-80" />}>
+          <HomePriceMini lang={lang} />
+        </Suspense>
       </div>
 
-      <Panel>
-        <PanelHeader title={pick(lang, "전체 메뉴", "All sections")} />
-        <div className="grid grid-cols-2 gap-px bg-outline-variant/60 sm:grid-cols-3 lg:grid-cols-5">
-          {SECTIONS.map((s) => {
-            const href = localePath(lang, s.href);
-            const inner = (
-              <>
-                <s.icon className="h-4 w-4 shrink-0 text-on-surface-variant transition group-hover:text-primary" />
-                <span className="truncate text-[13px] font-medium text-on-surface group-hover:text-primary">
-                  {pick(lang, s.label, s.labelEn)}
-                </span>
-              </>
-            );
-            const cls =
-              "group flex items-center gap-2 bg-surface-container-lowest px-3 py-2.5 transition hover:bg-primary-fixed/60";
-            return s.external ? (
-              <a key={s.href} href={href} target="_blank" rel="noopener noreferrer" className={cls}>
-                {inner}
-              </a>
-            ) : (
-              <Link key={s.href} href={href} className={cls}>
-                {inner}
-              </Link>
-            );
-          })}
-        </div>
-      </Panel>
+      <Suspense fallback={<PanelFallback className="h-56" />}>
+        <HomeEventsNews lang={lang} />
+      </Suspense>
+
+      <nav
+        aria-label={pick(lang, "보조 도구", "More tools")}
+        className="flex flex-wrap items-center gap-x-1 gap-y-1 rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5"
+      >
+        <span className="mr-1 text-[11px] font-bold uppercase tracking-[0.06em] text-outline">
+          {pick(lang, "보조 도구", "More tools")}
+        </span>
+        {TOOLS.map((t, i) => (
+          <span key={t.href} className="flex items-center">
+            {i > 0 && <span className="mx-1 text-outline-variant">·</span>}
+            <Link
+              href={en ? `/en${t.href}` : t.href}
+              className="text-[12px] font-medium text-on-surface-variant transition hover:text-primary"
+            >
+              {pick(lang, t.ko, t.en)}
+            </Link>
+          </span>
+        ))}
+      </nav>
 
       <p className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-3 text-[12px] leading-relaxed text-on-surface-variant">
         <strong className="font-semibold text-on-surface">[{pick(lang, "비공식 팬 사이트", "Unofficial fan site")}]</strong>{" "}

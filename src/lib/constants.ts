@@ -179,7 +179,6 @@ export const NAV_PRIMARY: readonly {
   { href: "/tiers", label: "덱 티어리스트" },
   { href: "/trading", label: "트레이딩" },
   { href: "/community", label: "커뮤니티" },
-  { href: "/tiers?quiz=1", label: "MBTI 덱 찾기" },
   {
     href: "/sim/origins",
     label: "언박싱 시뮬레이터",
