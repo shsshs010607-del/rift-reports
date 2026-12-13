@@ -225,12 +225,12 @@ export const RESOURCES_SECTION: GuideSection = {
   intro: "카드 왼쪽 위 숫자가 에너지 비용, 그 아래 색 기호가 힘 비용입니다. 둘 다 룬에서 나옵니다.",
   steps: [
     {
-      title: "에너지",
-      body: "룬을 탈진시키면 에너지 1이 나옵니다. 영역이 없어서 숫자 비용은 아무 룬으로나 낼 수 있습니다.",
+      title: "에너지: 룬을 탈진시킨다",
+      body: "룬을 탈진시켜(옆으로 눕혀) 룬 구성에 에너지 1을 더합니다. 에너지는 영역이 없어서 숫자 비용은 아무 룬으로나 낼 수 있습니다.",
     },
     {
-      title: "힘",
-      body: "룬을 재활용하면 그 룬의 영역 힘 1이 나옵니다. 탈진한 룬도 재활용할 수 있습니다.",
+      title: "힘: 룬을 재활용한다",
+      body: "룬을 재활용해(룬 덱 맨 아래로 되돌려) 그 룬 영역의 힘 1을 더합니다. 색 기호 비용은 그 영역 룬의 힘으로 내고, 이미 탈진한 룬도 재활용할 수 있습니다.",
       tip: "룬 하나로 같은 턴에 에너지 1과 힘 1을 둘 다 뽑을 수 있습니다.",
     },
     {
@@ -242,6 +242,42 @@ export const RESOURCES_SECTION: GuideSection = {
       body: "에너지 1과 그 유닛 영역 힘 1을 더 내면 유닛이 탈진하지 않고 준비 상태로 나옵니다. 유닛은 보통 탈진한 채로 나옵니다.",
     },
   ],
+};
+
+/**
+ * 자원 섹션 예시 카드 — 카이사, 진화(OGN-112/298).
+ * 에너지 6에 정신 힘 1이라 탈진과 재활용을 한 카드에서 같이 보여 주기 좋다.
+ * 힘 비용은 카드 DB 모델(Card)에 필드가 없어서 여기 상수로 둔다.
+ */
+export const RESOURCE_EXAMPLE = {
+  /** 카드 DB id 후보 — 기본 인쇄판과 얼터아트. */
+  cardIds: ["ogn-112-298", "ogn-112a-298"],
+  energy: 6,
+  power: 1,
+  /** 힘 비용의 영역 — 카드 자신의 영역(mind = 정신). */
+  domain: "mind",
+} as const;
+
+/** 룬 지불 도해 문구. `{energy}` `{power}` `{rest}` `{domain}` 은 값으로 채워 쓴다. */
+export const RESOURCE_UI = {
+  runeTitle: "룬 한 장으로 에너지와 힘",
+  runeLead: "룬은 매 턴 전개 단계에 2장씩 늘어납니다. 한 장을 탈진시키고 이어서 재활용하면 두 자원을 모두 뽑습니다.",
+  exhaustLabel: "탈진",
+  exhaustGloss: "Exhaust",
+  exhaustHow: "옆으로 눕힌다",
+  exhaustResult: "에너지 1",
+  exhaustNote: "다음 턴 각성 단계에 다시 서고, 몇 번이든 되풀이됩니다.",
+  recycleLabel: "재활용",
+  recycleGloss: "Recycle",
+  recycleHow: "룬 덱 맨 아래로 되돌린다",
+  recycleResult: "{domain} 힘 1",
+  recycleNote: "룬 덱으로 돌아가서 한동안 다시 쓸 수 없습니다.",
+  exampleLabel: "예시 계산",
+  exampleCost: "에너지 {energy} + {domain} 힘 {power}",
+  exampleChips: ["{energy}장 모두 탈진 → 에너지 {energy}", "그중 {power}장 재활용 → {domain} 힘 {power}"],
+  exampleLine:
+    "룬은 매 턴 2장씩이라 {domain} 룬 {energy}개는 3턴째에 모입니다. 그 턴에 에너지 {energy}와 {domain} 힘 {power}를 지불하고 카드를 냅니다.",
+  exampleNote: "탈진만 한 룬 {rest}개는 다음 턴에 다시 서고, 재활용한 1개는 룬 덱으로 돌아갑니다.",
 };
 
 /* ── 이동·전투 ───────────────────────────────────────────── */

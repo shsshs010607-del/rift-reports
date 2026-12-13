@@ -136,13 +136,13 @@ export const RESOURCES_SECTION_EN: GuideSection = {
   intro: "The number at the top left of a cost is energy; the coloured symbol below it is power. Both come from runes.",
   steps: [
     {
-      title: "Energy",
-      body: "Exhaust a rune to make 1 energy. It has no domain, so any rune pays numeric costs.",
+      title: "Energy: exhaust a rune",
+      body: "Exhaust a rune (turn it sideways) to add 1 energy to your rune pool. Energy has no domain, so any rune pays numeric costs.",
     },
     {
-      title: "Power",
-      body: "Recycle a rune to make 1 power of that rune's domain. Exhausted runes can be recycled too.",
-      tip: "One rune can give both in the same turn: exhaust it for 1 energy and recycle it for 1 power.",
+      title: "Power: recycle a rune",
+      body: "Recycle a rune (put it at the bottom of the rune deck) to add 1 power of that rune's domain. Coloured symbols are paid with power of their own domain, and a rune that is already exhausted can still be recycled.",
+      tip: "One rune can give both in the same turn: exhaust it for 1 energy, then recycle it for 1 power.",
     },
     {
       title: "It resets every turn",
@@ -153,6 +153,29 @@ export const RESOURCES_SECTION_EN: GuideSection = {
       body: "Pay an extra 1 energy plus 1 power of the unit's domain to have the unit enter ready instead of exhausted. Units normally enter exhausted.",
     },
   ],
+};
+
+/** Rune payment diagram copy. `{energy}` `{power}` `{rest}` `{domain}` are filled at render time. */
+export const RESOURCE_UI_EN = {
+  runeTitle: "One rune, both resources",
+  runeLead: "You channel two runes a turn. Exhaust a rune and then recycle it to take both resources from the one card.",
+  exhaustLabel: "Exhaust",
+  exhaustGloss: "",
+  exhaustHow: "turn it sideways",
+  exhaustResult: "1 energy",
+  exhaustNote: "It readies again in your next Awaken phase, as often as you like.",
+  recycleLabel: "Recycle",
+  recycleGloss: "",
+  recycleHow: "put it at the bottom of the rune deck",
+  recycleResult: "1 {domain} power",
+  recycleNote: "It goes back into the rune deck and is out of reach for a while.",
+  exampleLabel: "Worked example",
+  exampleCost: "{energy} energy + {power} {domain} power",
+  exampleChips: ["exhaust all {energy} → {energy} energy", "recycle {power} of them → {power} {domain} power"],
+  exampleLine:
+    "You channel two runes a turn, so {energy} runes is your third turn. That turn you pay {energy} energy and {power} {domain} power and play the card.",
+  exampleNote:
+    "The {rest} runes you only exhausted ready again next turn; the one you recycled is back in the rune deck.",
 };
 
 export const COMBAT_SECTION_EN: GuideSection = {
