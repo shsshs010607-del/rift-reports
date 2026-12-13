@@ -41,6 +41,31 @@
 </script>
 <title>리프트바운드 오리진 언박싱 시뮬레이터</title>
 <meta name="description" content="리프트바운드 오리진(OGN) 부스터 팩·박스·카톤 개봉 시뮬레이터 — 실제 카드 데이터로 뽑아봅니다.">
+<link rel="canonical" id="canonicalLink" href="https://riba.gg/sim/origins" />
+<link rel="alternate" hreflang="ko" href="https://riba.gg/sim/origins" />
+<link rel="alternate" hreflang="en" href="https://riba.gg/en/sim/origins" />
+<link rel="alternate" hreflang="x-default" href="https://riba.gg/sim/origins" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="RIBA.GG" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:title" content="리프트바운드 오리진 언박싱 시뮬레이터" />
+<meta property="og:description" content="1탄 오리진 부스터 팩·박스·카톤을 실제 카드 데이터로 까보는 시뮬레이터. 등급 분포와 시세 기준 예상가를 보여줍니다." />
+<meta property="og:url" content="https://riba.gg/sim/origins" />
+<meta property="og:image" content="https://riba.gg/opengraph-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script>
+/* 영어 주소(/en/sim/origins)로 열리면 canonical 을 그쪽으로 맞춘다. */
+(function(){
+  var en = location.pathname.indexOf('/en/') === 0 || /(?:^|[?&])lang=en(?:&|$)/.test(location.search);
+  if(en){
+    var link = document.getElementById('canonicalLink');
+    if(link) link.href = 'https://riba.gg/en/sim/origins';
+  }
+})();
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"리프트바운드 오리진 언박싱 시뮬레이터","url":"https://riba.gg/sim/origins","description":"리프트바운드 1탄 오리진 부스터 팩·박스·카톤 개봉 시뮬레이터. 등급 분포와 시세 기준 예상가를 보여줍니다.","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko-KR","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"RIBA.GG","url":"https://riba.gg"}}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://cmsassets.rgpub.io" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
@@ -361,6 +386,7 @@
 </head>
 <body>
 <script src="/sim/i18n.js"></script>
+<script src="/sim/share-card.js"></script>
 
 <div class="wrap">
   <div class="top">
@@ -954,11 +980,15 @@
       var plAmt = document.getElementById('rsPl');
       var plWrap = document.getElementById('rsPlWrap');
       var total = 0;
+      var revealed = 0;
       cards.forEach(function(card){
         row.appendChild(buildFlipCard(card, function(price){
-          if(price == null) return;
-          total += price;
-          bumpStats(totalAmt, plAmt, plWrap, total, purchase);
+          revealed++;
+          if(price != null){
+            total += price;
+            bumpStats(totalAmt, plAmt, plWrap, total, purchase);
+          }
+          if(revealed === cards.length) showShare(cards, purchase, state.tier, state.product);
         }));
       });
     });
@@ -967,6 +997,7 @@
   /** 박스/카톤을 "한 팩씩 까기"로 볼 때, 현재 세션의 팩 하나를 보여준다. */
   function renderSessionPack(){
     function build(){
+      hideShare();
       var pack = session.packs[session.index];
       var remaining = session.packs.length - session.index - 1;
       stage.innerHTML =
@@ -1031,6 +1062,58 @@
     return r !== 'Common' && r !== 'Uncommon';
   }
 
+  /* ================= 결과 공유 (이미지 저장 / 링크 복사) ================= */
+  var PRODUCT_LABEL = { '5': '5장 팩', '14': '14장 팩' };
+  var PRODUCT_LABEL_EN = { '5': '5-card pack', '14': '14-card pack' };
+  var share = window.RIBAShare ? RIBAShare.create({ anchor: document.querySelector('.made-in') }) : null;
+  function shareUrl(){
+    var en = document.documentElement.lang === 'en';
+    return location.origin + (en ? '/en/sim/origins' : '/sim/origins');
+  }
+  function tierText(tier, product){
+    var en = document.documentElement.lang === 'en';
+    var n = packsForTier(tier);
+    if(tier === 'pack') return en ? '1 pack' : '팩 1개';
+    if(tier === 'box') return en ? 'Box · ' + n + ' packs' : '박스 ' + n + '팩';
+    return en ? 'Carton · ' + n + ' packs' : '카톤 ' + n + '팩 (' + (n / BOX_PACKS) + '박스)';
+  }
+  /** 지금 화면의 결과를 공유 카드 데이터로 정리 — 히트 등급 우선, 없으면 비싼 순 3장. */
+  function buildShare(cards, purchase, tier, product){
+    var en = document.documentElement.lang === 'en';
+    product = product || state.product;
+    var hits = cards.filter(isHitTier).slice().sort(function(a, b){
+      return (cardPrice(b) == null ? -1 : cardPrice(b)) - (cardPrice(a) == null ? -1 : cardPrice(a));
+    }).slice(0, 5);
+    if(!hits.length){
+      hits = cards.slice().sort(function(a, b){
+        return (cardPrice(b) == null ? -1 : cardPrice(b)) - (cardPrice(a) == null ? -1 : cardPrice(a));
+      }).slice(0, 3);
+    }
+    var total = cards.reduce(function(a, c){ var p = cardPrice(c); return a + (p == null ? 0 : p); }, 0);
+    return {
+      kicker: 'SET 01 · ORIGINS',
+      title: en ? 'Origins unboxing result' : '오리진 언박싱 결과',
+      sub: tierText(tier, product) + ' · ' + cards.length.toLocaleString('ko-KR') + (en ? ' cards' : '장') +
+        ' · ' + (en ? (PRODUCT_LABEL_EN[product] || '') : (PRODUCT_LABEL[product] || '')),
+      purchase: purchase,
+      total: total,
+      hits: hits.map(function(c){
+        var r = displayRarity(c);
+        return { rarityKey: r, rarityLabel: RARITY_LABEL[r] || r, name: c.name, price: cardPrice(c) };
+      }),
+      url: shareUrl(),
+      fileBase: 'riba-gg-ogn-pull',
+      note: en ? 'Estimates from overseas prices (50% of listing) · Korean prices may differ'
+               : '해외 호가의 50% 기준 추정가 · 실제 매입가와 다를 수 있어요'
+    };
+  }
+  function showShare(cards, purchase, tier, product){
+    if(share) share.show(buildShare(cards, purchase, tier, product));
+  }
+  function hideShare(){
+    if(share) share.hide();
+  }
+
   function renderBulk(cards, purchase){
     var counts = {};
     var total = 0;
@@ -1087,6 +1170,7 @@
 
     stage.innerHTML = resultStatsHtml(purchase, total) + '<div class="summary">' + summaryHtml + '</div>' + hlHtml + bulkHtml;
     againRow.style.display = 'flex';
+    showShare(cards, purchase, state.tier, state.product);
   }
 
   function generateCards(packCount){
@@ -1120,12 +1204,14 @@
   }
 
   function doOpenSinglePack(){
+    hideShare();
     var purchase = purchasePrice(state.product, state.tier);
     renderPack(openPack(state.product), purchase);
     afterOpen(false);
   }
 
   function startPackByPack(instant){
+    hideShare();
     var n = packsForTier(state.tier);
     var packs = buildPacks(state.product, state.tier, n);
     session = { packs: packs, index: 0, purchase: purchasePrice(state.product, state.tier), total: 0, instant: !!instant };
@@ -1141,6 +1227,7 @@
 
   function resetStage(){
     session = null;
+    hideShare();
     stage.innerHTML = '<div class="empty-hint">위에서 종류를 고르고 버튼을 눌러 까보세요.</div>';
     openRow.style.display = 'flex';
     againRow.style.display = 'none';

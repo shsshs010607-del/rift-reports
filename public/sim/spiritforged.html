@@ -38,6 +38,31 @@
 </script>
 <title>리프트바운드 스피릿포지드 언박싱 시뮬레이터 — 2탄 부스터 개봉</title>
 <meta name="description" content="리프트바운드 2탄 스피릿포지드(SFD) 부스터 팩·박스·카톤 개봉 시뮬레이터 — 라이엇 공식 한국어 카드 288장을 뜯어보고 해외 시세 기준 예상가로 손익까지 확인합니다." />
+<link rel="canonical" id="canonicalLink" href="https://riba.gg/sim/spiritforged" />
+<link rel="alternate" hreflang="ko" href="https://riba.gg/sim/spiritforged" />
+<link rel="alternate" hreflang="en" href="https://riba.gg/en/sim/spiritforged" />
+<link rel="alternate" hreflang="x-default" href="https://riba.gg/sim/spiritforged" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="RIBA.GG" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:title" content="리프트바운드 스피릿포지드 언박싱 시뮬레이터 — 2탄 부스터 개봉" />
+<meta property="og:description" content="2탄 스피릿포지드 부스터 팩·박스·카톤을 뜯어보고 등급 분포와 해외 시세 기준 예상가를 확인하는 시뮬레이터." />
+<meta property="og:url" content="https://riba.gg/sim/spiritforged" />
+<meta property="og:image" content="https://riba.gg/opengraph-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script>
+/* 영어 주소(/en/sim/spiritforged)로 열리면 canonical 을 그쪽으로 — 검색엔진이 두 언어를 한 쌍으로 본다. */
+(function(){
+  var en = location.pathname.indexOf('/en/') === 0 || /(?:^|[?&])lang=en(?:&|$)/.test(location.search);
+  if(en){
+    var link = document.getElementById('canonicalLink');
+    if(link) link.href = 'https://riba.gg/en/sim/spiritforged';
+  }
+})();
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"리프트바운드 스피릿포지드 언박싱 시뮬레이터","url":"https://riba.gg/sim/spiritforged","description":"리프트바운드 2탄 스피릿포지드 부스터 팩·박스·카톤 개봉 시뮬레이터. 등급 분포와 해외 시세 기준 예상가를 보여줍니다.","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko-KR","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"RIBA.GG","url":"https://riba.gg"}}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://cmsassets.rgpub.io" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
@@ -673,6 +698,7 @@
 </head>
 <body>
 <script src="/sim/i18n.js"></script>
+<script src="/sim/share-card.js"></script>
 
 <div class="wrap">
   <div class="top">
@@ -1275,6 +1301,45 @@
       '<img src="' + sized(c.img, land ? 120 : 76) + '" alt="' + c.name + '" loading="lazy" decoding="async"></div>';
   }
 
+  /* ================= 결과 공유 (이미지 저장 / 링크 복사) ================= */
+  var TIER_EN = { pack: '1 pack', box: 'Box · 24 packs', carton: 'Carton · 144 packs' };
+  var share = window.RIBAShare ? RIBAShare.create({ anchor: againRow }) : null;
+  function shareUrl(){
+    var en = document.documentElement.lang === 'en';
+    return location.origin + (en ? '/en/sim/spiritforged' : '/sim/spiritforged');
+  }
+  /** 지금 화면의 결과를 공유 카드 데이터로 정리 — 히트 등급 우선, 없으면 비싼 순 3장. */
+  function buildShare(cards, purchase, tier){
+    var en = document.documentElement.lang === 'en';
+    var hits = cards.filter(isHitTier).slice().sort(function(a, b){
+      return (priceOf(b) || 0) - (priceOf(a) || 0);
+    }).slice(0, 5);
+    if(!hits.length) hits = topPulls(cards, 3);
+    var total = cards.reduce(function(a, c){ return a + (priceOf(c) || 0); }, 0);
+    return {
+      kicker: 'SET 02 · SPIRITFORGED',
+      title: en ? 'Spiritforged unboxing result' : '스피릿포지드 언박싱 결과',
+      sub: (en ? (TIER_EN[tier] || TIER_EN.pack) : (TIER_LABEL[tier] || TIER_LABEL.pack)) +
+        ' · ' + cards.length.toLocaleString('ko-KR') + (en ? ' cards' : '장'),
+      purchase: purchase,
+      total: total,
+      hits: hits.map(function(c){
+        var r = displayRarity(c);
+        return { rarityKey: r, rarityLabel: RARITY_LABEL[r] || r, name: c.name, price: priceOf(c) };
+      }),
+      url: shareUrl(),
+      fileBase: 'riba-gg-sfd-pull',
+      note: en ? 'Estimates from overseas (TCGplayer) prices · Korean prices may differ'
+               : '해외 시세 기준 예상가 · 국내 실거래와 다를 수 있어요'
+    };
+  }
+  function showShare(cards, purchase, tier){
+    if(share) share.show(buildShare(cards, purchase, tier));
+  }
+  function hideShare(){
+    if(share) share.hide();
+  }
+
   /**
    * 전체 격자는 한 번에 다 그리지 않는다. 카톤(2,016장)을 한 번에 넣으면 브라우저가
    * 이미지 요청을 수천 개 던지다 탭이 죽는다 — 120장씩 끊어 그리고 "더 보기"로 이어 붙인다.
@@ -1330,6 +1395,7 @@
     showBooster(false);
     deckActions.style.display = 'none';
     againRow.style.display = 'flex';
+    hideShare();
 
     var head = '';
     if(ctx.tier !== 'pack' && ctx.packIndex != null){
@@ -1384,6 +1450,7 @@
         document.getElementById('nextPackBtn').addEventListener('click', function(){
           renderResult(pack, ctx);
         });
+        showShare(pack, purchase, 'pack');
       } else {
         var isLast = ctx.packIndex + 1 >= ctx.packCount;
         nextRow.innerHTML = '<button class="btn-primary" id="nextPackBtn">' +
@@ -1424,6 +1491,7 @@
     openAllBtn.style.display = '';
     openAllBtn.textContent = '한 번 더 까기';
     updateBulkMore();
+    showShare(allCards, purchase, ctx.tier);
   }
 
   /** 박스/카톤 세션: 첫 팩부터 한 팩씩 */
@@ -1470,6 +1538,7 @@
   function openTier(){
     if(!POOLS) return;
     againRow.style.display = 'none';
+    hideShare();
     if(state.tier === 'pack'){
       var pack = openPack();
       var ctx = { tier: 'pack', purchaseTotal: PURCHASE.pack };
@@ -1483,6 +1552,7 @@
   function openAllNow(){
     if(!POOLS) return;
     againRow.style.display = 'none';
+    hideShare();
     var n = packsForTier(state.tier);
     var all = [].concat.apply([], buildPacks(n));
     renderResult(all, { tier: state.tier, purchaseTotal: PURCHASE[state.tier] });
@@ -1491,6 +1561,7 @@
   function resetStage(){
     session = null;
     live = null;
+    hideShare();
     stage.innerHTML = '<div class="empty-hint">팩을 눌러 <b>뜯어보세요</b>. 박스·카톤은 한 팩씩 넘기거나 한 번에 깔 수 있습니다.</div>';
     againRow.style.display = 'none';
     deckActions.style.display = 'flex';
