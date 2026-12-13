@@ -11,6 +11,12 @@ const nextConfig = {
     "/rules": ["./data/cards.json", "./data/cards-ko.json"],
     "/trading": ["./data/cards-ko.json"],
     "/trading/cards/[printId]": ["./data/cards-ko.json"],
+    // 공식 카드 원문(라이엇 콘텐츠 API) — 라이브 호출이 실패하면 이 스냅샷을 읽는다.
+    "/cards/official": ["./data/riot-content.json"],
+    "/cards/official/[set]": ["./data/riot-content.json"],
+    "/en/cards/official": ["./data/riot-content.json"],
+    "/en/cards/official/[set]": ["./data/riot-content.json"],
+    "/api/riot/content": ["./data/riot-content.json"],
   },
   images: {
     // 카드 이미지는 URL 에 해시가 박힌 불변 파일 — 최적화본을 한 달 캐시해 "처음 한 번 1초+" 를 줄인다.
