@@ -258,7 +258,8 @@ export const RESOURCE_EXAMPLE = {
   domain: "mind",
 } as const;
 
-/** 룬 지불 도해 문구. `{energy}` `{power}` `{rest}` `{domain}` 은 값으로 채워 쓴다. */
+/** 룬 지불 도해 문구. `{energy}` `{power}` `{rest}` `{domain}` 은 값으로 채워 쓴다.
+ *  `exampleLine` 은 조사(과/을) 때문예 숫자를 문장에 직접 썼다 — RESOURCE_EXAMPLE 을 바꾸면 문장도 같이 고칠 것. */
 export const RESOURCE_UI = {
   runeTitle: "룬 한 장으로 에너지와 힘",
   runeLead: "룬은 매 턴 전개 단계에 2장씩 늘어납니다. 한 장을 탈진시키고 이어서 재활용하면 두 자원을 모두 뽑습니다.",
@@ -276,7 +277,7 @@ export const RESOURCE_UI = {
   exampleCost: "에너지 {energy} + {domain} 힘 {power}",
   exampleChips: ["{energy}장 모두 탈진 → 에너지 {energy}", "그중 {power}장 재활용 → {domain} 힘 {power}"],
   exampleLine:
-    "룬은 매 턴 2장씩이라 {domain} 룬 {energy}개는 3턴째에 모입니다. 그 턴에 에너지 {energy}와 {domain} 힘 {power}를 지불하고 카드를 냅니다.",
+    "룬은 매 턴 2장씩이라 정신 룬 6개는 3턴째에 모입니다. 그 턴에 에너지 6과 정신 힘 1을 지불하고 카드를 냅니다.",
   exampleNote: "탈진만 한 룬 {rest}개는 다음 턴에 다시 서고, 재활용한 1개는 룬 덱으로 돌아갑니다.",
 };
 
