@@ -5,6 +5,7 @@ import {
   DOMAIN_TRAITS,
   NEXT_STEPS,
   RESOURCES_SECTION,
+  RESOURCE_EXAMPLE,
   SCORING_SECTION,
   SETUP_SECTION,
   KEYWORD_NAMES,
@@ -23,6 +24,7 @@ import { GLOSSARY } from "@/content/glossary";
 import { resolveCardText, type Card } from "@/lib/types/card";
 import { LocalizedCard } from "@/components/cards/localized-card";
 import { TurnPhases } from "./turn-phases";
+import { RunePayment, isResourceExampleCard } from "./rune-payment";
 import { DeckRecipe } from "./deck-recipe";
 import { ScoreTrack } from "./score-track";
 import { CommonMistakes } from "./common-mistakes";
@@ -191,29 +193,38 @@ function BoardDiagram({ lang }: { lang: Lang }) {
 function ResourceGuide({ card, lang }: { card: Card | null; lang: Lang }) {
   const en = lang === "en";
   const section = en ? RESOURCES_SECTION_EN : RESOURCES_SECTION;
+  const example = isResourceExampleCard(card);
+  const exampleDomain = CARD_DOMAINS.find((d) => d.slug === RESOURCE_EXAMPLE.domain);
+  const exampleDomainLabel = exampleDomain ? (en ? exampleDomain.en : exampleDomain.label) : "";
   return (
-    <div className="grid gap-3 lg:grid-cols-[200px_1fr]">
-      <div className="mx-auto w-full max-w-[200px] rounded-lg border border-outline-variant bg-surface-container-lowest p-4 lg:mx-0">
-        {card ? (
-          <>
-            <LocalizedCard card={card} locale={lang} sizes="200px" />
-            <p className="mt-2 text-center text-label-sm text-ink-soft">
-              {en ? GUIDE_UI_EN.exampleCard : "예시 카드"} · {resolveCardText(card, lang).name}
-              {typeof card.cost === "number" && ` · ${en ? "cost" : "비용"} ${card.cost}`}
-            </p>
-          </>
-        ) : (
-          <div className="grid h-full min-h-[160px] place-items-center text-center text-body-sm text-ink-soft">
-            {en ? "Card image" : "카드 이미지"}
-          </div>
-        )}
-        <p className="mt-2 border-t border-outline-variant pt-2 text-[11px] leading-relaxed text-ink-soft">
-          {en
-            ? "Top left = energy cost, the coloured symbol below it = power cost, bottom right = domain."
-            : "왼쪽 위 숫자가 에너지 비용, 그 아래 색 기호가 힘 비용, 오른쪽 아래가 영역입니다."}
-        </p>
+    <div className="flex flex-col gap-3">
+      <div className="grid gap-3 lg:grid-cols-[200px_1fr]">
+        <div className="mx-auto w-full max-w-[200px] rounded-lg border border-outline-variant bg-surface-container-lowest p-4 lg:mx-0">
+          {card ? (
+            <>
+              <LocalizedCard card={card} locale={lang} sizes="200px" />
+              <p className="mt-2 text-center text-label-sm text-ink-soft">
+                {en ? GUIDE_UI_EN.exampleCard : "예시 카드"} · {resolveCardText(card, lang).name}
+              </p>
+              <p className="mt-0.5 text-center text-[11px] font-bold tabular-nums text-primary-strong">
+                {typeof card.cost === "number" && `${en ? "Energy" : "에너지"} ${card.cost}`}
+                {example && ` · ${exampleDomainLabel} ${en ? "power" : "힘"} ${RESOURCE_EXAMPLE.power}`}
+              </p>
+            </>
+          ) : (
+            <div className="grid h-full min-h-[160px] place-items-center text-center text-body-sm text-ink-soft">
+              {en ? "Card image" : "카드 이미지"}
+            </div>
+          )}
+          <p className="mt-2 border-t border-outline-variant pt-2 text-[11px] leading-relaxed text-ink-soft">
+            {en
+              ? "Top left = energy cost, the coloured symbol below it = power cost, bottom right = domain."
+              : "왼쪽 위 숫자가 에너지 비용, 그 아래 색 기호가 힘 비용, 오른쪽 아래가 영역입니다."}
+          </p>
+        </div>
+        <StepList section={section} />
       </div>
-      <StepList section={section} />
+      <RunePayment card={card} lang={lang} />
     </div>
   );
 }
@@ -267,7 +278,7 @@ export function BeginnerGuide({ exampleCard = null, lang = "ko" }: { exampleCard
         id="resources"
         no="05"
         title={en ? S.resources : RESOURCES_SECTION.title}
-        lead={en ? undefined : "룬을 탈진시키면 에너지, 재활용하면 힘입니다."}
+        lead={en ? "Exhaust a rune for energy; recycle it for power." : "룬을 탈진시키면 에너지, 재활용하면 힘입니다."}
       >
         <ResourceGuide card={exampleCard} lang={lang} />
       </Block>
