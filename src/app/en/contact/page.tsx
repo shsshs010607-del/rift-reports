@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   alternates: pageAlternates("/contact"),
 };
 
-const EMAIL = "shsshs010607@gmail.com";
+const EMAIL = "contact@riba.gg";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
