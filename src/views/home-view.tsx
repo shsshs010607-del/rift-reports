@@ -82,11 +82,11 @@ export function HomeView({ lang }: { lang: Lang }) {
       </nav>
 
       <p className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-3 text-[12px] leading-relaxed text-on-surface-variant">
-        <strong className="font-semibold text-on-surface">[{pick(lang, "비공식 팬 사이트", "Unofficial fan site")}]</strong>{" "}
+        <strong className="font-semibold text-on-surface">[{pick(lang, "Riot 공식 콘텐츠 API 연동", "Riot content API")}]</strong>{" "}
         {pick(
           lang,
-          "리바지지(RIBA.GG)는 TCG '리프트바운드(Riftbound)' 팬과 플레이어를 위한 비공식 정보 사이트입니다. Riftbound / League of Legends 관련 자산의 저작권은 Riot Games 에 있습니다.",
-          "RIBA.GG is an unofficial info site for fans and players of the Riftbound TCG. Riftbound and League of Legends assets are property of Riot Games.",
+          "리바지지(RIBA.GG)는 리프트바운드(Riftbound) 카드 원문을 라이엇 게임즈 공식 콘텐츠 API로 받아오고, 대회 결과와 2탄 메타를 직접 정리하는 정보 사이트입니다. Rift-Reports는 라이엇 게임즈가 보증하거나 대변하지 않는 독립 서비스입니다.",
+          "RIBA.GG loads Riftbound card text from Riot's official content API and compiles event results and meta reports itself. Rift-Reports is an independent service not endorsed by or connected to Riot Games.",
         )}
       </p>
     </div>

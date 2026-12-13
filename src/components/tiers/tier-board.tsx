@@ -121,8 +121,8 @@ export async function TierBoard({ lang }: { lang: Lang }) {
       <p className="px-1 text-[11px] leading-relaxed text-outline">
         {pick(
           lang,
-          "※ 한국 2탄 스피릿포지드 금지 7장 기준입니다. 2탄 마지막 RQ인 애틀랜타 결과를 반영했고, 한국에서만 아직 살아 있는 카드가 있는 덱은 그만큼 올려 뒀습니다. 앞으로 국내 대회 결과가 쌓이면 다시 조정합니다. 카드 이미지는 각 덱의 레전드입니다.",
-          "※ Korean Spiritforged rules (seven cards banned). Tiers follow the last Spiritforged RQ in Atlanta, and decks holding cards that are still legal only here sit a step higher. Revised as Korean event results come in. Card art shows each deck's legend.",
+          "※ 2탄 스피릿포지드 메타 기준입니다. 애틀랜타 RQ 스탠딩을 참고해 순위를 적었고, 새 대회 결과가 쌓이면 다시 조정합니다. 카드 이미지는 각 덱의 레전드입니다.",
+          "※ Spiritforged meta, ranked on the Atlanta RQ standings. Revised as new event results come in. Card art shows each deck's legend.",
         )}
       </p>
     </div>

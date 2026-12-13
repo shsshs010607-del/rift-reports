@@ -8,11 +8,11 @@ import { pageAlternates } from "@/lib/i18n";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "RIBA.GG is a Riftbound (League of Legends TCG) info site built by a Korean tournament player: card DB, tier list, deck builder and meta reports. Where the data comes from and how the site is run.",
+    "RIBA.GG is a Riftbound (League of Legends TCG) info site that loads card text from Riot's official content API, with a card DB, tier list, deck builder and meta reports by a Korean tournament player.",
   alternates: pageAlternates("/about"),
 };
 
-const UPDATED = "December 9, 2026";
+const UPDATED = "December 13, 2026";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -29,8 +29,9 @@ export default function EnAboutPage() {
       <PageHeading title="About" description={`Last updated: ${UPDATED}`} />
 
       <p className="text-body-lg leading-relaxed text-ink">
-        RIBA.GG is an information site for people playing Riftbound (League of Legends TCG) in Korea. It is
-        built and run by a player who competes in Korean Riftbound events.
+        RIBA.GG is an information site for people playing Riftbound (League of Legends TCG) in Korea. Card text
+        comes from Riot's official content API, and the site is built and run by a player who competes in Korean
+        Riftbound events.
       </p>
 
       <Section title="What you can do here">
@@ -104,9 +105,19 @@ export default function EnAboutPage() {
 
       <Section title="Where the data comes from">
         <p>
-          Card names, stats, keywords and art follow the official Korean card gallery at playriftbound.com.
-          When Riot publishes a Korean name, that name is used as is. Unofficial translations and community
-          nicknames are not used.
+          Card text comes from Riot's official content API (riftbound-content-v1), which the site calls through
+          a production app, Rift-Reports, approved on Riot's developer portal. Card names, stats, rules text and
+          image URLs arrive as Riot publishes them, and new sets or balance changes follow the source. Every set
+          the API covers can be read in the{" "}
+          <Link href="/en/cards/official" className="text-primary-strong underline">
+            official card text
+          </Link>{" "}
+          section.
+        </p>
+        <p>
+          Korean card names follow the official Korean card gallery at playriftbound.com. Cards the API provides
+          in English only keep their English text. Unofficial translations and community nicknames are not
+          used.
         </p>
         <p>
           Rules explanations summarise Riot's published Core Rules and official FAQ. When a ruling matters,
@@ -132,10 +143,11 @@ export default function EnAboutPage() {
         </p>
       </Section>
 
-      <Section title="An unofficial fan site">
+      <Section title="Relationship with Riot Games">
         <p>
-          RIBA.GG is an unofficial fan project with no connection to Riot Games. Names, images and trademarks
-          related to Riftbound and League of Legends belong to Riot Games and their respective owners.
+          Rift-Reports is an independent service not endorsed by or connected to Riot Games. Names, images and
+          trademarks related to Riftbound and League of Legends belong to Riot Games and their respective
+          owners.
         </p>
         <p>
           Card images and game terms are used for information only. If a rights holder asks, the material

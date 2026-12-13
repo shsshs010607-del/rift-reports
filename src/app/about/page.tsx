@@ -8,11 +8,11 @@ import { pageAlternates } from "@/lib/i18n";
 export const metadata: Metadata = {
   title: "사이트 소개",
   description:
-    "리바지지(riba.gg)는 리프트바운드 한국 팬과 대회 플레이어가 만든 카드 DB · 티어리스트 · 덱 시뮬레이터 · 메타 리포트 사이트입니다. 데이터 출처와 운영 방식을 소개합니다.",
+    "리바지지(riba.gg)는 라이엇 공식 콘텐츠 API(riftbound-content-v1)로 카드 원문을 받아오는 리프트바운드 정보 사이트입니다. 카드 DB, 덱 시뮬레이터, 티어리스트, 메타 리포트와 데이터 출처를 소개합니다.",
   alternates: pageAlternates("/about"),
 };
 
-const UPDATED = "2026년 12월 9일";
+const UPDATED = "2026년 12월 13일";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -30,7 +30,8 @@ export default function AboutPage() {
 
       <p className="text-body-lg leading-relaxed text-ink">
         리바지지는 리프트바운드(League of Legends TCG)를 한국에서 즐기는 사람들을 위한 정보 사이트입니다.
-        리프트바운드 한국 대회에 나가는 플레이어가 직접 만들고 운영합니다.
+        라이엇 공식 콘텐츠 API로 카드 원문을 받아오고, 리프트바운드 한국 대회에 나가는 플레이어가 직접 만들고
+        운영합니다.
       </p>
 
       <Section title="무엇을 할 수 있나요">
@@ -102,9 +103,18 @@ export default function AboutPage() {
 
       <Section title="데이터는 어디서 가져오나요">
         <p>
-          카드 이름, 수치, 키워드, 일러스트는 라이엇 게임즈 공식 카드 갤러리(playriftbound.com)의 한국어
-          데이터를 기준으로 합니다. 공식 한글명이 나오면 그 이름을 그대로 쓰고, 비공식 번역이나 커뮤니티
-          약칭은 쓰지 않습니다.
+          카드 원문은 라이엇 게임즈 개발자 포털에서 프로덕션 앱 Rift-Reports 정식 승인을 받아 연동한 공식
+          콘텐츠 API(riftbound-content-v1)로 받아옵니다. 카드명, 수치, 룰 텍스트와 이미지 주소가 라이엇 원문
+          그대로 들어오고, 새 세트나 밸런스 변경도 원문 기준으로 따라갑니다. API가 주는 전 세트 카드 원문은{" "}
+          <Link href="/cards/official" className="text-primary-strong underline">
+            공식 카드 원문
+          </Link>
+          에서 바로 볼 수 있습니다.
+        </p>
+        <p>
+          한국어 카드명은 라이엇 게임즈 공식 카드 갤러리(playriftbound.com)의 한국어 표기를 기준으로 하고,
+          API가 영문 원문만 주는 카드는 영문 표기를 그대로 둡니다. 비공식 번역이나 커뮤니티 약칭은 쓰지
+          않습니다.
         </p>
         <p>
           규칙 설명은 라이엇이 공개한 Core Rules와 공식 FAQ를 요약했습니다. 정확한 판정이 필요한 순간에는
@@ -128,10 +138,10 @@ export default function AboutPage() {
         </p>
       </Section>
 
-      <Section title="비공식 팬 사이트입니다">
+      <Section title="라이엇 게임즈와의 관계">
         <p>
-          리바지지는 라이엇 게임즈와 무관한 비공식 팬 프로젝트입니다. Riftbound와 League of Legends 관련
-          이름, 이미지, 상표의 권리는 모두 라이엇 게임즈와 각 권리자에게 있습니다.
+          Rift-Reports는 라이엇 게임즈가 보증하거나 대변하지 않는 독립 서비스입니다. Riftbound와 League of
+          Legends 관련 이름, 이미지, 상표의 권리는 모두 라이엇 게임즈와 각 권리자에게 있습니다.
         </p>
         <p>
           카드 이미지와 게임 용어는 정보 제공 목적으로만 사용합니다. 권리자의 요청이 있으면 해당 콘텐츠를
