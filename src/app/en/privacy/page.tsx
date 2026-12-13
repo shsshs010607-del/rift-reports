@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const UPDATED = "December 1, 2026";
-const CONTACT_EMAIL = "shsshs010607@gmail.com";
+const CONTACT_EMAIL = "contact@riba.gg";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
