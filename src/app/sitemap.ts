@@ -24,6 +24,7 @@ const STATIC_PATHS = [
   "/reports",
   "/sim/origins",
   "/sim/spiritforged",
+  "/sim/promo",
   "/sim/mbti",
   "/privacy",
   "/terms",
