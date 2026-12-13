@@ -7,7 +7,7 @@ import { AdSenseUnit } from "@/components/ads/adsense-unit";
 import { localePath } from "@/lib/i18n";
 import { useLang } from "@/lib/i18n/use-lang";
 
-const AD_EMAIL = "shsshs010607@gmail.com";
+const AD_EMAIL = "contact@riba.gg";
 
 const TOOLS = [
   { href: "/tiers", label: "덱 티어리스트", labelEn: "Tier list" },
