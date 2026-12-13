@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 
 import { PageHeading } from "@/components/ui/page-heading";
 import { AdSenseUnit } from "@/components/ads/adsense-unit";
@@ -19,7 +20,7 @@ import {
   sortCards,
   type CardView,
 } from "@/lib/cards/query";
-import { pick, type Lang } from "@/lib/i18n";
+import { localePath, pick, type Lang } from "@/lib/i18n";
 
 /**
  * 카드 정보 (Card DB) — 한국어/영어 공용 뷰.
@@ -66,6 +67,16 @@ export async function CardsView({ lang }: { lang: Lang }) {
           "카드명·효과 텍스트 검색 + 영역 / 타입 / 확장팩 / 희귀도 필터",
           "Search card names and rules text, with domain, type, set and rarity filters.",
         )}
+        actions={
+          all.length > 0 ? (
+            <Link
+              href={localePath(lang, "/cards/official")}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-sm font-medium text-on-surface transition hover:border-primary hover:text-primary-strong"
+            >
+              {pick(lang, "공식 카드 원문", "Official card index")}
+            </Link>
+          ) : undefined
+        }
       />
 
       <CardSearchBox />

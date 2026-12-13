@@ -21,6 +21,8 @@ import {
 import { CARD_DOMAINS } from "@/lib/constants";
 import { isBanned, BAN_TAG } from "@/lib/cards/banned";
 import { applyCardQuery, computeCardFacets, type CardFacets } from "@/lib/cards/query";
+import { getRiotContent } from "@/lib/riot/content";
+import type { RiotCard as RiotApiCard } from "@/lib/riot/normalize";
 
 /** 카드 DB 에 담을 세트 화이트리스트 (constants.CARD_SETS). 그 외 세트 카드는 로드 시 제외. */
 const SUPPORTED_SETS = new Set<string>(CARD_SET_CODES);
@@ -30,7 +32,7 @@ const SUPPORTED_SETS = new Set<string>(CARD_SET_CODES);
  *
  * ┌─ ICardService ............ 상위(페이지/라우트)가 의존하는 유일한 추상 (SOLID: DIP)
  * ├─ OpenSourceCardService ... 현재 사용. playriftbound.com 공식 카드 갤러리 + 로컬 JSON 스냅샷 폴백
- * ├─ OfficialRiotCardService . 스텁. Riot Production API 승인되면 여기만 채우면 됨
+ * ├─ OfficialRiotCardService . 라이엇 공식 콘텐츠 API(riftbound-content-v1). 전 세트 원문은 /cards/official
  * └─ getCardService() ........ NEXT_PUBLIC_DATA_SOURCE 로 구현체를 선택하는 팩토리
  *
  * 소스를 바꿔도 상위 코드는 그대로 — 환경변수 한 줄(NEXT_PUBLIC_DATA_SOURCE=official-riot)만 바꾼다.
@@ -629,70 +631,129 @@ export class OpenSourceCardService implements ICardService {
 }
 
 // ════════════════════════════════════════════════════════════════════
-//  OfficialRiotCardService — 스텁 (Riot Production API 승인 후 구현)
+//  OfficialRiotCardService — 라이엇 공식 콘텐츠 API (riftbound-content-v1)
 // ════════════════════════════════════════════════════════════════════
 
 export interface OfficialRiotCardServiceConfig {
-  /** Riot API 키 (서버 전용, RIOT_API_KEY). */
+  /** Riot API 키 (서버 전용, RIOT_API_KEY). 비우면 스냅샷만 쓴다. */
   apiKey?: string;
-  /** 콘텐츠 엔드포인트 베이스. 기본값은 아시아 라우팅. */
+  /** 콘텐츠 엔드포인트 베이스. 기본값은 아메리카 라우팅. */
   baseUrl?: string;
-  /** 응답 로케일. 공식 한글 데이터가 열리면 "ko_KR". */
+  /** 응답 로케일. 지금 베타는 "en" 만 200 을 준다. 한글화가 열리면 "ko_KR". */
   locale?: string;
   revalidateSeconds?: number;
 }
 
 /**
- * 라이엇 공식 Riftbound Content API 어댑터 (스텁).
+ * 라이엇 공식 콘텐츠 API 어댑터.
  *
- * 승인 후 할 일:
- *  1. `getContents()` 에서 `GET {baseUrl}/riftbound/content/v1/contents?locale={locale}` 호출
- *     (헤더 `X-Riot-Token: {apiKey}`)
- *  2. 응답의 카드 엔트리를 `mapRiotCard()` 로 `Card` 에 매핑 (source: "official-riot").
- *     로케일이 ko_KR 이면 localization.ko 도 채운다.
- *  3. `NEXT_PUBLIC_DATA_SOURCE=official-riot` 로 스위치 — 상위 코드 수정 불필요
+ * ─ 범위
+ *   한국어 카드 DB 의 기본 소스는 여전히 `OpenSourceCardService`(playriftbound ko-kr)다.
+ *   이 어댑터는 공식 API 를 **카드 DB 스코프(CARD_SETS) 안에서** 같은 `Card` 모델로 바꿔 주는
+ *   구현체로, `NEXT_PUBLIC_DATA_SOURCE=official-riot` 로 바꾸면 그대로 동작한다.
+ *   공식 API 가 영문만 주므로 이 모드는 한국어 이름 없이 영문으로 뜬다(전체 세트 원문은
+ *   `/cards/official` 화면과 `/api/riot/content` 라우트가 따로 보여준다).
  *
- * 그 전까지 모든 메서드는 명시적으로 실패한다(조용한 빈 결과보다 낫다).
+ * ─ 이미지
+ *   라이엇 API 의 `media.url` 은 기준 호스트가 문서화되지 않아(2026-12 기준) 쓰지 않고,
+ *   스냅샷을 만들 때 publicCode 로 맞춰 둔 공식 갤러리(cmsassets.rgpub.io) URL 을 쓴다.
  */
 export class OfficialRiotCardService implements ICardService {
+  private cache: Promise<Card[]> | null = null;
+
   constructor(private readonly config: OfficialRiotCardServiceConfig = {}) {}
 
-  private notImplemented(): never {
-    throw new CardServiceError(
-      "OfficialRiotCardService 는 아직 미구현입니다. Riot Production API 승인 후 활성화하세요 " +
-        "(NEXT_PUBLIC_DATA_SOURCE=opensource 로 되돌리면 정상 동작).",
+  async getAllCards(): Promise<Card[]> {
+    if (!this.cache) {
+      this.cache = this.load().catch((err) => {
+        this.cache = null; // 실패는 캐시하지 않음
+        throw err;
+      });
+    }
+    return this.cache;
+  }
+
+  async getCardById(id: string): Promise<Card | null> {
+    const all = await this.getAllCards();
+    return (
+      all.find((c) => c.id === id) ??
+      all.find((c) => c.printings.some((p) => p.id === id)) ??
+      null
     );
   }
 
-  async getAllCards(): Promise<Card[]> {
-    // return (await this.getContents()).map(mapRiotCard);
-    return this.notImplemented();
+  async searchCards(query: CardSearchQuery): Promise<Card[]> {
+    return applyCardQuery(await this.getAllCards(), query);
   }
 
-  async getCardById(_id: string): Promise<Card | null> {
-    return this.notImplemented();
-  }
+  private async load(): Promise<Card[]> {
+    const { content } = await getRiotContent();
+    const mapped = content.sets
+      .filter((s) => SUPPORTED_SETS.has(s.code))
+      .flatMap((set) => set.cards.map(mapRiotCard));
 
-  async searchCards(_query: CardSearchQuery): Promise<Card[]> {
-    // 공식 API 가 서버측 필터를 안 주면: applyCardQuery(await this.getAllCards(), _query)
-    return this.notImplemented();
+    if (mapped.length === 0) {
+      throw new CardServiceError(
+        "공식 API·스냅샷 모두에서 카드를 받지 못했습니다 (RIOT_API_KEY 와 data/riot-content.json 확인).",
+      );
+    }
+    return groupCards(mapped);
   }
+}
 
-  /*
-  private async getContents(): Promise<unknown[]> {
-    const base = this.config.baseUrl ?? "https://asia.api.riotgames.com";
-    const locale = this.config.locale ?? "en_US";
-    if (!this.config.apiKey) throw new CardServiceError("RIOT_API_KEY 누락");
+/** 공식 API recordType → 인쇄판 트리트먼트. */
+function treatmentOfRiot(card: RiotApiCard): CardPrinting["treatment"] {
+  const rec = card.recordTypes.join(" ").toLowerCase();
+  if (rec.includes("signature")) return "signature";
+  if (rec.includes("overnumber")) return "overnumbered";
+  if (rec.includes("alt")) return "alt_art";
+  if (card.rarity === "showcase") return "showcase";
+  return "base";
+}
 
-    const res = await fetch(`${base}/riftbound/content/v1/contents?locale=${locale}`, {
-      headers: { "X-Riot-Token": this.config.apiKey },
-      next: { revalidate: this.config.revalidateSeconds ?? DEFAULT_REVALIDATE, tags: ["cards"] },
-    });
-    if (!res.ok) throw new CardServiceError(`Riot API ${res.status}`);
-    const json = await res.json();
-    return json.cards ?? [];
-  }
-  */
+/** 공식 API 카드 1건 → 앱 도메인 모델(인쇄판 1개). 언어는 영문 하나뿐이다. */
+function mapRiotCard(card: RiotApiCard): Card {
+  const treatment = treatmentOfRiot(card);
+  const en = {
+    name: card.fullName,
+    text: card.text,
+    ...(card.flavor ? { flavor: card.flavor } : {}),
+    imageUrl: card.imageUrl,
+  };
+
+  return {
+    id: card.publicCode,
+    setCode: card.setCode,
+    collectorNumber: card.collectorNumber != null ? String(card.collectorNumber) : null,
+    name: en.name,
+    text: en.text,
+    cost: card.cost,
+    power: card.might,
+    toughness: null,
+    type: normalizeType(card.types[0], card.superTypes[0]),
+    supertype: normalizeSupertype(
+      card.superTypes.find((s) => s === "champion" || s === "signature" || s === "token") ??
+        card.superTypes[0],
+    ),
+    orientation: card.orientation,
+    subtypes: card.tags,
+    domains: normalizeDomains(card.domains),
+    rarity: normalizeRarity(card.rarity),
+    imageUrl: card.imageUrl,
+    artist: null,
+    localization: { en },
+    source: "official-riot",
+    printings: [
+      {
+        id: card.id,
+        treatment,
+        rarity: card.rarity || "common",
+        collectorNumber: card.collectorNumber != null ? String(card.collectorNumber) : null,
+        imageUrl: card.imageUrl,
+        isBase: treatment === "base",
+      },
+    ],
+  };
 }
 
 // ════════════════════════════════════════════════════════════════════

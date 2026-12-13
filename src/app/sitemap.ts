@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/constants";
+import { OFFICIAL_SET_INFO } from "@/lib/riot/sets";
 import { createPublicClient } from "@/lib/supabase/public";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { isTournamentIndexable } from "@/lib/seo/tournaments";
@@ -13,6 +14,7 @@ const STATIC_PATHS = [
   "/contact",
   "/tiers",
   "/cards",
+  "/cards/official",
   "/decks",
   "/sim/deck",
   "/sim/cut-calculator",
@@ -89,5 +91,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }),
     ),
     ...(await dynamicEntries(base)),
+    // 공식 카드 원문 세트 페이지 — 공식 API 세트 목록(static 정보)으로 주소를 만든다.
+    ...OFFICIAL_SET_INFO.flatMap((s) =>
+      pair(base, `/cards/official/${s.code.toLowerCase()}`, { changeFrequency: "weekly" as const }),
+    ),
   ];
 }

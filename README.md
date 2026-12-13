@@ -166,3 +166,26 @@ posts.deck_id (nullable)     → decks.id ('덱 분석' 카테고리)
 - 글쓰기/거래 등록 페이지는 서버에서 `getUser()` 로 1차 가드 후, 최종 방어선은 RLS.
 - 사용자 입력 길이 제한은 스키마 `CHECK` 제약으로 강제.
 - Storage 업로드는 `trade-images/{uid}/...` 처럼 본인 폴더 경로만 허용.
+
+---
+
+## 5. 라이엇 공식 콘텐츠 API 연동 (`riftbound-content-v1`)
+
+승인된 프로덕션 앱 **Rift-Reports**(App ID `878496`)의 공식 콘텐츠 API를 붙여, 카드 원문·세트 정보를
+라이엇 원본에서 직접 받는다. **한국어 카드 DB(`/cards`)는 종전대로 playriftbound ko-kr 갤러리**를 쓰고,
+공식 API는 영문 원문 화면과 공개 JSON에 쓴다(베타라 `locale=en`만 200). 두 데이터는 섞지 않는다.
+
+| 경로 | 역할 |
+|---|---|
+| `/cards/official` · `/en/cards/official` | 세트 6종 요약(버전·갱신시각·장수·국내 발매 여부) |
+| `/cards/official/[set]` · `/en/cards/official/[set]` | 세트별 카드 원문(종류별 묶음, ISR 6h) |
+| `/api/riot/content` | `?set=UNL` 카드 목록, `?card=UNL-149a/219` 단건 (없으면 503/404) |
+
+- **환경변수**: `RIOT_API_KEY`(서버 전용, 필수) · `RIOT_CONTENT_LOCALE`(기본 `en`) · `RIOT_CONTENT_BASE`(기본 `https://americas.api.riotgames.com`)
+- **스냅샷**: `npm run sync:riot` → `data/riot-content.json`. 라이브 호출이 실패하거나(빌드·프리뷰 배포) 키가 없으면 이 파일로 폴백한다.
+  갱신 시 카드 이미지 URL은 playriftbound 공식 갤러리(cmsassets.rgpub.io)에서 `publicCode`로 맞춘다
+  — 라이엇 API의 `media.url`은 기준 호스트가 문서화되어 있지 않다(RiotGames/developer-relations#1093).
+- **정책**: 국내 미발매 세트(UNL·VEN·RAD)는 화면·API에서 "국내 미발매 · 영문 프리뷰"로 표기하고 한국어 DB와 분리한다.
+- **검증**: `npm run typecheck` · `npm run test:riot` (스냅샷 + 라이브 200 확인, `BASE_URL=...` 주면 API 라우트까지)
+- **코드**: `src/lib/riot/normalize.ts`(순수 정규화) · `src/lib/riot/content.ts`(서버 fetch·폴백) ·
+  `src/lib/services/cardService.ts`의 `OfficialRiotCardService`(`NEXT_PUBLIC_DATA_SOURCE=official-riot`용)
