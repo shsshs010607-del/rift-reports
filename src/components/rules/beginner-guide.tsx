@@ -267,7 +267,7 @@ export function BeginnerGuide({ exampleCard = null, lang = "ko" }: { exampleCard
         id="resources"
         no="05"
         title={en ? S.resources : RESOURCES_SECTION.title}
-        lead={en ? undefined : "룬을 지치면 에너지, 재활용하면 힘입니다."}
+        lead={en ? undefined : "룬을 탈진시키면 에너지, 재활용하면 힘입니다."}
       >
         <ResourceGuide card={exampleCard} lang={lang} />
       </Block>
