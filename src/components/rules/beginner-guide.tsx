@@ -1,21 +1,19 @@
 import Link from "next/link";
-import { Trophy, Package, Lightbulb, ShoppingCart, Flame, Droplet, Brain, Dumbbell, Shuffle, Shield } from "lucide-react";
+import { ArrowUpRight, Package, ShoppingCart, Flame, Droplet, Brain, Dumbbell, Shuffle, Shield, Info } from "lucide-react";
 import {
-  GAME_GOAL,
-  COMPONENTS,
-  SETUP_SECTION,
-  RESOURCES_SECTION,
   COMBAT_SECTION,
+  DOMAIN_TRAITS,
+  NEXT_STEPS,
+  RESOURCES_SECTION,
   SCORING_SECTION,
-  FIRST_GAME_TIPS,
+  SETUP_SECTION,
+  KEYWORD_NAMES,
   type GuideSection,
 } from "@/content/beginner-guide";
 import {
   COMBAT_SECTION_EN,
-  COMPONENTS_EN,
-  FIRST_GAME_TIPS_EN,
-  GAME_GOAL_EN,
   GUIDE_UI_EN,
+  NEXT_STEPS_EN,
   RESOURCES_SECTION_EN,
   SCORING_SECTION_EN,
   SETUP_SECTION_EN,
@@ -25,9 +23,10 @@ import { GLOSSARY } from "@/content/glossary";
 import { resolveCardText, type Card } from "@/lib/types/card";
 import { LocalizedCard } from "@/components/cards/localized-card";
 import { TurnPhases } from "./turn-phases";
+import { DeckRecipe } from "./deck-recipe";
+import { ScoreTrack } from "./score-track";
+import { CommonMistakes } from "./common-mistakes";
 import type { Lang } from "@/lib/i18n";
-
-const KEYWORDS = GLOSSARY.filter((t) => t.category === "키워드");
 
 /** 영역 문양 — 공식 룬 아이콘 대신 성향을 나타내는 대체 아이콘. */
 const DOMAIN_ICONS: Record<string, typeof Flame> = {
@@ -39,34 +38,59 @@ const DOMAIN_ICONS: Record<string, typeof Flame> = {
   order: Shield,
 };
 
-function StepList({ section }: { section: GuideSection }) {
+function Block({
+  id,
+  no,
+  title,
+  lead,
+  children,
+}: {
+  id: string;
+  no: string;
+  title: string;
+  lead?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="surface p-5">
-      {section.intro && <p className="mb-4 text-body-md text-ink-soft">{section.intro}</p>}
-      <div className="flex flex-col gap-4">
-        {section.steps.map((s) => (
-          <div key={s.title} className="border-l-2 border-primary/30 pl-4">
-            <h4 className="font-display text-title-md text-ink">{s.title}</h4>
-            <p className="mt-0.5 text-body-md text-ink-soft">{s.body}</p>
-            {s.tip && (
-              <p className="mt-1.5 flex gap-1.5 text-body-sm text-primary-strong">
-                <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                {s.tip}
-              </p>
-            )}
-          </div>
-        ))}
+    <section id={id} className="scroll-mt-[116px]">
+      <div className="mb-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <span className="font-display text-[11px] font-extrabold tracking-[0.14em] text-primary-strong">{no}</span>
+        <h3 className="font-display text-title-lg text-ink">{title}</h3>
+        {lead && <p className="w-full text-body-sm text-ink-soft md:ml-auto md:w-auto md:max-w-lg md:text-right">{lead}</p>}
       </div>
-    </div>
+      {children}
+    </section>
   );
 }
 
-function Block({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+/** 설명 목록 — 왼쪽 번호 + 제목 + 본문. 준비·자원·전투·점수가 같은 모양을 쓴다. */
+function StepList({ section }: { section: GuideSection }) {
   return (
-    <section id={id} className="scroll-mt-24">
-      <h3 className="mb-3 font-display text-headline-sm text-ink">{title}</h3>
-      {children}
-    </section>
+    <div className="overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest">
+      {section.intro && (
+        <p className="border-b border-outline-variant bg-surface-container-low px-4 py-2.5 text-body-sm text-ink-soft">
+          {section.intro}
+        </p>
+      )}
+      <ol className="divide-y divide-outline-variant">
+        {section.steps.map((s, i) => (
+          <li key={s.title} className="flex gap-3 px-4 py-3">
+            <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-[3px] bg-primary-fixed text-[10px] font-extrabold text-on-primary-fixed-variant">
+              {i + 1}
+            </span>
+            <div className="min-w-0">
+              <h4 className="text-body-md font-bold text-ink">{s.title}</h4>
+              <p className="mt-0.5 text-body-md leading-relaxed text-ink-soft">{s.body}</p>
+              {s.tip && (
+                <p className="mt-1.5 border-l-2 border-primary/30 pl-2 text-body-sm leading-relaxed text-primary-strong">
+                  {s.tip}
+                </p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -75,47 +99,47 @@ function BoardDiagram({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const U = GUIDE_UI_EN;
   const sub = "mt-0.5 block text-[10px] font-normal leading-tight text-ink-soft";
-  const slot = "rounded-lg border border-line/70 bg-card px-2 py-2 text-center text-label-sm font-bold text-ink";
-  const boardZones = en ? U.boardZones : BOARD_ZONES_KO;
-  const offBoardZones = en ? U.offBoardZones : OFF_BOARD_ZONES_KO;
+  const slot = "rounded-md border border-outline-variant bg-surface-container-low px-2 py-2 text-center text-label-sm font-bold text-ink";
+  const boardZones = en ? U.boardZones : BOARD_ZONES;
+  const offBoardZones = en ? U.offBoardZones : OFF_BOARD_ZONES;
 
   return (
-    <div className="surface p-5">
-      <p className="mb-3 text-body-sm text-ink-soft">
+    <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-4 sm:p-5">
+      <p className="text-body-sm leading-relaxed text-ink-soft">
         {en ? (
           U.diagramIntro
         ) : (
           <>
-            두 사람이 마주 앉고, <b className="text-ink">전장 구역</b>을 가운데에 함께 놓습니다. 그 위아래로 각자
-            자기 구역을 펼칩니다. (아래는 내 시점)
+            두 사람이 마주 앉아 <b className="text-ink">전장 구역</b>을 가운데에 함께 놓습니다. 그 위아래로 각자 자기 구역을
+            펼칩니다. 아래는 내 쪽에서 본 모습입니다.
           </>
         )}
       </p>
 
-      <div className="mx-auto max-w-md space-y-2">
-        <div className="rounded-lg border border-dashed border-line/70 bg-subcanvas/40 px-3 py-2 text-center text-label-sm text-ink-soft">
+      <div className="mx-auto mt-3 max-w-md space-y-1.5">
+        <div className="rounded-md border border-dashed border-outline-variant bg-surface-container-low px-3 py-2 text-center text-label-sm text-ink-soft">
           {en ? U.opponent : "상대 진영"}
-          <span className={sub}>{en ? U.opponentSub : "상대 전설 구역 · 챔피언 구역 · 기지 · 주/룬 덱 · 손 · 폐기장"}</span>
+          <span className={sub}>{en ? U.opponentSub : "상대 전설 · 챔피언 · 기지 · 덱 · 손 · 폐기장"}</span>
         </div>
 
-        <div className="rounded-xl border-2 border-primary/40 bg-primary/[0.06] p-2.5">
+        <div className="rounded-md border border-primary/40 bg-primary/[0.06] p-2.5">
           <p className="mb-2 text-center text-label-sm font-bold text-primary-strong">
-            {en ? U.battlefieldZone : "⚔ 전장 구역 · 양쪽 공유 (1v1 = 2개)"}
+            {en ? U.battlefieldZone : "전장 구역 · 양쪽 공유 (1대1은 2개)"}
           </p>
           <div className="grid grid-cols-2 gap-2">
             {(en ? U.battlefieldSlots : ["전장 A", "전장 B"]).map((b) => (
-              <div key={b} className="rounded-lg border border-primary/30 bg-card px-2 py-3 text-center">
+              <div key={b} className="rounded-md border border-primary/30 bg-surface-container-lowest px-2 py-3 text-center">
                 <span className="text-label-sm font-bold text-ink">{b}</span>
-                <span className={sub}>{en ? U.battlefieldSlotSub : "정복·전투 · 뒷면 표시 칸 1"}</span>
+                <span className={sub}>{en ? U.battlefieldSlotSub : "정복·전투 · 뒷면 카드 1장"}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="rounded-xl border-2 border-emerald/40 bg-emerald/[0.06] px-3 py-2.5 text-center">
-          <span className="text-label-sm font-bold text-emerald">{en ? U.myBase : "🟢 내 기지 (Base)"}</span>
+        <div className="rounded-md border border-emerald/40 bg-emerald/[0.06] px-3 py-2.5 text-center">
+          <span className="text-label-sm font-bold text-emerald">{en ? U.myBase : "내 기지"}</span>
           <span className={sub}>
-            {en ? U.myBaseSub : "유닛·도구 사용·대기 (안전, 전투 없음) · 룬 구성 — 전개한 룬 에너지·힘이 여기 모임"}
+            {en ? U.myBaseSub : "유닛·도구를 내려놓고 대기 · 전개한 룬의 에너지와 힘이 모이는 곳"}
           </span>
         </div>
 
@@ -130,30 +154,34 @@ function BoardDiagram({ lang }: { lang: Lang }) {
           </div>
           <div className={slot}>
             {en ? U.deckSlot : "덱 · 폐기장"}
-            <span className={sub}>{en ? U.deckSlotSub : "주/룬 덱 · 추방지 · 손"}</span>
+            <span className={sub}>{en ? U.deckSlotSub : "주 덱·룬 덱 · 손"}</span>
           </div>
         </div>
       </div>
 
-      <div className="mt-5 border-t border-line/60 pt-4">
-        <p className="mb-2 text-label-md font-bold text-ink">{en ? U.theBoard : "판 위 (The Board)"}</p>
-        <ul className="grid gap-1.5 sm:grid-cols-2">
-          {boardZones.map((z) => (
-            <li key={z.name} className="text-body-sm">
-              <span className="font-bold text-ink">{z.name}</span>
-              <span className="text-ink-soft"> — {z.desc}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="mb-2 mt-4 text-label-md font-bold text-ink">{en ? U.nonBoard : "판 밖 (Non-Board)"}</p>
-        <ul className="grid gap-1.5 sm:grid-cols-2">
-          {offBoardZones.map((z) => (
-            <li key={z.name} className="text-body-sm">
-              <span className="font-bold text-ink">{z.name}</span>
-              <span className="text-ink-soft"> — {z.desc}</span>
-            </li>
-          ))}
-        </ul>
+      <div className="mt-4 grid gap-4 border-t border-outline-variant pt-3 sm:grid-cols-2">
+        <div>
+          <p className="mb-1.5 text-label-md font-bold text-ink">{en ? U.theBoard : "판 위"}</p>
+          <ul className="flex flex-col gap-1">
+            {boardZones.map((z) => (
+              <li key={z.name} className="text-body-sm leading-relaxed">
+                <span className="font-bold text-ink">{z.name}</span>
+                <span className="text-ink-soft"> · {z.desc}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="mb-1.5 text-label-md font-bold text-ink">{en ? U.nonBoard : "판 밖"}</p>
+          <ul className="flex flex-col gap-1">
+            {offBoardZones.map((z) => (
+              <li key={z.name} className="text-body-sm leading-relaxed">
+                <span className="font-bold text-ink">{z.name}</span>
+                <span className="text-ink-soft"> · {z.desc}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   );
@@ -164,46 +192,28 @@ function ResourceGuide({ card, lang }: { card: Card | null; lang: Lang }) {
   const en = lang === "en";
   const section = en ? RESOURCES_SECTION_EN : RESOURCES_SECTION;
   return (
-    <div className="surface p-5">
-      <p className="mb-4 text-body-md text-ink-soft">{section.intro}</p>
-
-      <div className="grid gap-5 sm:grid-cols-[180px_1fr]">
-        {card && (
-          <div className="mx-auto w-full max-w-[180px]">
-            <LocalizedCard card={card} locale={lang} sizes="180px" />
-            <p className="mt-1.5 text-center text-label-sm text-ink-soft">
-              {en ? GUIDE_UI_EN.exampleCard : "예시"}: {resolveCardText(card, lang).name}
+    <div className="grid gap-3 lg:grid-cols-[200px_1fr]">
+      <div className="mx-auto w-full max-w-[200px] rounded-lg border border-outline-variant bg-surface-container-lowest p-4 lg:mx-0">
+        {card ? (
+          <>
+            <LocalizedCard card={card} locale={lang} sizes="200px" />
+            <p className="mt-2 text-center text-label-sm text-ink-soft">
+              {en ? GUIDE_UI_EN.exampleCard : "예시 카드"} · {resolveCardText(card, lang).name}
               {typeof card.cost === "number" && ` · ${en ? "cost" : "비용"} ${card.cost}`}
             </p>
+          </>
+        ) : (
+          <div className="grid h-full min-h-[160px] place-items-center text-center text-body-sm text-ink-soft">
+            {en ? "Card image" : "카드 이미지"}
           </div>
         )}
-
-        <div className="flex flex-col gap-4">
-          {section.steps.map((s) => (
-            <div key={s.title} className="border-l-2 border-primary/30 pl-4">
-              <h4 className="font-display text-title-md text-ink">{s.title}</h4>
-              <p className="mt-0.5 text-body-md text-ink-soft">{s.body}</p>
-              {s.tip && (
-                <p className="mt-1.5 flex gap-1.5 text-body-sm text-primary-strong">
-                  <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                  {s.tip}
-                </p>
-              )}
-            </div>
-          ))}
-        </div>
+        <p className="mt-2 border-t border-outline-variant pt-2 text-[11px] leading-relaxed text-ink-soft">
+          {en
+            ? "Top left = energy cost, the coloured symbol below it = power cost, bottom right = domain."
+            : "왼쪽 위 숫자가 에너지 비용, 그 아래 색 기호가 힘 비용, 오른쪽 아래가 영역입니다."}
+        </p>
       </div>
-
-      <p className="mt-4 rounded-xl bg-subcanvas/60 px-3.5 py-2.5 text-body-sm text-ink-soft">
-        {en ? (
-          GUIDE_UI_EN.costNote
-        ) : (
-          <>
-            카드 <b className="text-ink">왼쪽 위 숫자</b> = 에너지 비용, 그 <b className="text-ink">아래 색 기호</b> ={" "}
-            힘 비용, <b className="text-ink">오른쪽 아래</b> = 영역.
-          </>
-        )}
-      </p>
+      <StepList section={section} />
     </div>
   );
 }
@@ -211,81 +221,102 @@ function ResourceGuide({ card, lang }: { card: Card | null; lang: Lang }) {
 export function BeginnerGuide({ exampleCard = null, lang = "ko" }: { exampleCard?: Card | null; lang?: Lang }) {
   const en = lang === "en";
   const U = GUIDE_UI_EN;
-  const goal = en ? GAME_GOAL_EN : GAME_GOAL;
-  const components = en ? COMPONENTS_EN : COMPONENTS;
+  const S = U.sections;
   const setup = en ? SETUP_SECTION_EN : SETUP_SECTION;
-  const resources = en ? RESOURCES_SECTION_EN : RESOURCES_SECTION;
   const combat = en ? COMBAT_SECTION_EN : COMBAT_SECTION;
   const scoring = en ? SCORING_SECTION_EN : SCORING_SECTION;
-  const tips = en ? FIRST_GAME_TIPS_EN : FIRST_GAME_TIPS;
-  const S = U.sections;
+  const nextSteps = en ? NEXT_STEPS_EN : NEXT_STEPS;
+  const keywords = KEYWORD_NAMES.map((name) => GLOSSARY.find((t) => t.en === name && t.category === "키워드")).filter(
+    (t): t is (typeof GLOSSARY)[number] => Boolean(t),
+  );
 
   return (
-    <div className="flex flex-col gap-10">
-      <Block id="goal" title={en ? S.goal : "게임 목표"}>
-        <div className="surface flex items-start gap-4 p-5">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber/15 text-amber">
-            <Trophy className="h-5 w-5" />
-          </span>
-          <div>
-            <p className="font-display text-title-md text-ink">{goal.headline}</p>
-            <p className="mt-1 text-body-md text-ink-soft">{goal.detail}</p>
-          </div>
-        </div>
+    <div className="flex flex-col gap-9">
+      <Block
+        id="goal"
+        no="01"
+        title={en ? S.goal : "이기는 방법"}
+        lead={en ? undefined : "점수는 전장에서 나옵니다. 마지막 1점만 규칙이 다릅니다."}
+      >
+        <ScoreTrack lang={lang} />
       </Block>
 
-      <Block id="components" title={en ? S.components : "준비물"}>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {components.map((c) => (
-            <li key={c.name} className="surface flex gap-3 p-4">
-              <Package className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              <div>
-                <p className="text-title-md text-ink">{c.name}</p>
-                <p className="text-body-sm text-ink-soft">{c.desc}</p>
-              </div>
-            </li>
-          ))}
-          <li className="flex items-center justify-between gap-3 rounded-xl border-2 border-dashed border-primary/30 bg-primary/[0.04] p-4">
-            <div>
-              <p className="text-title-md font-bold text-primary-strong">{en ? U.buyCards : "카드 사러 가기"}</p>
-              <p className="text-body-sm text-ink-soft">
-                {en ? U.buyCardsSub : "리프트바운드 취급 카드샵 찾기"}
-              </p>
-            </div>
-            <Link
-              href={en ? "/en/shops" : "/shops"}
-              className="shrink-0 rounded-lg bg-primary px-4 py-2 text-label-md font-bold text-white transition hover:bg-primary-container"
-            >
-              <ShoppingCart className="mr-1 inline h-4 w-4" />
-              {en ? U.store : "매장"}
-            </Link>
-          </li>
-        </ul>
+      <Block
+        id="deck"
+        no="02"
+        title={en ? S.deck : "덱 구성"}
+        lead={en ? undefined : "전설 하나에서 시작해 56장을 채웁니다."}
+      >
+        <DeckRecipe lang={lang} />
       </Block>
 
-      <Block id="domains" title={en ? S.domains : "6개 영역"}>
-        <div className="grid gap-3 sm:grid-cols-2">
+      <Block id="setup" no="03" title={en ? S.setup : "게임 준비"}>
+        <StepList section={setup} />
+      </Block>
+
+      <Block
+        id="turn"
+        no="04"
+        title={en ? S.turn : "턴 순서"}
+        lead={en ? undefined : "매 턴 각성부터 종료까지 같은 순서로 흐릅니다."}
+      >
+        <TurnPhases lang={lang} />
+      </Block>
+
+      <Block
+        id="resources"
+        no="05"
+        title={en ? S.resources : RESOURCES_SECTION.title}
+        lead={en ? undefined : "룬을 지치면 에너지, 재활용하면 힘입니다."}
+      >
+        <ResourceGuide card={exampleCard} lang={lang} />
+      </Block>
+
+      <Block id="combat" no="06" title={en ? S.combat : COMBAT_SECTION.title}>
+        <StepList section={combat} />
+      </Block>
+
+      <Block
+        id="scoring"
+        no="07"
+        title={en ? S.scoring : SCORING_SECTION.title}
+        lead={en ? undefined : "한 전장에서 한 턴에 1점. 정복과 점거의 차이만 잡으면 됩니다."}
+      >
+        <StepList section={scoring} />
+      </Block>
+
+      <Block id="board" no="08" title={en ? S.board : "게임판 구역"}>
+        <BoardDiagram lang={lang} />
+      </Block>
+
+      <Block
+        id="domains"
+        no="09"
+        title={en ? S.domains : "여섯 영역"}
+        lead={en ? undefined : "전설의 영역이 덱 색깔과 플레이 방식까지 정합니다."}
+      >
+        <div className="grid gap-2 sm:grid-cols-2">
           {CARD_DOMAINS.map((d) => {
             const DomainIcon = DOMAIN_ICONS[d.slug] ?? Flame;
             return (
-              <div key={d.slug} className="surface flex gap-3 overflow-hidden p-0">
-                <span className="w-1.5 shrink-0" style={{ backgroundColor: d.color }} />
-                <div className="flex gap-3 py-3.5 pr-4">
-                  <span
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white"
-                    style={{ backgroundColor: d.color }}
-                  >
-                    <DomainIcon className="h-5 w-5" />
-                  </span>
-                  <div>
-                    <p className="text-title-md text-ink">
-                      {en ? d.en : d.label}{" "}
-                      <span className="text-body-sm text-ink-soft">· {en ? d.short : d.en}</span>
-                    </p>
-                    <p className="mt-0.5 text-body-sm text-ink-soft">
-                      {en ? U.domainTraits[d.slug] : DOMAIN_TRAITS_KO[d.slug]}
-                    </p>
-                  </div>
+              <div
+                key={d.slug}
+                className="flex items-center gap-3 overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest py-3 pl-3 pr-4"
+              >
+                <span
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-white"
+                  style={{ backgroundColor: d.color }}
+                >
+                  <DomainIcon className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-body-md font-bold text-ink">
+                    {en ? d.en : d.label}
+                    <span className="ml-1.5 text-[11px] font-semibold text-ink-soft">{en ? d.short : d.en}</span>
+                  </p>
+                  <p className="text-body-sm leading-relaxed text-ink-soft">
+                    {en ? U.domainTraits[d.slug] : DOMAIN_TRAITS[d.slug]}
+                  </p>
                 </div>
               </div>
             );
@@ -293,136 +324,114 @@ export function BeginnerGuide({ exampleCard = null, lang = "ko" }: { exampleCard
         </div>
       </Block>
 
-      <Block id="zones" title={en ? S.zones : "게임판 구역 — 카드를 어디에 놓나"}>
-        <BoardDiagram lang={lang} />
-      </Block>
-
-      <Block id="setup" title={en ? S.setup : "게임 준비 — 한눈에"}>
-        <ol className="surface flex flex-col gap-0 divide-y divide-line/50 p-0">
-          {setup.steps.map((s, i) => (
-            <li key={s.title} className="flex gap-3 p-3.5">
-              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary text-label-sm font-bold text-white">
-                {i + 1}
-              </span>
-              <div>
-                <p className="text-body-md font-bold text-ink">{s.title.replace(/^\d+\.\s*/, "")}</p>
-                <p className="text-body-sm text-ink-soft">{s.body}</p>
-                {s.tip && (
-                  <p className="mt-0.5 flex gap-1 text-body-sm text-primary-strong">
-                    <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                    {s.tip}
-                  </p>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
-      </Block>
-
-      <Block id="turn" title={en ? S.turn : "턴 순서"}>
-        <TurnPhases lang={lang} />
-      </Block>
-
-      <Block id="resources" title={resources.title}>
-        <ResourceGuide card={exampleCard} lang={lang} />
-      </Block>
-
-      <Block id="combat" title={combat.title}>
-        <StepList section={combat} />
-      </Block>
-
-      <Block id="scoring" title={scoring.title}>
-        <StepList section={scoring} />
-      </Block>
-
-      <Block id="keywords" title={en ? S.keywords : "자주 보는 키워드"}>
+      <Block id="keywords" no="10" title={en ? S.keywords : "자주 보는 키워드"}>
         <ul className="grid gap-2 sm:grid-cols-2">
-          {KEYWORDS.map((k) => (
-            <li key={k.en} className="surface p-3.5">
-              <p className="font-bold text-ink">
-                {en ? k.en : k.term}
-                {!en && <span className="ml-1.5 text-body-sm font-normal text-ink-soft">{k.en}</span>}
+          {keywords.map((k) => (
+            <li key={k.en} className="rounded-lg border border-outline-variant bg-surface-container-lowest p-3.5">
+              <p className="flex items-baseline gap-1.5">
+                <span className="text-body-md font-bold text-ink">{en ? k.en : k.term}</span>
+                {!en && <span className="text-[11px] font-semibold text-ink-soft">{k.en}</span>}
               </p>
-              <p className="mt-0.5 text-body-sm text-ink-soft">{en ? k.definitionEn : k.definition}</p>
+              <p className="mt-0.5 text-body-sm leading-relaxed text-ink-soft">{en ? k.definitionEn : k.definition}</p>
             </li>
           ))}
         </ul>
         <Link
           href={en ? "/en/glossary" : "/glossary"}
-          className="mt-3 inline-flex items-center gap-1.5 text-label-md font-bold text-primary-strong hover:underline"
+          className="mt-2.5 inline-flex items-center gap-1 text-label-md font-bold text-primary-strong hover:underline"
         >
-          {en ? U.allGlossary : "전체 용어 사전 보기 →"}
+          {en ? "Open the full glossary" : "전체 용어 사전 보기"}
+          <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
       </Block>
 
-      <Block id="tips" title={en ? S.tips : "첫 게임 팁"}>
-        <ul className="surface flex flex-col gap-2 p-5">
-          {tips.map((t) => (
-            <li key={t} className="flex gap-2 text-body-md text-ink-soft">
-              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-              {t}
-            </li>
-          ))}
-        </ul>
+      <Block
+        id="mistakes"
+        no="11"
+        title={en ? S.mistakes : "자주 하는 실수"}
+        lead={en ? undefined : "첫 게임에서 다들 한 번씩 걸리는 것들입니다."}
+      >
+        <CommonMistakes lang={lang} />
       </Block>
+
+      <Block
+        id="next"
+        no="12"
+        title={en ? S.next : "다음에 할 것"}
+        lead={en ? undefined : "여기까지 읽었으면, 이제 덱을 하나 잡고 돌려 보세요."}
+      >
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {nextSteps.map((s) => (
+            <Link
+              key={s.href}
+              href={en ? `/en${s.href}` : s.href}
+              className="group flex flex-col justify-between gap-2 rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-3 transition hover:border-primary/40 hover:bg-surface-container-low"
+            >
+              <span className="flex items-start justify-between gap-2">
+                <span className="text-body-md font-bold text-ink">{s.label}</span>
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-soft transition group-hover:text-primary" />
+              </span>
+              <span className="text-body-sm leading-relaxed text-ink-soft">{s.desc}</span>
+            </Link>
+          ))}
+        </div>
+      </Block>
+
+      <p className="flex gap-1.5 border-t border-outline-variant pt-4 text-[11px] leading-relaxed text-ink-soft">
+        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        {en
+          ? "Based on the Riftbound Core Rules (revised 2026-10-09) and Tournament Rules (2026-10-09). For an exact ruling, follow the latest official rules."
+          : "Riftbound Core Rules 2026-10-09 개정과 Tournament Rules 2026-10-09을 기준으로 정리했습니다. 정확한 판정은 최신 공식 룰을 따르세요."}
+      </p>
     </div>
   );
 }
 
 /** 판 위(The Board) 구역 — 한국어 원문 */
-const BOARD_ZONES_KO: { name: string; desc: string }[] = [
+const BOARD_ZONES: { name: string; desc: string }[] = [
   {
-    name: "기지 (Base)",
-    desc: "내 유닛·도구를 사용해 대기시키는 안전 구역. 전투가 없고, 상대는 여기 아무것도 둘 수 없다. 전개한 룬(룬 구성)도 여기 모인다.",
+    name: "기지",
+    desc: "유닛과 도구를 내려놓고 대기하는 안전 구역. 전투가 없고 상대는 여기에 아무것도 둘 수 없습니다. 전개한 룬도 이쪽에 모입니다.",
   },
   {
-    name: "전장 구역 (Battlefield Zone)",
-    desc: "양쪽 플레이어가 공유하는 중앙. 여기 놓인 전장을 정복·점거해 점수를 얻는다. 1v1은 전장 2개(각자 덱의 전장 3장 중 1장씩 제공).",
+    name: "전장 구역",
+    desc: "양쪽이 함께 쓰는 가운데 자리. 여기 놓인 전장을 정복하거나 점거해서 점수를 냅니다. 1대1은 전장 2개입니다.",
   },
   {
-    name: "전장 (Battlefield)",
-    desc: "각각이 하나의 '위치'. 유닛을 기지↔전장으로 이동시켜 통제를 다툰다.",
+    name: "전장",
+    desc: "하나의 위치. 유닛을 기지와 전장 사이로 옮기며 통제를 다툽니다.",
   },
   {
-    name: "뒷면 표시 구역",
-    desc: "각 전장에 딸린 숨김 칸. 그 전장을 통제하는 쪽만 카드 1장을 뒷면으로 숨길 수 있고, 통제를 잃으면 사라진다.",
+    name: "뒷면 카드 자리",
+    desc: "전장마다 딸린 숨김 칸. 그 전장을 통제하는 쪽만 카드 1장을 뒷면으로 둘 수 있고, 통제를 잃으면 사라집니다.",
   },
   {
     name: "전설 구역",
-    desc: "챔피언 전설을 놓는 자리. 게임 내내 고정 — 이동·제거되지 않는다.",
+    desc: "챔피언 전설이 놓이는 자리. 게임 내내 움직이지 않습니다.",
   },
 ];
 
 /** 판 밖(Non-Board) 구역 — 한국어 원문 */
-const OFF_BOARD_ZONES_KO: { name: string; desc: string }[] = [
-  { name: "챔피언 구역", desc: "선발 챔피언이 시작하는 자리. 여기서 일반 카드처럼 사용한다." },
-  { name: "주 덱 / 룬 덱", desc: "따로 셔플해 각자 자리에 뒷면으로 놓는다. 카드는 주 덱, 자원(룬)은 룬 덱에서." },
-  { name: "손 (Hand)", desc: "뽑은 카드가 들어오는 곳. 나만 본다(비공개)." },
-  { name: "폐기장", desc: "처치·버림·사용된 카드가 가는 곳. 플레이어별로 따로 둔다." },
-  { name: "추방지 (Banishment)", desc: "추방 효과로 게임에서 빠진 카드. 폐기장보다 되돌리기 어렵다." },
-  { name: "체인 (Chain)", desc: "사용한 카드·스킬이 해결을 기다리며 쌓이는 곳. 나중 것부터 해결." },
+const OFF_BOARD_ZONES: { name: string; desc: string }[] = [
+  { name: "챔피언 구역", desc: "선발 챔피언이 시작하는 자리. 여기서 일반 카드처럼 사용합니다." },
+  { name: "주 덱 / 룬 덱", desc: "따로 섞어 각자 자리에 뒷면으로 둡니다. 카드는 주 덱, 룬은 룬 덱에서 나옵니다." },
+  { name: "손", desc: "뽑은 카드가 들어오는 곳. 나만 봅니다." },
+  { name: "폐기장", desc: "처치되거나 버려지거나 쓴 카드가 가는 곳. 플레이어마다 따로 둡니다." },
+  { name: "추방지", desc: "추방 효과로 게임에서 빠진 카드. 폐기장보다 되돌리기 어렵습니다." },
+  { name: "체인", desc: "쓴 카드와 능력이 해결을 기다리며 쌓이는 곳. 나중에 쌓인 것부터 해결합니다." },
 ];
 
-/** 6개 영역의 플레이 성향 — 한국어 원문 */
-const DOMAIN_TRAITS_KO: Record<string, string> = {
-  fury: "공격적·즉발. 빠른 유닛, 직접 피해, 위력 폭발. 짧게 끝내는 어그로.",
-  calm: "성장·자원. 에너지 가속, 큰 유닛, 회복. 판을 키우는 장기전.",
-  mind: "정보·카드 이득. 뽑기, 통찰/예측, 반응. 상대를 읽는 컨트롤.",
-  body: "전투·거점. 이동, 정복, 방패. 전장을 몸으로 밀어붙이는 압박.",
-  chaos: "변칙·확률. 무작위 효과, 자기 희생, 판을 흔드는 고위험 고수익.",
-  order: "규율·군단. 토큰 생성, 광역 버프, 진형. 수로 밀어붙이는 물량.",
-};
-
 export const GUIDE_TOC = [
-  { id: "goal", label: "게임 목표", labelEn: "Goal" },
-  { id: "components", label: "준비물", labelEn: "What you need" },
-  { id: "domains", label: "6개 영역", labelEn: "Domains" },
-  { id: "zones", label: "게임판 구역", labelEn: "Board zones" },
-  { id: "setup", label: "게임 준비", labelEn: "Setup" },
+  { id: "goal", label: "이기는 방법", labelEn: "How you win" },
+  { id: "deck", label: "덱 구성", labelEn: "Deck building" },
+  { id: "setup", label: "게임 준비", labelEn: "Setting up" },
   { id: "turn", label: "턴 순서", labelEn: "Turn order" },
   { id: "resources", label: "자원", labelEn: "Resources" },
   { id: "combat", label: "이동·전투", labelEn: "Combat" },
   { id: "scoring", label: "점수", labelEn: "Scoring" },
-  { id: "keywords", label: "자주 보는 키워드", labelEn: "Keywords" },
-  { id: "tips", label: "첫 게임 팁", labelEn: "Tips" },
+  { id: "board", label: "게임판", labelEn: "Board" },
+  { id: "domains", label: "영역", labelEn: "Domains" },
+  { id: "keywords", label: "키워드", labelEn: "Keywords" },
+  { id: "mistakes", label: "실수", labelEn: "Mistakes" },
+  { id: "next", label: "다음 단계", labelEn: "Next" },
 ];
