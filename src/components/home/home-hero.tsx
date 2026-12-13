@@ -132,8 +132,8 @@ export async function HomeHero({ lang }: { lang: Lang }) {
         <p className="mt-2 max-w-[520px] break-keep text-[12.5px] leading-[19px] text-slate-300 sm:text-[13.5px] sm:leading-[21px]">
           {pick(
             lang,
-            "카드 DB · 티어리스트 · 덱 시뮬레이터 · 시세를 한곳에. 2탄 한국 메타로 매일 갱신합니다.",
-            "Card DB, set 2 tier list, deck builder and prices — updated daily for the Korean Spiritforged meta.",
+            "카드 DB · 티어리스트 · 덱 시뮬레이터 · 시세를 한곳에. 2탄 메타로 매일 갱신합니다.",
+            "Card DB, set 2 tier list, deck builder and prices, updated daily with the Spiritforged meta.",
           )}
         </p>
 
