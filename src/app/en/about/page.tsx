@@ -177,8 +177,8 @@ export default function EnAboutPage() {
 
       <p className="mt-10 border-t border-line/70 pt-6 text-body-sm text-ink-soft">
         Contact:{" "}
-        <a href="mailto:shsshs010607@gmail.com" className="text-primary-strong underline">
-          shsshs010607@gmail.com
+        <a href="mailto:contact@riba.gg" className="text-primary-strong underline">
+          contact@riba.gg
         </a>
         {" · "}
         <a
