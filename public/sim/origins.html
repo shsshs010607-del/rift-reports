@@ -379,6 +379,107 @@
     .fcard{width:100px;height:139px;}
     .fcard.land{width:150px;height:107px;}
   }
+  /* ---------- 2026-12-14 편의성: 세트 전환 · 오늘 기록 · 하단 퀵 독 · 구매 ---------- */
+  .set-switch{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:var(--surface);border:1px solid var(--line-soft);}
+  .set-switch a{
+    font-family:var(--font-mono);font-size:11.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap;
+    color:var(--text-dim);text-decoration:none;padding:7px 13px;border-radius:999px;transition:color .15s ease,background .15s ease;
+  }
+  .set-switch a.active{color:#1a0507;background:linear-gradient(180deg,var(--gold-bright),var(--gold));}
+  .set-switch a:not(.active):hover{color:var(--text);}
+
+  .today-strip{
+    width:100%;max-width:640px;display:none;gap:7px;flex-wrap:wrap;justify-content:center;align-items:center;
+    margin:-2px 0 20px;font-family:var(--font-mono);font-size:10.5px;color:var(--text-faint);
+  }
+  .today-strip.on{display:flex;}
+  .today-strip span{padding:5px 11px;border-radius:999px;background:var(--surface);border:1px solid var(--line-soft);line-height:1.5;}
+  .today-strip b{color:var(--text-dim);font-weight:700;font-variant-numeric:tabular-nums;}
+  .today-strip b.up{color:var(--c-uncommon);}
+  .today-strip b.down{color:var(--red);}
+  .today-strip b.card{color:var(--gold-bright);}
+
+  .quickdock{
+    position:fixed;left:0;right:0;bottom:0;z-index:70;display:none;
+    padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(10,11,16,0),rgba(10,11,16,.95) 42%);
+  }
+  .quickdock.on{display:block;}
+  .qd-in{max-width:620px;margin:0 auto;display:flex;gap:8px;align-items:stretch;}
+  .qd-info{
+    flex:none;display:flex;flex-direction:column;justify-content:center;padding:0 3px;white-space:nowrap;
+    font-family:var(--font-mono);font-size:10px;line-height:1.35;color:var(--text-faint);letter-spacing:.02em;
+  }
+  .qd-info b{color:var(--gold);font-size:11.5px;font-weight:700;}
+  .qd-btn{
+    appearance:none;cursor:pointer;border-radius:13px;padding:13px 12px;white-space:nowrap;
+    font-family:var(--font-body);font-weight:800;font-size:14.5px;letter-spacing:-.01em;border:1px solid transparent;
+  }
+  .qd-btn.main{flex:1;color:#1a0507;background:linear-gradient(180deg,var(--gold-bright),var(--gold));box-shadow:0 12px 26px -14px rgba(232,184,75,.9);}
+  .qd-btn.sub{flex:0 0 auto;color:var(--gold-bright);background:rgba(232,184,75,.12);border-color:var(--gold-dim);font-weight:700;font-size:12.5px;padding:13px 13px;}
+  .qd-btn:active{transform:translateY(1px);}
+  body.docked .wrap{padding-bottom:116px;}
+
+  /* 팩 안 최고가 카드 */
+  .fcard{position:relative;}
+  .fcard.is-best .fface-front{box-shadow:0 0 0 2px var(--gold),0 0 28px -2px rgba(232,184,75,.8);}
+  .fcard .badge-best{
+    position:absolute;left:50%;top:-9px;transform:translateX(-50%);z-index:8;
+    font-family:var(--font-body);font-weight:900;font-size:9.5px;letter-spacing:-.01em;white-space:nowrap;
+    color:#1a0507;background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+    border-radius:999px;padding:3px 8px;box-shadow:0 6px 14px -6px rgba(232,184,75,.9);
+  }
+
+  /* 팩 한 장 마무리 */
+  .packdone{width:100%;max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:10px;align-items:center;}
+  .pd-best{
+    display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:center;text-align:center;
+    padding:9px 16px;border-radius:13px;border:1px solid var(--gold-dim);
+    background:linear-gradient(90deg,rgba(232,184,75,.14),rgba(232,184,75,.03));
+  }
+  .pd-best .k{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);}
+  .pd-best b{font-size:13px;color:#fff;font-weight:800;}
+  .pd-best em{font-style:normal;font-family:var(--font-mono);font-size:11.5px;color:var(--gold-bright);font-variant-numeric:tabular-nums;}
+  .pd-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+  .pd-btns .open-btn{font-size:16px;padding:12px 26px;margin-bottom:0;}
+
+  /* 결과 화면 액션 + 구매 */
+  .res-actions{width:100%;max-width:640px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 auto 16px;}
+  .res-actions .open-btn{font-size:16px;padding:13px 24px;margin-bottom:0;flex:1 1 190px;}
+  .res-actions .openall-btn{flex:0 0 auto;padding:13px 20px;}
+  .buyrow{width:100%;max-width:640px;margin:0 auto 16px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;}
+  .buy-btn{
+    display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+    font-weight:800;font-size:13.5px;color:#1a0507;border-radius:12px;padding:11px 20px;
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold));box-shadow:0 14px 30px -14px rgba(232,184,75,.9);
+    transition:transform .15s ease;
+  }
+  .buy-btn:hover{transform:translateY(-1px);}
+  .buy-btn em{font-style:normal;font-family:var(--font-mono);font-size:11px;font-weight:700;opacity:.7;}
+  .buy-note{margin:0;font-size:10px;line-height:1.5;color:var(--text-faint);max-width:420px;}
+  .buy-mini{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--gold-bright);text-decoration:none;border-bottom:1px dashed var(--gold-dim);padding-bottom:1px;}
+
+  /* 모아보기 히트 카드의 최고가 표시 */
+  .hl-card{position:relative;}
+  .hl-card .hl-best{
+    position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:3;
+    font-family:var(--font-body);font-weight:900;font-size:9px;color:#1a0507;white-space:nowrap;
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold));border-radius:999px;padding:2px 7px;
+  }
+
+  @media (max-width:640px){
+    .qd-info{font-size:9.5px;}
+    .qd-btn{font-size:14px;}
+    .pd-best .k{display:none;}
+    .res-actions .open-btn{flex:1 1 100%;}
+    /* 14장/5장을 4열로 — 폰에서 스크롤을 줄인다. */
+    .packrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;justify-items:center;perspective:none;}
+    .fcard,.fcard.land{width:100%;height:auto;aspect-ratio:744/1039;}
+    .fcard.land{aspect-ratio:2079/1488;}
+  }
+  @media (max-width:360px){
+    .packrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+  }
   @media (prefers-reduced-motion: reduce){
     *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.2s !important;}
   }
@@ -394,11 +495,16 @@
       <a href="/" class="riba-link" title="RIBA.GG 홈으로">RIBA.GG</a>
       <div class="brand"><b>RIFTBOUND</b> · ORIGINS 언박싱</div>
     </div>
-    <a href="/sim/spiritforged" class="crosslink">2탄 <b>스피릿포지드</b> 언박싱은 이쪽 →</a>
+    <nav class="set-switch" aria-label="세트 전환">
+      <a href="/sim/origins" class="active" aria-current="page">1탄 오리진</a>
+      <a href="/sim/spiritforged">2탄 스피릿포지드</a>
+    </nav>
   </div>
 
   <h1 class="title">오리진 <span class="em">언박싱</span> 시뮬레이터</h1>
   <p class="sub">실제 오리진(OGN) 카드 데이터로 팩·박스·카톤을 까봅니다. <b>돈이나 인벤토리는 없고, 그냥 까는 재미</b>만 있습니다.</p>
+
+  <div class="today-strip" id="todayStrip" aria-live="polite"></div>
 
 
   <div class="rarity-guide" id="rarityGuide" style="display:none;">
@@ -429,6 +535,14 @@
     <button class="open-btn" id="openBtn" disabled>카드 불러오는 중…</button>
     <button class="openall-btn" id="openOneNowBtn" style="display:none;">한 팩 바로 까기</button>
     <button class="openall-btn" id="openAllBtn" style="display:none;">전체 바로 까기</button>
+  </div>
+
+  <div class="quickdock" id="quickDock" aria-live="polite">
+    <div class="qd-in">
+      <div class="qd-info" id="qdInfo"></div>
+      <button class="qd-btn sub" id="qdSub" type="button" style="display:none;"></button>
+      <button class="qd-btn main" id="qdMain" type="button"></button>
+    </div>
   </div>
 
   <div class="again-row" id="againRow" style="display:none;">
@@ -613,6 +727,151 @@
   var againRow = document.getElementById('againRow');
   var againBtn = document.getElementById('againBtn');
   var viewAllBtn = document.getElementById('viewAllBtn');
+  var quickDock = document.getElementById('quickDock');
+  var qdInfo = document.getElementById('qdInfo');
+  var qdMain = document.getElementById('qdMain');
+  var qdSub = document.getElementById('qdSub');
+  var todayStrip = document.getElementById('todayStrip');
+
+  /** 개봉·결과 화면이 바뀌면 그 자리로 스크롤 — 위쪽 안내에 가려 팩이 안 보이는 일을 막는다. */
+  function scrollToStage(){
+    if(!stage) return;
+    var y = stage.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+    try{ window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }
+    catch(e){ window.scrollTo(0, Math.max(0, y)); }
+  }
+
+  /* ================= 하단 퀵 독 — 모바일 엄지 동선 ================= */
+  var dockMainFn = null, dockSubFn = null;
+  function showDock(infoHtml, mainLabel, mainFn, subLabel, subFn){
+    if(!quickDock) return;
+    dockMainFn = mainFn || null;
+    dockSubFn = subFn || null;
+    qdInfo.innerHTML = infoHtml || '';
+    qdMain.textContent = mainLabel || '';
+    qdMain.style.display = mainLabel ? '' : 'none';
+    qdSub.textContent = subLabel || '';
+    qdSub.style.display = subLabel ? '' : 'none';
+    quickDock.classList.add('on');
+    document.body.classList.add('docked');
+  }
+  function hideDock(){
+    if(!quickDock) return;
+    quickDock.classList.remove('on');
+    document.body.classList.remove('docked');
+    dockMainFn = null;
+    dockSubFn = null;
+  }
+  if(qdMain) qdMain.addEventListener('click', function(){ if(dockMainFn) dockMainFn(); });
+  if(qdSub) qdSub.addEventListener('click', function(){ if(dockSubFn) dockSubFn(); });
+
+  /* ================= 오늘의 기록 (localStorage) ================= */
+  var STATS_KEY = 'riba:sim:ogn:stats:v1';
+  function todayStamp(){
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  function blankStats(){
+    return { date: todayStamp(), runs: 0, profit: 0, best: null, allBest: null };
+  }
+  function loadStats(){
+    try{
+      var raw = window.localStorage.getItem(STATS_KEY);
+      if(!raw) return null;
+      var st = JSON.parse(raw);
+      if(!st || typeof st !== 'object') return null;
+      if(st.date !== todayStamp()) return { date: todayStamp(), runs: 0, profit: 0, best: null, allBest: st.allBest || null };
+      return st;
+    }catch(e){ return null; }
+  }
+  function saveStats(st){
+    try{ window.localStorage.setItem(STATS_KEY, JSON.stringify(st)); }catch(e){}
+  }
+  function recordRun(cards, purchase){
+    var st = loadStats() || blankStats();
+    var total = 0, top = null, topPrice = -1;
+    cards.forEach(function(c){
+      var p = cardPrice(c);
+      if(p == null) p = 0;
+      total += p;
+      if(p > topPrice){ topPrice = p; top = c; }
+    });
+    st.runs = (st.runs || 0) + 1;
+    st.profit = (st.profit || 0) + (total - purchase);
+    if(top){
+      var rec = { name: top.name, price: topPrice, rarity: displayRarity(top) };
+      if(!st.best || topPrice > st.best.price) st.best = rec;
+      if(!st.allBest || topPrice > st.allBest.price) st.allBest = rec;
+    }
+    saveStats(st);
+    return st;
+  }
+  function todayStripHtml(st){
+    if(!st) return '';
+    var parts = [];
+    if(st.best){
+      parts.push('<span>오늘 최고 <b class="card">' + st.best.name + '</b> <b>' + formatWon(st.best.price) + '</b></span>');
+    } else {
+      parts.push('<span>오늘 기록 <b>기록 없음</b></span>');
+    }
+    var cls = st.profit > 0 ? 'up' : st.profit < 0 ? 'down' : '';
+    parts.push('<span>오늘 손익 <b class="' + cls + '">' + formatWonSigned(st.profit) + '</b> · ' + (st.runs || 0) + '회</span>');
+    if(st.allBest && (st.allBest.price || 0) > ((st.best && st.best.price) || 0)){
+      parts.push('<span>내 최고 기록 <b class="card">' + st.allBest.name + '</b> <b>' + formatWon(st.allBest.price) + '</b></span>');
+    }
+    return parts.join('');
+  }
+  function renderTodayStrip(st){
+    if(!todayStrip) return;
+    var html = todayStripHtml(st);
+    if(!html){ todayStrip.classList.remove('on'); todayStrip.innerHTML = ''; return; }
+    todayStrip.innerHTML = html;
+    todayStrip.classList.add('on');
+  }
+
+  /* ================= 팩 구매 (쿠팡 파트너스) ================= */
+  var COUPANG_URL = 'https://link.coupang.com/a/jjaMTxIqku';
+  var COUPANG_NOTE = '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.';
+  var CART_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
+  function buyRowHtml(mini){
+    if(mini){
+      return '<a class="buy-mini" href="' + COUPANG_URL + '" target="_blank" rel="noopener noreferrer sponsored">' +
+        '<span>실제 팩 구매하기</span><em>쿠팡 →</em></a>';
+    }
+    return '<div class="buyrow">' +
+      '<a class="buy-btn" href="' + COUPANG_URL + '" target="_blank" rel="noopener noreferrer sponsored">' +
+        CART_SVG + '<span>실제 팩 구매하기</span><em>쿠팡 →</em>' +
+      '</a>' +
+      '<p class="buy-note">' + COUPANG_NOTE + '</p>' +
+    '</div>';
+  }
+  /** 팩 안에서 가장 비싼 카드 — 금색 테두리 + '최고가' 배지. */
+  function markBestCard(els, cards){
+    var best = null, bestPrice = -1;
+    cards.forEach(function(c){
+      var p = cardPrice(c);
+      if(p != null && p > bestPrice){ bestPrice = p; best = c; }
+    });
+    if(!best) return null;
+    var el = els[cards.indexOf(best)];
+    if(!el) return best;
+    el.classList.add('is-best');
+    var chip = document.createElement('span');
+    chip.className = 'badge-best';
+    chip.textContent = '최고가';
+    el.appendChild(chip);
+    return best;
+  }
+  function bestInfoHtml(cards){
+    var best = null, bestPrice = -1;
+    cards.forEach(function(c){
+      var p = cardPrice(c);
+      if(p != null && p > bestPrice){ bestPrice = p; best = c; }
+    });
+    if(!best) return '';
+    return '<div class="pd-best"><span class="k">이 팩 최고 카드</span><b>' + best.name + '</b>' +
+      '<em>' + (RARITY_LABEL[displayRarity(best)] || '') + ' · ' + formatWon(bestPrice) + '</em></div>';
+  }
 
   var POOLS = null;
   var state = { product: '14', tier: 'pack' };
@@ -754,6 +1013,7 @@
     if(priceAsOf && payload.updatedAt) priceAsOf.textContent = payload.updatedAt;
     renderRarityGuide();
     updateOpenButtons();
+    renderTodayStrip(loadStats());
   }).catch(function(){
     openBtn.textContent = '카드 데이터를 불러오지 못했습니다';
   });
@@ -939,6 +1199,7 @@
       }
       onFlip(price);
     }
+    el._reveal = reveal;
     if(instant){
       el.classList.add('locked');
       reveal();
@@ -972,26 +1233,103 @@
     plWrap.classList.toggle('loss', pl < 0);
   }
 
-  function renderPack(cards, purchase){
-    playPackTear(function(){
-      stage.innerHTML = resultStatsHtml(purchase, 0) + '<div class="packrow" id="packRow"></div>';
+  /** 한 팩을 뜯고 카드 14장(또는 5장)을 깔아 보여준다. */
+  var lastRun = null;
+  function renderPack(cards, purchase, opts){
+    opts = opts || {};
+    var draw = function(){
+      stage.innerHTML = resultStatsHtml(purchase, 0) + '<div class="packrow" id="packRow"></div><div id="packDoneSlot"></div>';
       var row = document.getElementById('packRow');
       var totalAmt = document.getElementById('rsTotal');
       var plAmt = document.getElementById('rsPl');
       var plWrap = document.getElementById('rsPlWrap');
       var total = 0;
       var revealed = 0;
+      var els = [];
+      var doneShown = false;
+
       cards.forEach(function(card){
-        row.appendChild(buildFlipCard(card, function(price){
+        var el = buildFlipCard(card, function(price){
           revealed++;
           if(price != null){
             total += price;
             bumpStats(totalAmt, plAmt, plWrap, total, purchase);
           }
-          if(revealed === cards.length) showShare(cards, purchase, state.tier, state.product);
-        }));
+          if(revealed === cards.length) onDone();
+        }, false);
+        els.push(el);
+        row.appendChild(el);
       });
-    });
+
+      markBestCard(els, cards);
+      lastRun = { cards: cards, purchase: purchase, recorded: false };
+
+      function flipAll(){
+        els.forEach(function(el, i){
+          setTimeout(function(){ el._reveal(); }, Math.min(i * 38, 380));
+        });
+      }
+
+      function onDone(){
+        if(doneShown) return;
+        doneShown = true;
+        var st = recordRun(cards, purchase);
+        lastRun.recorded = true;
+        renderTodayStrip(st);
+        renderDone();
+        dockDone();
+        showShare(cards, purchase, state.tier, state.product);
+        share && share.mount(document.getElementById('shareSlot'));
+      }
+
+      function viewThisResult(){
+        if(lastRun) renderBulk(lastRun.cards, lastRun.purchase, { recorded: lastRun.recorded });
+      }
+
+      function renderDone(){
+        var slot = document.getElementById('packDoneSlot');
+        if(!slot) return;
+        slot.innerHTML =
+          '<div class="packdone">' +
+            bestInfoHtml(cards) +
+            '<div class="pd-btns">' +
+              '<button class="open-btn" id="pdMain" type="button">바로 1팩 더 까기</button>' +
+              '<button class="openall-btn" id="pdSub" type="button">결과 전체 보기</button>' +
+            '</div>' +
+            buyRowHtml(true) +
+            '<div id="shareSlot" style="width:100%;"></div>' +
+          '</div>';
+        document.getElementById('pdMain').addEventListener('click', openQuickPack);
+        document.getElementById('pdSub').addEventListener('click', viewThisResult);
+      }
+
+      function dockDone(){
+        showDock(
+          PRODUCT_LABEL[state.product] || '',
+          '바로 1팩 더 까기', openQuickPack,
+          '결과 전체 보기', viewThisResult
+        );
+      }
+
+      if(opts.instant){
+        els.forEach(function(el, i){
+          setTimeout(function(){ el._reveal(); }, 30 + i * 28);
+        });
+      } else {
+        showDock(PRODUCT_LABEL[state.product] || '', '한 번에 다 뒤집기', flipAll, '결과 바로 보기', viewThisResult);
+      }
+      scrollToStage();
+    };
+    /* 연속 개봉은 뜯는 연출을 건너뛰어 1초를 아낀다. */
+    if(opts.instant) draw(); else playPackTear(draw);
+  }
+
+  /** 1탭으로 한 팩 더 — 뜯고 바로 뒤집어 결과까지. */
+  function openQuickPack(){
+    if(!POOLS) return;
+    hideShare();
+    afterOpen(false);
+    renderPack(openPack(state.product), packPrice(state.product), { instant: true });
   }
 
   /** 박스/카톤을 "한 팩씩 까기"로 볼 때, 현재 세션의 팩 하나를 보여준다. */
@@ -1005,40 +1343,87 @@
         '<div class="pack-progress">팩 <b>' + (session.index + 1) + '</b> / ' + session.packs.length +
         ' · 남은 <b>' + remaining + '</b>팩</div>' +
         '<div class="packrow" id="packRow"></div>' +
-        '<div class="next-pack-row" id="nextPackRow"></div>';
+        '<div id="packDoneSlot"></div>';
       var row = document.getElementById('packRow');
       var totalAmt = document.getElementById('rsTotal');
       var plAmt = document.getElementById('rsPl');
       var plWrap = document.getElementById('rsPlWrap');
-      var nextPackRow = document.getElementById('nextPackRow');
       var flipped = 0;
       var isLast = session.index + 1 >= session.packs.length;
+      var els = [];
 
       pack.forEach(function(card){
-        row.appendChild(buildFlipCard(card, function(price){
+        var el = buildFlipCard(card, function(price){
           flipped++;
           if(price != null){
             session.total += price;
             bumpStats(totalAmt, plAmt, plWrap, session.total, session.purchase);
           }
-          if(flipped === pack.length){
-            nextPackRow.innerHTML =
-              '<button class="open-btn" id="nextPackBtn">' +
-              (isLast ? '결과 모아보기' : '다음 팩 열기 (' + (session.index + 2) + '/' + session.packs.length + ')') +
-              '</button>';
-            document.getElementById('nextPackBtn').addEventListener('click', function(){
-              if(isLast){
-                finishToAll();
-              } else {
-                session.index++;
-                renderSessionPack();
-              }
-            });
-          }
-        }, session.instant));
+          if(flipped === pack.length) onDone();
+        }, session.instant);
+        els.push(el);
+        row.appendChild(el);
       });
 
+      markBestCard(els, pack);
+
+      function flipAll(){
+        els.forEach(function(el, i){
+          setTimeout(function(){ el._reveal(); }, Math.min(i * 38, 380));
+        });
+      }
+
+      function goNext(){
+        if(isLast){
+          finishToAll();
+        } else {
+          session.index++;
+          renderSessionPack();
+        }
+      }
+
+      function dockDone(){
+        showDock(
+          '팩 <b>' + (session.index + 1) + '</b> / ' + session.packs.length,
+          isLast ? '결과 모아보기' : '다음 팩 (' + (session.index + 2) + '/' + session.packs.length + ')',
+          goNext,
+          '결과 모아보기', finishToAll
+        );
+      }
+
+      function onDone(){
+        var slot = document.getElementById('packDoneSlot');
+        if(slot){
+          slot.innerHTML =
+            '<div class="packdone">' +
+              bestInfoHtml(pack) +
+              '<div class="pd-btns">' +
+                '<button class="open-btn" id="pdMain" type="button">' +
+                  (isLast ? '결과 모아보기' : '다음 팩 (' + (session.index + 2) + '/' + session.packs.length + ')') +
+                '</button>' +
+                '<button class="openall-btn" id="pdSub" type="button">결과 모아보기</button>' +
+              '</div>' +
+            '</div>';
+          document.getElementById('pdMain').addEventListener('click', goNext);
+          document.getElementById('pdSub').addEventListener('click', finishToAll);
+        }
+        dockDone();
+      }
+
       viewAllBtn.style.display = '';
+
+      if(session.instant){
+        els.forEach(function(el, i){
+          setTimeout(function(){ el._reveal(); }, 40 + i * 60);
+        });
+      } else {
+        showDock(
+          '팩 <b>' + (session.index + 1) + '</b> / ' + session.packs.length,
+          '한 번에 다 뒤집기', flipAll,
+          '결과 모아보기', finishToAll
+        );
+      }
+      scrollToStage();
     }
 
     // 팩 뜯기 인트로는 박스/카톤 세션의 첫 팩에서만 — 매 팩마다 반복하면 늘어짐.
@@ -1114,7 +1499,9 @@
     if(share) share.hide();
   }
 
-  function renderBulk(cards, purchase){
+  function renderBulk(cards, purchase, opts){
+    opts = opts || {};
+    hideDock();
     var counts = {};
     var total = 0;
     cards.forEach(function(c){
@@ -1143,11 +1530,17 @@
 
     var hlHtml = '';
     if(highlights.length){
+      var topPrice = -1;
+      highlights.forEach(function(c){ var p = cardPrice(c); if(p != null && p > topPrice) topPrice = p; });
+      var marked = false;
       hlHtml = '<div class="highlights"><h2>★ 하이라이트 (' + highlights.length + '장) ★</h2><div class="hl-grid">' +
         highlights.map(function(c, i){
           var v = cardVisual(c);
           var price = cardPrice(c);
+          var isTop = !marked && price != null && price === topPrice;
+          if(isTop) marked = true;
           return '<div class="hl-card' + (c.hanbok?' hanbok':'') + (c.orientation === 'landscape' ? ' land' : '') + '" style="--r-color:' + v.color + ';--r-glow:' + v.glow + ';animation-delay:' + Math.min(i*15,600) + 'ms">' +
+            (isTop ? '<span class="hl-best">최고가</span>' : '') +
             (c.hanbok ? '<div class="hl-ribbon">한정</div>' : '') +
             '<img src="' + sized(c.img, 220) + '" alt="' + c.name + '">' +
             '<div class="hl-name">' + c.name + (price != null ? '<span class="hl-price">' + formatWon(price) + '</span>' : '') + '</div>' +
@@ -1168,9 +1561,29 @@
       }).join('') +
     '</div></div>';
 
-    stage.innerHTML = resultStatsHtml(purchase, total) + '<div class="summary">' + summaryHtml + '</div>' + hlHtml + bulkHtml;
+    if(!opts.recorded) renderTodayStrip(recordRun(cards, purchase));
+
+    var againLabel = state.tier === 'box' ? '박스 다시 까기' : state.tier === 'carton' ? '카톤 다시 까기' : '팩 다시 까기';
+    stage.innerHTML =
+      resultStatsHtml(purchase, total) +
+      '<div class="res-actions">' +
+        '<button class="open-btn" id="raAgain" type="button">바로 1팩 더 까기</button>' +
+        '<button class="openall-btn" id="raTier" type="button">' + againLabel + '</button>' +
+      '</div>' +
+      '<div id="shareSlot" style="width:100%;"></div>' +
+      buyRowHtml(false) +
+      '<div class="today-strip on" style="max-width:640px;margin:0 auto 18px;display:flex;">' + todayStripHtml(loadStats()) + '</div>' +
+      '<div class="summary">' + summaryHtml + '</div>' +
+      hlHtml + bulkHtml;
     againRow.style.display = 'flex';
+    document.getElementById('raAgain').addEventListener('click', openQuickPack);
+    document.getElementById('raTier').addEventListener('click', function(){
+      if(state.tier === 'pack') openQuickPack();
+      else doOpenAllAtOnce();
+    });
     showShare(cards, purchase, state.tier, state.product);
+    share && share.mount(document.getElementById('shareSlot'));
+    scrollToStage();
   }
 
   function generateCards(packCount){
@@ -1228,6 +1641,7 @@
   function resetStage(){
     session = null;
     hideShare();
+    hideDock();
     stage.innerHTML = '<div class="empty-hint">위에서 종류를 고르고 버튼을 눌러 까보세요.</div>';
     openRow.style.display = 'flex';
     againRow.style.display = 'none';

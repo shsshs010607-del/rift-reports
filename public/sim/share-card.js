@@ -317,6 +317,22 @@
     }
   }
 
+  function canvasBlob(canvas) {
+    return new Promise(function (resolve) {
+      if (canvas.toBlob) {
+        canvas.toBlob(function (b) { resolve(b || null); }, "image/png");
+      } else {
+        try {
+            var dataUrl = canvas.toDataURL("image/png");
+            var bin = atob(dataUrl.split(",")[1]);
+            var arr = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            resolve(new Blob([arr], { type: "image/png" }));
+        } catch (e) { resolve(null); }
+      }
+    });
+  }
+
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       return navigator.clipboard.writeText(text);
@@ -364,6 +380,8 @@
     ".riba-share{width:100%;max-width:640px;margin:26px auto 0;padding:16px;",
     "border:1px solid rgba(255,255,255,.12);border-radius:8px;background:#101827;",
     "font-family:" + FONT + ";text-align:left;}",
+    ".riba-share.inline{margin:10px auto 0;padding:13px;}",
+    ".riba-share.inline .riba-share-head{margin-bottom:9px;}",
     ".riba-share[hidden]{display:none;}",
     ".riba-share-head{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;}",
     ".riba-share-head b{font-size:13.5px;font-weight:700;color:#dfe6f2;letter-spacing:.2px;}",
@@ -373,6 +391,8 @@
     "padding:12px 16px;border-radius:6px;border:1px solid rgba(255,255,255,.16);background:#172033;",
     "color:#e8eef8;font:700 13.5px/1 " + FONT + ";cursor:pointer;transition:background .15s,border-color .15s;}",
     ".riba-share-btn:hover{background:#1d2942;border-color:rgba(255,255,255,.28);}",
+    ".riba-share-btn.primary{background:#c9d6ef;color:#0e1526;border-color:transparent;}",
+    ".riba-share-btn.primary:hover{background:#dbe5f7;}",
     ".riba-share-btn:active{transform:translateY(1px);}",
     ".riba-share-btn svg{flex:none;opacity:.9;}",
     ".riba-share-toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);",
@@ -393,6 +413,7 @@
 
   var ICON_IMG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>';
   var ICON_LINK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a2 2 0 0 0-2 2v9"/></svg>';
+  var ICON_SHARE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
 
   /* ── 컨트롤러 ─────────────────────────────────────── */
   function create(opts) {
@@ -405,21 +426,66 @@
     var bar = document.createElement("div");
     bar.className = "riba-share";
     bar.hidden = true;
+    var canNativeShare = typeof navigator.share === 'function';
     bar.innerHTML =
       '<div class="riba-share-head"><b>' + tr("결과 공유") + '</b>' +
-      '<span>' + tr("까본 결과를 이미지로 저장하거나 링크로 보내 보세요") + '</span></div>' +
+      '<span>' + tr("카톡·인스타로 바로 보내거나, 이미지로 저장하세요") + '</span></div>' +
       '<div class="riba-share-btns">' +
-        '<button type="button" class="riba-share-btn" data-act="img">' + ICON_IMG + '<span>' + tr("결과 이미지 저장") + '</span></button>' +
+        (canNativeShare
+          ? '<button type="button" class="riba-share-btn primary" data-act="share">' + ICON_SHARE + '<span>' + tr("결과 공유하기") + '</span></button>'
+          : '') +
+        '<button type="button" class="riba-share-btn" data-act="img">' + ICON_IMG + '<span>' + tr("이미지 저장") + '</span></button>' +
         '<button type="button" class="riba-share-btn" data-act="link">' + ICON_LINK + '<span>' + tr("링크 복사") + '</span></button>' +
       '</div>';
 
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(bar, anchor);
     else document.body.appendChild(bar);
 
+    function shareText(d) {
+      var best = (d.hits || [])[0];
+      var line = best ? tr(best.name) + (best.price != null ? " " + won(best.price) : "") : "";
+      return [d.title, d.sub, line].filter(Boolean).join(" · ") + "\n" + d.url;
+    }
+
+    /** 결과를 이미지로 만들어 OS 공유 시트(카톡·인스타 등)로 넘긴다. 안 되는 브라우저는 링크/텍스트만. */
+    function nativeShare(btn) {
+      if (busy) return;
+      var label = btn ? btn.querySelector("span") : null;
+      var before = label ? label.textContent : "";
+      if (label) label.textContent = tr("공유 창 여는 중…");
+      busy = true;
+      loadFonts().then(function () {
+        return canvasBlob(drawCard(data));
+      }).then(function (blob) {
+        var name = (data.fileBase || "riba-gg-pull") + ".png";
+        var payload = { title: data.title, text: shareText(data), url: data.url };
+        if (blob) {
+          try {
+            var file = new File([blob], name, { type: "image/png" });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) payload.files = [file];
+          } catch (e) { /* File 생성 불가 → 텍스트만 */ }
+        }
+        return navigator.share(payload);
+      }).then(function () {
+        toast(tr("공유 창을 열었어요"));
+      }).catch(function (err) {
+        if (err && (err.name === "AbortError" || err.name === "NotAllowedError")) return;
+        toast(tr("공유가 안 되면 이미지 저장이나 링크 복사를 써 주세요"));
+      }).then(function () {
+        busy = false;
+        if (label) label.textContent = before;
+      });
+    }
+
     bar.addEventListener("click", function (e) {
       var btn = e.target.closest ? e.target.closest("[data-act]") : null;
       if (!btn || !data) return;
       var act = btn.getAttribute("data-act");
+
+      if (act === "share") {
+        nativeShare(btn);
+        return;
+      }
 
       if (act === "img") {
         if (busy) return;
@@ -457,6 +523,12 @@
       hide: function () {
         bar.hidden = true;
         data = null;
+      },
+      /** 결과 화면의 특정 칸(버튼 바로 옆/아래)으로 공유 바를 옮겨 붙인다. */
+      mount: function (target) {
+        if (!target || !bar.parentNode) return;
+        bar.classList.add("inline");
+        if (bar.parentNode !== target) target.appendChild(bar);
       }
     };
   }
