@@ -2,7 +2,7 @@ export const SITE = {
   name: "리바지지",
   nameEn: "RIBA.GG",
   description:
-    "리프트바운드(Riftbound) TCG 정보 허브 — 덱 티어리스트 · 카드 DB · 덱 시뮬레이터 · 시세 · 매장 대회",
+    "리프트바운드(Riftbound) TCG 정보 허브. 라이엇 공식 콘텐츠 API로 카드 원문을 받아오고, 덱 티어리스트, 카드 DB, 덱 시뮬레이터, 시세, 매장 대회 일정을 정리합니다.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://riba.gg",
   /** 리바지지 공식 디스코드 서버 초대 링크 (영구) */
   discord: "https://discord.gg/r6tAwdynQK" as string,
