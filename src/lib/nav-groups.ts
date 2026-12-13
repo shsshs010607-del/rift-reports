@@ -54,6 +54,7 @@ export const MORE_NAV: readonly NavGroup[] = [
     labelEn: "Tools",
     items: [
       { href: "/sim/cut-calculator", label: "스위스 컷 계산기", labelEn: "Swiss cut calculator", desc: "컷 확률 · OMW", descEn: "Cut odds & OMW" },
+      { href: "/cards/official", label: "공식 카드 원문", labelEn: "Official card index", desc: "라이엇 API · 미발매 세트", descEn: "Riot API · unreleased sets" },
       { href: "/collection", label: "내 컬렉션", labelEn: "My collection", desc: "보유 카드 관리", descEn: "Manage your cards" },
       { href: "/cards/proxy", label: "프록시 출력", labelEn: "Proxy print", desc: "덱 프록시 인쇄", descEn: "Print deck proxies" },
     ],
