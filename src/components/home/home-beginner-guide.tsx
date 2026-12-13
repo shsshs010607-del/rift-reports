@@ -16,6 +16,9 @@ export function HomeBeginnerGuide({ lang }: { lang: Lang }) {
           </p>
           <h2 className="truncate text-[13px] font-bold text-on-surface">
             {pick(lang, "초보자 가이드", "Beginner guide")}
+            <span className="ml-1.5 text-[11px] font-medium text-on-surface-variant">
+              {pick(lang, "덱 56장 · 8점 승리", "56-card deck · 8 points")}
+            </span>
           </h2>
         </div>
       </div>
