@@ -13,8 +13,8 @@ const CHANNELS = [
   {
     icon: Instagram,
     name: "인스타그램",
-    handle: "@riba.gg",
-    note: "카드 일러스트 & 신규 소식",
+    handle: SITE.instagramHandle,
+    note: "1팩 운빨 챌린지 · 메타 1분 요약",
     href: SITE.instagram,
   },
 ];
