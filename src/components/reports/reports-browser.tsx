@@ -129,7 +129,7 @@ export function ReportsBrowser({ reports }: { reports: ReportCard[] }) {
                   alt=""
                   fill
                   sizes="(max-width:640px) 100vw, 240px"
-                  className="object-cover"
+                  className="object-cover object-left"
                 />
               </div>
             )}
