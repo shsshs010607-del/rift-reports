@@ -6,6 +6,7 @@ import { fmtKstDate } from "@/lib/datetime";
 import { getPublicReport, getReports } from "@/lib/queries";
 import { ViewCounter } from "@/components/community/view-counter";
 import { PostBody } from "@/components/community/post-body";
+import { InstaFollowBar } from "@/components/layout/insta-follow-bar";
 import { pick, type Lang } from "@/lib/i18n";
 import { reportExcerpt, reportTag, reportTitle } from "@/lib/i18n/reports";
 
@@ -93,6 +94,11 @@ export async function ReportDetailView({ slug, lang }: { slug: string; lang: Lan
       {/* 본문 — 한 줄 40자 남짓, 문단·소제목·표·카드 이미지가 섞여도 리듬이 유지되게 */}
       <div className="mx-auto mt-9 max-w-[44rem]">
         <PostBody text={report.body} />
+      </div>
+
+      {/* 글을 다 읽은 자리 — 인스타그램 팔로우 한 줄 */}
+      <div className="mx-auto mt-8 max-w-[44rem]">
+        <InstaFollowBar lang={lang} />
       </div>
 
       {/* 이전·다음 글 */}

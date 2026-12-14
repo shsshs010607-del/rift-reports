@@ -6,6 +6,7 @@ import { HomeLatestReports } from "@/components/home/home-latest-reports";
 import { HomePriceMini } from "@/components/home/home-price-mini";
 import { HomeEventsNews } from "@/components/home/home-events-news";
 import { MetaSnapshot } from "@/components/home/meta-snapshot";
+import { InstaFollowBar } from "@/components/layout/insta-follow-bar";
 import { pick, type Lang } from "@/lib/i18n";
 
 // 홈은 히어로 → 추천 메타 → 최신 리포트·시세 → 대회·소식 순서로 한눈에 읽힌다.
@@ -42,6 +43,9 @@ export function HomeView({ lang }: { lang: Lang }) {
       <Suspense fallback={<HeroFallback />}>
         <HomeHero lang={lang} />
       </Suspense>
+
+      {/* 공식 인스타그램 — 히어로 바로 아래 얇은 한 줄 */}
+      <InstaFollowBar lang={lang} />
 
       <Suspense fallback={<PanelFallback className="h-72" />}>
         <MetaSnapshot lang={lang} />
