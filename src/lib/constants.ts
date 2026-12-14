@@ -9,7 +9,10 @@ export const SITE = {
   /** 디스코드 신고/제보 게시판 (오역·버그·문의). 개발자 대상 신고는 전부 여기로. */
   discordReport: "https://discord.gg/r6tAwdynQK" as string,
   youtube: "#" as string,
-  instagram: "#" as string,
+  /** 리바지지 공식 인스타그램 (2026-12-13 개설, 크리에이터 프로필) */
+  instagram: "https://www.instagram.com/ribagg.kr/" as string,
+  /** 인스타 계정 아이디 — 화면 표기용 */
+  instagramHandle: "@ribagg.kr" as string,
   /** 리바지지 공식 X(트위터). 확정 전 "#". */
   x: "#" as string,
   naverCafe: "https://cafe.naver.com/riftboundmarketplace" as string,

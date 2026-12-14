@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Instagram } from "lucide-react";
 import { SITE } from "@/lib/constants";
 import { LogoMark } from "@/components/ui/logo";
 import { AdSenseUnit } from "@/components/ads/adsense-unit";
@@ -80,6 +81,16 @@ export function Footer() {
             <Link href={L("/terms")} className="transition-colors hover:text-on-surface">
               {en ? "Terms" : "이용약관"}
             </Link>
+            <a
+              href={SITE.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 transition-colors hover:text-on-surface"
+              aria-label={en ? "RIBA.GG on Instagram" : "리바지지 인스타그램"}
+            >
+              <Instagram className="h-3.5 w-3.5" />
+              {en ? "Instagram" : "인스타그램"} {SITE.instagramHandle}
+            </a>
             <a
               href={`mailto:${AD_EMAIL}?subject=${encodeURIComponent(
                 en ? "riba.gg partnership inquiry" : "riba.gg 광고·제휴 문의",

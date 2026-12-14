@@ -276,6 +276,8 @@
     "공유가 안 되면 이미지 저장이나 링크 복사를 써 주세요": "If sharing fails, use Save image or Copy link",
     "실제 팩 구매하기": "Buy real packs",
     "쿠팡 →": "Coupang →",
+    "1팩 운빨 챌린지 · 메타 1분 요약": "Pack pulls · 1-minute meta recaps",
+    "팔로우 →": "Follow →",
     "리프트바운드 부스터 구매하러 가기": "Buy Riftbound boosters",
     "스피릿포지드 부스터 구매하러 가기": "Buy Spiritforged boosters",
     "오리진 부스터 구매하러 가기": "Buy Origins boosters",
