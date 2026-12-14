@@ -67,12 +67,13 @@ export function PostBody({ text }: { text: string }) {
       continue;
     }
 
-    // 제목 — 소제목은 큰 글씨 + 위 여백 + 얇은 구분선으로 위계를 준다.
+    // 제목 — ## 소제목은 큰 글씨 + 위 여백 + 얇은 구분선으로 위계를 준다.
     // 발행 규칙상 번호는 붙이지 않고, 과한 강조 대신 위계만 준다.
+    // 문서 구조상 글 제목이 h1 이므로 #·## 는 h2, ### 는 h3 로 둔다(건너뛰는 레벨 방지).
     const h = line.match(/^(#{1,3})\s+(.*)$/);
     if (h) {
       const lvl = h[1].length;
-      if (lvl === 1) {
+      if (lvl <= 2) {
         blocks.push(
           <h2
             key={key++}
@@ -81,20 +82,14 @@ export function PostBody({ text }: { text: string }) {
             {inline(h[2])}
           </h2>,
         );
-      } else if (lvl === 2) {
+      } else {
         blocks.push(
           <h3
             key={key++}
-            className="mt-12 border-t border-line/70 pt-8 font-display text-headline-sm font-bold leading-[1.45] tracking-[-0.01em] text-ink first:mt-0 first:border-t-0 first:pt-0"
+            className="mt-9 border-t border-line/70 pt-6 font-display text-body-lg font-bold leading-[1.5] text-ink first:mt-0 first:border-t-0 first:pt-0"
           >
             {inline(h[2])}
           </h3>,
-        );
-      } else {
-        blocks.push(
-          <h4 key={key++} className="mt-7 text-body-lg font-bold text-ink">
-            {inline(h[2])}
-          </h4>,
         );
       }
       i++;
