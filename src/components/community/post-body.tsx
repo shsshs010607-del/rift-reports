@@ -1,11 +1,15 @@
 import { Fragment } from "react";
 import { DeckShowcase } from "@/components/community/deck-showcase";
-import { CardInline } from "@/components/community/card-inline";
+import { CardInline, CardStrip } from "@/components/community/card-inline";
 
 /**
  * 의존성 없는 마크다운-라이트 렌더러.
  * 지원: # ## ### 제목 · > 인용 · ``` 코드블록 · ```deck 덱 미리보기 · - / 1. 목록
  *       · **굵게** · [텍스트](url) · ![대체텍스트](url) 첨부 이미지 · [[카드명]] 카드 이미지 · 빈 줄 문단
+ *
+ * 카드·이미지는 한 줄에 두 개 이상 놓으면 가로 그리드로 깔린다(카드 3~4장 쇼케이스용).
+ *   [[강압 흥정]] [[어림없다]] [[일단 한 대 맞아]]
+ *   ![전장 사진](/img/a.jpg) ![전장 사진](/img/b.jpg)
  */
 export function PostBody({ text }: { text: string }) {
   const lines = text
@@ -22,10 +26,14 @@ export function PostBody({ text }: { text: string }) {
     blocks.push(
       <Tag
         key={key++}
-        className={`my-2 ${ordered ? "list-decimal" : "list-disc"} space-y-1 pl-5 text-body-md leading-relaxed text-ink-soft`}
+        className={`mt-4 space-y-1.5 pl-5 text-body-lg leading-[1.75] text-ink first:mt-0 ${
+          ordered ? "list-decimal" : "list-disc"
+        } marker:text-ink-soft/70`}
       >
         {items.map((it, n) => (
-          <li key={n}>{inline(it)}</li>
+          <li key={n} className="pl-0.5">
+            {inline(it)}
+          </li>
         ))}
       </Tag>,
     );
@@ -51,7 +59,7 @@ export function PostBody({ text }: { text: string }) {
       blocks.push(
         <pre
           key={key++}
-          className="my-3 overflow-x-auto rounded-xl border border-line/70 bg-subcanvas/60 p-3.5 text-[13px] leading-relaxed text-ink"
+          className="mt-5 overflow-x-auto rounded-md border border-line bg-subcanvas/60 p-3.5 text-[13px] leading-relaxed text-ink"
         >
           <code>{buf.join("\n")}</code>
         </pre>,
@@ -59,7 +67,7 @@ export function PostBody({ text }: { text: string }) {
       continue;
     }
 
-    // 제목 — ## 소제목은 본문과 확실히 구분되게(큰 글씨 + 위 여백 + 얇은 구분선).
+    // 제목 — 소제목은 큰 글씨 + 위 여백 + 얇은 구분선으로 위계를 준다.
     // 발행 규칙상 번호는 붙이지 않고, 과한 강조 대신 위계만 준다.
     const h = line.match(/^(#{1,3})\s+(.*)$/);
     if (h) {
@@ -68,7 +76,7 @@ export function PostBody({ text }: { text: string }) {
         blocks.push(
           <h2
             key={key++}
-            className="mb-3 mt-8 font-display text-title-lg font-bold leading-snug text-ink first:mt-0"
+            className="mt-12 border-t border-line/70 pt-8 font-display text-headline-sm font-bold leading-[1.45] tracking-[-0.01em] text-ink first:mt-0 first:border-t-0 first:pt-0"
           >
             {inline(h[2])}
           </h2>,
@@ -77,14 +85,14 @@ export function PostBody({ text }: { text: string }) {
         blocks.push(
           <h3
             key={key++}
-            className="mb-2 mt-8 border-t border-line/70 pt-6 font-display text-title-md font-bold leading-snug text-ink first:mt-0 first:border-t-0 first:pt-0"
+            className="mt-12 border-t border-line/70 pt-8 font-display text-headline-sm font-bold leading-[1.45] tracking-[-0.01em] text-ink first:mt-0 first:border-t-0 first:pt-0"
           >
             {inline(h[2])}
           </h3>,
         );
       } else {
         blocks.push(
-          <h4 key={key++} className="mb-1.5 mt-5 text-body-lg font-bold text-ink">
+          <h4 key={key++} className="mt-7 text-body-lg font-bold text-ink">
             {inline(h[2])}
           </h4>,
         );
@@ -103,7 +111,7 @@ export function PostBody({ text }: { text: string }) {
       blocks.push(
         <blockquote
           key={key++}
-          className="my-3 border-l-4 border-primary/40 bg-primary/[0.04] px-3.5 py-2 text-body-md leading-relaxed text-ink-soft"
+          className="mt-5 border-l-2 border-primary/50 bg-subcanvas/40 px-4 py-3 text-body-lg leading-[1.75] text-ink-soft [&>p+p]:mt-2"
         >
           {buf.map((b, n) => (
             <p key={n}>{inline(b)}</p>
@@ -133,12 +141,12 @@ export function PostBody({ text }: { text: string }) {
 
     // 구분선
     if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) {
-      blocks.push(<hr key={key++} className="my-5 border-line/60" />);
+      blocks.push(<hr key={key++} className="mt-10 border-line/60" />);
       i++;
       continue;
     }
 
-    // 표 — | a | b | \n | --- | --- | \n | ... |
+    // 표 — | a | b | \n | --- | ---: | \n | ... |  (구분선의 콜론으로 열 정렬)
     if (
       /^\s*\|.*\|\s*$/.test(line) &&
       i + 1 < lines.length &&
@@ -147,25 +155,39 @@ export function PostBody({ text }: { text: string }) {
       const cells = (row: string) =>
         row.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
       const head = cells(line);
+      const aligns = cells(lines[i + 1]).map((sep) => {
+        const left = sep.startsWith(":");
+        const right = sep.endsWith(":");
+        if (left && right) return "center" as const;
+        if (right) return "right" as const;
+        return "left" as const;
+      });
       i += 2;
       const rows: string[][] = [];
       while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) {
         rows.push(cells(lines[i]));
         i++;
       }
-      const headEmpty = head.every((h) => h === "");
+      const headEmpty = head.every((cell) => cell === "");
+      const alignClass = (n: number) =>
+        aligns[n] === "right"
+          ? "text-right tabular-nums"
+          : aligns[n] === "center"
+            ? "text-center"
+            : "text-left";
+
       blocks.push(
-        <div key={key++} className="my-3 overflow-x-auto">
-          <table className="w-full border-collapse text-body-md">
+        <div key={key++} className="-mx-4 mt-6 overflow-x-auto border-y border-line sm:mx-0 sm:rounded-md sm:border">
+          <table className="w-full min-w-[420px] border-collapse text-[13.5px] leading-[1.6]">
             {!headEmpty && (
               <thead>
-                <tr>
-                  {head.map((h, n) => (
+                <tr className="bg-subcanvas/60">
+                  {head.map((cell, n) => (
                     <th
                       key={n}
-                      className="border-b-2 border-line bg-subcanvas/50 px-3 py-1.5 text-left font-bold text-ink"
+                      className={`border-b border-line px-3 py-2 font-bold text-ink ${alignClass(n)}`}
                     >
-                      {inline(h)}
+                      {inline(cell)}
                     </th>
                   ))}
                 </tr>
@@ -173,11 +195,13 @@ export function PostBody({ text }: { text: string }) {
             )}
             <tbody>
               {rows.map((r, rn) => (
-                <tr key={rn} className="border-b border-line/40">
+                <tr key={rn} className="border-b border-line/50 last:border-b-0 odd:bg-transparent even:bg-subcanvas/25">
                   {r.map((cell, cn) => (
                     <td
                       key={cn}
-                      className={cn === 0 ? "px-3 py-1.5 font-semibold text-ink" : "px-3 py-1.5 text-ink-soft"}
+                      className={`px-3 py-2 align-top ${alignClass(cn)} ${
+                        cn === 0 ? "font-semibold text-ink" : "text-ink-soft"
+                      }`}
                     >
                       {inline(cell)}
                     </td>
@@ -188,6 +212,80 @@ export function PostBody({ text }: { text: string }) {
           </table>
         </div>,
       );
+      continue;
+    }
+
+    // 카드·이미지만 있는 줄 — 한 장이면 크게, 두 장 이상이면 가로 그리드
+    if (isMediaLine(line)) {
+      const tokens = line.trim().match(/\[\[[^\]]+\]\]|!\[[^\]]*\]\([^)]+\)/g) ?? [];
+      const cards: string[] = [];
+      const images: { src: string; alt: string }[] = [];
+      for (const t of tokens) {
+        const cardRef = t.match(/^\[\[([^\]]+)\]\]$/);
+        if (cardRef) {
+          cards.push(cardRef[1].trim());
+          continue;
+        }
+        const image = t.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+        if (image) {
+          const src = safeImage(image[2]);
+          if (src) images.push({ src, alt: image[1] });
+        }
+      }
+      if (cards.length === 1 && images.length === 0) {
+        blocks.push(
+          <div key={key++} className="mt-6 flex justify-start">
+            <div className="w-[164px] max-w-[45%]">
+              <CardInline name={cards[0]} />
+            </div>
+          </div>,
+        );
+        i++;
+        continue;
+      }
+      if (cards.length > 0) {
+        blocks.push(<CardStrip key={key++} names={cards} />);
+      }
+      if (images.length === 1) {
+        blocks.push(
+          <figure key={key++} className="mt-6">
+            {/* eslint-disable-next-line @next/next/no-img-element -- 외부/업로드 이미지 URL */}
+            <img
+              src={images[0].src}
+              alt={images[0].alt}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="block w-full rounded-md border border-line bg-subcanvas"
+            />
+            {images[0].alt && (
+              <figcaption className="mt-2 text-[12px] leading-[1.5] text-ink-soft">{images[0].alt}</figcaption>
+            )}
+          </figure>,
+        );
+      } else if (images.length > 1) {
+        blocks.push(
+          <div key={key++} className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {images.map((img, n) => (
+              <figure key={n} className="overflow-hidden rounded-md border border-line bg-subcanvas">
+                {/* eslint-disable-next-line @next/next/no-img-element -- 외부/업로드 이미지 URL */}
+                <img
+                  src={img.src}
+                  alt={img.alt}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="block aspect-[4/3] w-full object-cover"
+                />
+                {img.alt && (
+                  <figcaption className="border-t border-line/70 px-2 py-1.5 text-[11px] leading-[1.45] text-ink-soft">
+                    {img.alt}
+                  </figcaption>
+                )}
+              </figure>
+            ))}
+          </div>,
+        );
+      }
+      i++;
       continue;
     }
 
@@ -203,13 +301,17 @@ export function PostBody({ text }: { text: string }) {
       i < lines.length &&
       lines[i].trim() !== "" &&
       !/^(#{1,3}\s|>|\s*[-*]\s|\s*\d+\.\s|```|\s*\|)/.test(lines[i]) &&
-      !/^\s*(-{3,}|\*{3,})\s*$/.test(lines[i])
+      !/^\s*(-{3,}|\*{3,})\s*$/.test(lines[i]) &&
+      !isMediaLine(lines[i])
     ) {
       buf.push(lines[i]);
       i++;
     }
     blocks.push(
-      <p key={key++} className="my-2 whitespace-pre-line text-body-md leading-relaxed text-ink">
+      <p
+        key={key++}
+        className="mt-5 whitespace-pre-line text-body-lg leading-[1.85] tracking-[-0.01em] text-ink first:mt-0"
+      >
         {inline(buf.join("\n"))}
       </p>,
     );
@@ -218,21 +320,33 @@ export function PostBody({ text }: { text: string }) {
   return <div className="text-ink">{blocks}</div>;
 }
 
+/** `[[카드]]`·`![이미지](url)` 만으로 이루어진 줄인지 (카드/이미지 블록 판별용) */
+function isMediaLine(s: string): boolean {
+  const t = s.trim();
+  if (!t) return false;
+  if (!/\[\[[^\]]+\]\]|!\[[^\]]*\]\([^)]+\)/.test(t)) return false;
+  const rest = t
+    .replace(/\[\[[^\]]+\]\]/g, "")
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, "")
+    .replace(/[\s|]+/g, "");
+  return rest === "";
+}
+
 /** 링크는 http(s)·mailto·사이트 내부 경로만, 이미지는 https·업로드 경로만 허용 — javascript:/data: 등 차단. */
 const safeLink = (u: string) => (/^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(u.trim()) ? u.trim() : null);
 const safeImage = (u: string) => (/^(https:\/\/|\/(?!\/))/i.test(u.trim()) ? u.trim() : null);
 
-/** **굵게** · [텍스트](url) · ![대체텍스트](url) · [[카드명]] 인라인 처리 */
+/** **굵게** · [텍스트](url) · ![대체택스트](url) · [[카드명]] 인라인 처리 */
 function inline(s: string): React.ReactNode {
   const parts = s.split(
     /(\[\[[^\]]+\]\]|\*\*[^*]+\*\*|!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\))/g,
   );
   return parts.map((part, i) => {
     const cardRef = part.match(/^\[\[([^\]]+)\]\]$/);
-    if (cardRef) return <CardInline key={i} name={cardRef[1].trim()} />;
+    if (cardRef) return <CardInline key={i} name={cardRef[1].trim()} display="inline" />;
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
-        <strong key={i} className="font-bold text-ink">
+        <strong key={i} className="font-semibold text-ink">
           {part.slice(2, -2)}
         </strong>
       );
@@ -249,7 +363,7 @@ function inline(s: string): React.ReactNode {
           loading="lazy"
           referrerPolicy="no-referrer"
           alt={image[1]}
-          className="my-2 block max-w-full rounded-xl border border-line shadow-xs"
+          className="my-3 block w-full rounded-md border border-line bg-subcanvas"
         />
       );
     }
@@ -263,7 +377,7 @@ function inline(s: string): React.ReactNode {
           key={i}
           href={href}
           {...(external ? { target: "_blank", rel: "noopener noreferrer nofollow ugc" } : {})}
-          className="text-primary-strong underline"
+          className="text-primary-strong underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
         >
           {link[1]}
         </a>

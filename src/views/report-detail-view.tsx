@@ -16,6 +16,7 @@ export async function ReportDetailView({ slug, lang }: { slug: string; lang: Lan
   const en = lang === "en";
   const L = (path: string) => (en ? `/en${path}` : path);
   const idx = all.findIndex((r) => r.slug === report.slug);
+  const readingMinutes = Math.max(1, Math.round(report.body.replace(/!\[[^\]]*\]\([^)]+\)|\[\[[^\]]+\]\]/g, "").length / 500));
   const newer = idx > 0 ? all[idx - 1] : null;
   const older = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null;
   const related = all
@@ -58,6 +59,9 @@ export async function ReportDetailView({ slug, lang }: { slug: string; lang: Lan
         <span>
           {pick(lang, "조회", "Views")} {report.view_count}
         </span>
+        <span className="text-ink-soft/70">
+          {pick(lang, `읽는 데 약 ${readingMinutes}분`, `${readingMinutes} min read`)}
+        </span>
       </div>
 
       {en && (
@@ -68,7 +72,7 @@ export async function ReportDetailView({ slug, lang }: { slug: string; lang: Lan
       )}
 
       {report.cover_image_url && (
-        <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-lg bg-surface-container">
+        <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-md border border-line bg-surface-container">
           <Image
             src={report.cover_image_url}
             alt=""
@@ -81,13 +85,13 @@ export async function ReportDetailView({ slug, lang }: { slug: string; lang: Lan
       )}
 
       {reportExcerpt(report, lang) && (
-        <p className="mt-5 border-l-[3px] border-primary/50 pl-4 text-body-lg leading-relaxed text-on-surface-variant">
+        <p className="mx-auto mt-6 max-w-[44rem] border-l-2 border-primary/50 pl-4 text-body-lg leading-[1.8] text-on-surface-variant">
           {reportExcerpt(report, lang)}
         </p>
       )}
 
-      {/* 본문 — 한 줄 40자 남짓으로 줄여 읽기 좋게 */}
-      <div className="mt-8 max-w-2xl">
+      {/* 본문 — 한 줄 40자 남짓, 문단·소제목·표·카드 이미지가 섞여도 리듬이 유지되게 */}
+      <div className="mx-auto mt-9 max-w-[44rem]">
         <PostBody text={report.body} />
       </div>
 
