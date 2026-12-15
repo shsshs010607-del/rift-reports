@@ -1,5 +1,6 @@
 import type { ResolvedDeck } from "@/lib/types/deck";
 import type { Card } from "@/lib/types/card";
+import { artIsSideways } from "@/lib/cards/art";
 
 /**
  * 완성한 덱을 네이버 카페 등에 올리기 좋은 PNG 한 장으로 렌더한다.
@@ -124,20 +125,7 @@ export async function renderDeckImage(
           ctx.save();
           rr(ctx, x, y, hw, CH, 12);
           ctx.clip();
-          const ir = img.width / img.height;
-          const dr = hw / CH;
-          let sw = img.width,
-            sh = img.height,
-            sx = 0,
-            sy = 0;
-          if (ir > dr) {
-            sw = img.height * dr;
-            sx = (img.width - sw) / 2;
-          } else {
-            sh = img.width / dr;
-            sy = 0;
-          }
-          ctx.drawImage(img, sx, sy, sw, sh, x, y, hw, CH);
+          drawArtUpright(ctx, img, card, x, y, hw, CH, "top");
           ctx.restore();
         }
       }
@@ -184,14 +172,15 @@ export async function renderDeckImage(
     for (const e of [...bf, ...rune]) {
       const src = artOf(e.card);
       const isLand = e.card.orientation === "landscape";
-      const w = isLand ? Math.round(lh * 1.6) : Math.round(lh / 1.4);
+      // 전장 카드는 실제 카드 비율(가로 7:5)로 그린다.
+      const w = isLand ? Math.round(lh * 1.4) : Math.round(lh / 1.4);
       if (src) {
         const img = await loadImg(src, 384);
         if (img) {
           ctx.save();
           rr(ctx, x, y, w, lh, 10);
           ctx.clip();
-          coverDraw(ctx, img, x, y, w, lh);
+          drawArtUpright(ctx, img, e.card, x, y, w, lh, "center");
           ctx.restore();
         }
       }
@@ -252,7 +241,7 @@ async function drawGrid(
         ctx.save();
         rr(ctx, cx, cy, cw, ch, 8);
         ctx.clip();
-        coverDrawTop(ctx, img, cx, cy, cw, ch);
+        drawArtUpright(ctx, img, card, cx, cy, cw, ch, "top");
         ctx.restore();
       }
     }
@@ -288,6 +277,31 @@ function badge(ctx: CanvasRenderingContext2D, right: number, top: number, text: 
   ctx.textAlign = "center";
   ctx.fillText(text, right - w / 2, top + 3);
   ctx.textAlign = "left";
+}
+
+/** 90도 돌아간 원본이면 정방향으로 돌려 그리고, 아니면 그대로 채워 그린다. */
+function drawArtUpright(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  card: Card,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  /** center: 가운데 크롭 · top: 위쪽(아트)만 크롭 */
+  mode: "center" | "top",
+) {
+  const draw = mode === "top" ? coverDrawTop : coverDraw;
+  if (!artIsSideways(card.orientation, artOf(card))) {
+    draw(ctx, img, x, y, w, h);
+    return;
+  }
+  // 회전 뒤 그리는 영역은 가로·세로가 뒤바뀐 h × w 가 된다.
+  ctx.save();
+  ctx.translate(x + w / 2, y + h / 2);
+  ctx.rotate(Math.PI / 2);
+  draw(ctx, img, -h / 2, -w / 2, h, w);
+  ctx.restore();
 }
 
 function coverDraw(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
