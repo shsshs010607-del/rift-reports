@@ -40,7 +40,7 @@ import { SampleHand } from "@/components/deck/sample-hand";
 import { ImportDialog } from "@/components/deck/import-dialog";
 import { DECK_RULES, SITE } from "@/lib/constants";
 import { createDeckShare } from "@/lib/deck/deck-share";
-import { cn } from "@/lib/utils";
+import { cn, fileStamp } from "@/lib/utils";
 import { useLang } from "@/lib/i18n/use-lang";
 
 /**
@@ -336,7 +336,7 @@ export function DeckSimulator({
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${(deck.name || "deck").replace(/[^\w가-힣 -]/g, "").trim() || "deck"}.png`;
+      a.download = `${(deck.name || "deck").replace(/[^\w가-힣 -]/g, "").trim() || "deck"}-${fileStamp()}.png`;
       document.body.appendChild(a);
       a.click();
       a.remove();
