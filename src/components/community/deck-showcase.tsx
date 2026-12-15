@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Layers, ArrowUpRight, Copy, Check } from "lucide-react";
+import { Layers, ArrowUpRight } from "lucide-react";
 import type { Card } from "@/lib/types/card";
 import type { Deck } from "@/lib/types/deck";
 import {
@@ -12,6 +12,9 @@ import {
   isDeckCode,
   buildDeckRefMaps,
 } from "@/lib/deck/deck-code";
+import { resolveDeck } from "@/lib/deck/deck-model";
+import { formatResolvedDecklist } from "@/lib/deck/deck-text";
+import { DecklistCopyButtons } from "@/components/deck/decklist-copy-buttons";
 import { CARD_TYPES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +27,6 @@ const TYPE_LABEL: Record<string, string> = Object.fromEntries(
 export function DeckShowcase({ code }: { code: string }) {
   const [cards, setCards] = useState<Card[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -50,15 +52,12 @@ export function DeckShowcase({ code }: { code: string }) {
 
   const openHref = `/sim/deck?${isDeckCode(code) ? "d" : "deck"}=${encodeURIComponent(code)}`;
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      /* 무시 */
-    }
-  };
+  // 복사용 덱리스트 — 한글 카드명과 리프트아틀라스용 영문 카드명 두 벌을 미리 만든다.
+  const rd = useMemo(() => (deck ? resolveDeck(deck, byId) : null), [deck, byId]);
+  const decklists = useMemo(
+    () => (rd ? { ko: formatResolvedDecklist(rd, "ko"), en: formatResolvedDecklist(rd, "en") } : null),
+    [rd],
+  );
 
   if (failed || (cards && !deck)) {
     return (
@@ -178,22 +177,24 @@ export function DeckShowcase({ code }: { code: string }) {
       </div>
 
       {/* 액션 */}
-      <div className="flex flex-wrap gap-2 border-t border-line/60 p-3">
-        <Link
-          href={openHref}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-label-sm font-bold text-white"
-        >
-          덱 시뮬레이터에서 열기
-          <ArrowUpRight className="h-3.5 w-3.5" />
-        </Link>
-        <button
-          type="button"
-          onClick={copy}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3.5 py-2 text-label-sm font-bold text-ink-soft hover:text-ink"
-        >
-          {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-          {copied ? "복사됨" : "덱 코드 복사"}
-        </button>
+      <div className="flex flex-col gap-2 border-t border-line/60 p-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={openHref}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-label-sm font-bold text-white"
+          >
+            덱 시뮬레이터에서 열기
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+          {decklists && (
+            <DecklistCopyButtons
+              ko={decklists.ko}
+              en={decklists.en}
+              code={code}
+              className="min-w-0 flex-1 basis-64"
+            />
+          )}
+        </div>
       </div>
     </div>
   );
