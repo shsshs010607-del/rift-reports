@@ -15,7 +15,7 @@ import {
 import type { Deck } from "@/lib/types/deck";
 import { renderProxySheets, type ProxyEntry } from "@/lib/cards/proxy-sheet";
 import { LocalizedCard } from "@/components/cards/localized-card";
-import { cn } from "@/lib/utils";
+import { cn, fileStamp } from "@/lib/utils";
 import { useLang } from "@/lib/i18n/use-lang";
 
 const COSTS = ["0", "1", "2", "3", "4", "5", "6", "7+"] as const;
@@ -169,11 +169,12 @@ export function ProxyBuilder() {
     setNote("");
     try {
       const blobs = await renderProxySheets(entries, "ko");
+      const stamp = fileStamp();
       blobs.forEach((blob, i) => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `proxy_sheet_${i + 1}.png`;
+        a.download = `proxy_sheet_${i + 1}-${stamp}.png`;
         document.body.appendChild(a);
         a.click();
         a.remove();
