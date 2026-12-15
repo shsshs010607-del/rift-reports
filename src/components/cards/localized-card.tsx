@@ -2,6 +2,7 @@ import Image from "next/image";
 
 import type { Card } from "@/lib/types/card";
 import { CARD_DOMAINS } from "@/lib/constants";
+import { artIsSideways } from "@/lib/cards/art";
 
 const DOMAIN_COLOR = new Map(CARD_DOMAINS.map((d) => [d.slug, d.color]));
 
@@ -21,6 +22,7 @@ const FRAME = {
  * 얹는 폴백 오버레이로 대체한다.
  * - `printingId` 로 특정 변형 인쇄판의 이미지를 지정하면(모달 비교용) 항상 영문 원본 아트.
  * - 컨테이너 폭에 맞춰 폰트가 스케일된다(container query, 폴백 오버레이에서만 씀). 부모가 크기를 정한다.
+ * - 전장(가로) 카드는 항상 7:5 프레임에 정방향 가로로 그린다(원본이 90도 돌아가 있으면 돌려서).
  */
 export function LocalizedCard({
   card,
@@ -29,7 +31,6 @@ export function LocalizedCard({
   className,
   sizes = "320px",
   priority,
-  wideFrame = false,
 }: {
   card: Card;
   locale?: "ko" | "en";
@@ -38,8 +39,8 @@ export function LocalizedCard({
   sizes?: string;
   priority?: boolean;
   /**
-   * 가로(전장) 카드를 세로 프레임에 넣으면 위아래가 크게 비어 잘린 것처럼 보인다.
-   * 이 값이 true 면 세로 비율 대신 카드 원본 비율(7:5) 프레임을 쓴다.
+   * @deprecated 전장 카드는 이제 카드 방향(orientation)만 보고 자동으로 7:5 프레임을 쓴다.
+   * 예전 호출부 호환용으로 이름만 남겨 둔다(값은 무시).
    */
   wideFrame?: boolean;
 }) {
@@ -67,22 +68,43 @@ export function LocalizedCard({
             .join(", ")})`;
 
   const isLandscape = card.orientation === "landscape";
-  const wide = wideFrame && isLandscape;
+  // 전장 카드인데 원본이 세로로 돌아가 있으면(1탄 KO·2탄 EN) 90도 돌려 그린다.
+  const sideways = artIsSideways(card.orientation, img);
 
   return (
     <div
-      className={`relative overflow-hidden rounded-[4.5%] bg-subcanvas ${wide ? "aspect-[7/5]" : "aspect-[744/1039]"} ${className ?? ""}`}
+      className={`relative overflow-hidden rounded-[4.5%] bg-subcanvas ${isLandscape ? "aspect-[7/5]" : "aspect-[744/1039]"} ${className ?? ""}`}
       style={{ containerType: "inline-size" }}
     >
       {img ? (
-        <Image
-          src={img}
-          alt={card.localization.en.name}
-          fill
-          sizes={sizes}
-          className={isLandscape ? (wide ? "object-cover" : "object-contain") : "object-cover"}
-          priority={priority}
-        />
+        sideways ? (
+          /**
+           * 세로 원본(5:7)을 시계 방향으로 90도 돌려 7:5 프레임을 꽉 채운다.
+           * 회전 뒤에도 프레임과 정확히 겹치도록, 회전 전 상자를 폭 5/7·높이 7/5 로 잡는다.
+           */
+          <span
+            className="absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2 rotate-90"
+            style={{ width: "71.4286%", aspectRatio: "5 / 7" }}
+          >
+            <Image
+              src={img}
+              alt={card.localization.en.name}
+              fill
+              sizes={sizes}
+              className="object-cover"
+              priority={priority}
+            />
+          </span>
+        ) : (
+          <Image
+            src={img}
+            alt={card.localization.en.name}
+            fill
+            sizes={sizes}
+            className="object-cover"
+            priority={priority}
+          />
+        )
       ) : (
         <div className="grid h-full place-items-center p-4 text-center text-title-md text-ink-soft">
           {card.name}
