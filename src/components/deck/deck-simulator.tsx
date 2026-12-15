@@ -31,6 +31,8 @@ import {
   totalCards,
 } from "@/lib/deck/deck-model";
 import { renderDeckImage } from "@/lib/deck/deck-image";
+import { formatResolvedDecklist } from "@/lib/deck/deck-text";
+import { DecklistCopyButtons } from "@/components/deck/decklist-copy-buttons";
 import { CardPool, type PoolTab } from "@/components/deck/card-pool";
 import { DeckList } from "@/components/deck/deck-list";
 import { DeckSteps } from "@/components/deck/deck-steps";
@@ -210,6 +212,11 @@ export function DeckSimulator({
   }, [shareCode, router, restoring, en]);
 
   const rd = useMemo(() => resolveDeck(deck, cacheRef.current), [deck]);
+  // 복사용 덱리스트 — 한글 카드명 / 리프트아틀라스용 영문 카드명.
+  const decklists = useMemo(
+    () => ({ ko: formatResolvedDecklist(rd, "ko"), en: formatResolvedDecklist(rd, "en") }),
+    [rd],
+  );
   const counts = useMemo(() => zoneCounts(rd), [rd]);
   const issues = useMemo(() => validateDeck(rd), [rd]);
   const errorCount = issues.filter((i) => i.level === "error").length;
@@ -480,6 +487,9 @@ export function DeckSimulator({
                     {en ? "Clear" : "비우기"}
                   </ActionButton>
                 </div>
+
+                {/* 덱리스트 복사 — 덱 코드 대신 사람이 읽고 다른 툴에 붙여넣을 텍스트. */}
+                <DecklistCopyButtons ko={decklists.ko} en={decklists.en} />
               </div>
             </div>
           ) : (
