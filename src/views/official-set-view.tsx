@@ -4,6 +4,7 @@ import { PageHeading } from "@/components/ui/page-heading";
 import { CARD_DOMAINS } from "@/lib/constants";
 import { fmtKstShort } from "@/lib/datetime";
 import { localePath, pick, type Lang } from "@/lib/i18n";
+import { artIsSideways } from "@/lib/cards/art";
 import { orderedRiotCards, type RiotCard, type RiotContentResult, type RiotSet } from "@/lib/riot/content";
 import {
   OFFICIAL_TYPE_INFO,
@@ -199,6 +200,7 @@ function Chip({ children, tone }: { children: React.ReactNode; tone: "muted" | "
 function CardRow({ card, lang }: { card: RiotCard; lang: Lang }) {
   const en = lang === "en";
   const landscape = card.orientation === "landscape";
+  const sideways = artIsSideways(card.orientation, card.imageUrl);
   const domainLabels = card.domains.map((d) => (en ? DOMAIN_EN.get(d) : DOMAIN_KO.get(d)) ?? d);
   const superLabel =
     card.superTypes.includes("champion")
@@ -215,18 +217,27 @@ function CardRow({ card, lang }: { card: RiotCard; lang: Lang }) {
     <li className="flex gap-3 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 transition hover:border-outline">
       {card.imageUrl ? (
         // 공식 갤러리 이미지 — next/image 최적화 대신 원본 CDN 을 그대로 쓴다(수백 장 변환 비용 방지).
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={card.imageUrl}
-          alt={card.fullName}
-          loading="lazy"
-          decoding="async"
-          width={landscape ? 96 : 64}
-          height={landscape ? 69 : 90}
-          className={`shrink-0 self-start rounded border border-outline-variant bg-surface-container object-cover ${
+        // 전장(가로) 카드 원본이 세로로 돌아가 있으면(1탄 KO·2탄 EN) 90도 돌려 정방향으로 보여 준다.
+        <span
+          className={`relative shrink-0 self-start overflow-hidden rounded border border-outline-variant bg-surface-container ${
             landscape ? "h-[69px] w-[96px]" : "h-[90px] w-[64px]"
           }`}
-        />
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={card.imageUrl}
+            alt={card.fullName}
+            loading="lazy"
+            decoding="async"
+            width={landscape ? 96 : 64}
+            height={landscape ? 69 : 90}
+            className={
+              sideways
+                ? "absolute left-1/2 top-1/2 h-[96px] w-[69px] -translate-x-1/2 -translate-y-1/2 rotate-90 object-cover"
+                : "h-full w-full object-cover"
+            }
+          />
+        </span>
       ) : (
         <div
           className={`shrink-0 self-start rounded border border-dashed border-outline-variant bg-surface-container ${

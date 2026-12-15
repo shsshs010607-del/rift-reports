@@ -1,4 +1,5 @@
 import type { Card, Locale } from "@/lib/types/card";
+import { artIsSideways } from "@/lib/cards/art";
 
 /**
  * 카드 1장을 인쇄용 프록시 PNG 로 렌더한다 (리프트바운드 표준 규격).
@@ -61,10 +62,16 @@ export async function renderProxyImage(card: Card, locale: Locale = "ko"): Promi
   ctx.rect(bleed, bleed, cardW, cardH);
   ctx.clip();
   if (img) {
-    const s = Math.max(cardW / img.width, cardH / img.height);
-    const dw = img.width * s;
-    const dh = img.height * s;
-    ctx.drawImage(img, bleed + (cardW - dw) / 2, bleed + (cardH - dh) / 2, dw, dh);
+    // 전장(가로) 카드 원본이 세로로 돌아가 있으면(1탄 KO·2탄 EN) 90도 돌려 정방향으로.
+    if (artIsSideways(card.orientation, src)) {
+      ctx.save();
+      ctx.translate(bleed + cardW / 2, bleed + cardH / 2);
+      ctx.rotate(Math.PI / 2);
+      fillCover(ctx, img, -cardH / 2, -cardW / 2, cardH, cardW);
+      ctx.restore();
+    } else {
+      fillCover(ctx, img, bleed, bleed, cardW, cardH);
+    }
   } else {
     ctx.fillStyle = "#e5e7eb";
     ctx.fillRect(bleed, bleed, cardW, cardH);
@@ -100,6 +107,21 @@ export async function renderProxyImage(card: Card, locale: Locale = "ko"): Promi
       "image/png",
     );
   });
+}
+
+/** 대상 사각형을 꽉 채우도록(cover) 그린다. */
+function fillCover(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+) {
+  const s = Math.max(w / img.width, h / img.height);
+  const dw = img.width * s;
+  const dh = img.height * s;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
 }
 
 /** 다운로드 파일명 (안전 문자만). */
