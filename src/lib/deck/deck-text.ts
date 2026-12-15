@@ -1,3 +1,4 @@
+import type { Card } from "@/lib/types/card";
 import type { ResolvedDeck } from "@/lib/types/deck";
 
 /**
@@ -122,6 +123,38 @@ export function parseDecklist(text: string): ParsedDecklist {
   return out;
 }
 
+/** 덱리스트에 쓰는 카드 이름의 언어. */
+export type DecklistLang = "ko" | "en";
+
+/**
+ * 이름 한 언어 표기로 다듬기.
+ *
+ * - 한글: 카드 DB 의 공식 한글명 그대로.
+ * - 영문: 리프트아틀라스 임포터가 읽는 표기. 이 사이트 DB 는 "Draven - Glorious
+ *   Executioner" 처럼 하이픈을 쓰는데 임포터 표기는 쉼표라서 바꿔 주고, 입문자 덱
+ *   카드에 붙는 "(Starter)" 꼬리표는 임포트 때 이름이 안 맞으므로 뗀다.
+ */
+export function decklistName(name: string, lang: DecklistLang): string {
+  const trimmed = name.trim();
+  if (lang === "ko") return trimmed;
+  return trimmed
+    .replace(/\s*\((Starter|입문자)\)\s*$/i, "")
+    .replace(/\s+[-–]\s+/g, ", ")
+    .trim();
+}
+
+/** 카드 → 덱리스트에 쓸 이름(고른 언어). */
+export function cardDecklistName(
+  card: Pick<Card, "name" | "localization">,
+  lang: DecklistLang,
+): string {
+  const name =
+    lang === "en"
+      ? (card.localization?.en?.name ?? card.name)
+      : (card.localization?.ko?.name ?? card.name);
+  return decklistName(name, lang);
+}
+
 /**
  * 리프트아틀라스(play.riftatlas.com) Import Deck 과 이 사이트 임포터가 같이 읽는
  * 붙여넣기용 텍스트. 섹션 이름은 두 임포터가 공통으로 아는 영문 표기를 쓰고,
@@ -165,4 +198,21 @@ export function formatDecklistImport(input: {
   section("Runes", input.runes);
   section("Sideboard", input.side);
   return `${out.join("\n").trim()}\n`;
+}
+
+/**
+ * 해석이 끝난 덱 → 복사용 덱리스트. 리포트·시뮬레이터·메타 덱이 모두 이 한 곳을 거친다.
+ * 존 이름은 임포터 공통 영문 표기, 카드 이름만 고른 언어로 바꾼다.
+ */
+export function formatResolvedDecklist(rd: ResolvedDeck, lang: DecklistLang): string {
+  const rows = (list: { card: Card; qty: number }[]) =>
+    list.map((e) => ({ name: cardDecklistName(e.card, lang), qty: e.qty }));
+  return formatDecklistImport({
+    legend: rd.legend ? cardDecklistName(rd.legend, lang) : null,
+    champion: rd.champion ? cardDecklistName(rd.champion, lang) : null,
+    main: rows(rd.sections.main),
+    battlefields: rows(rd.sections.battlefield),
+    runes: rows(rd.sections.rune),
+    side: rows(rd.side),
+  });
 }
