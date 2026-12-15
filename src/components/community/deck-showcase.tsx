@@ -16,6 +16,7 @@ import { resolveDeck } from "@/lib/deck/deck-model";
 import { formatResolvedDecklist } from "@/lib/deck/deck-text";
 import { DecklistCopyButtons } from "@/components/deck/decklist-copy-buttons";
 import { CARD_TYPES } from "@/lib/constants";
+import { artIsSideways } from "@/lib/cards/art";
 import { cn } from "@/lib/utils";
 
 const TYPE_ORDER = ["unit", "spell", "gear", "rune", "battlefield", "champion"] as const;
@@ -141,6 +142,9 @@ export function DeckShowcase({ code }: { code: string }) {
             <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 md:grid-cols-6">
               {g.items.map(({ card, qty }) => {
                 const art = card.localization.en.imageUrl ?? card.imageUrl;
+                const landscape = card.orientation === "landscape";
+                // 전장(가로) 카드 원본이 세로로 돌아가 있으면(2탄 영문 등) 90도 돌려 정방향으로.
+                const sideways = artIsSideways(card.orientation, art);
                 return (
                   <li
                     key={card.id}
@@ -149,18 +153,26 @@ export function DeckShowcase({ code }: { code: string }) {
                     <div
                       className={cn(
                         "relative overflow-hidden bg-subcanvas",
-                        card.orientation === "landscape" ? "aspect-[16/10]" : "aspect-[3/2]",
+                        landscape ? "aspect-[7/5]" : "aspect-[3/2]",
                       )}
                     >
-                      {art && (
-                        <Image
-                          src={art}
-                          alt={card.name}
-                          fill
-                          sizes="120px"
-                          className="object-cover object-top"
-                        />
-                      )}
+                      {art &&
+                        (sideways ? (
+                          <span
+                            className="absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2 rotate-90"
+                            style={{ width: "71.4286%", aspectRatio: "5 / 7" }}
+                          >
+                            <Image src={art} alt={card.name} fill sizes="120px" className="object-cover" />
+                          </span>
+                        ) : (
+                          <Image
+                            src={art}
+                            alt={card.name}
+                            fill
+                            sizes="120px"
+                            className="object-cover object-top"
+                          />
+                        ))}
                       <span className="absolute right-1 top-1 rounded bg-black/70 px-1 text-[11px] font-black text-white">
                         {qty}
                       </span>
