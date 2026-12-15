@@ -8,7 +8,6 @@ import {
   Bookmark,
   Check,
   ChevronDown,
-  Copy,
   Heart,
   Layers,
   Loader2,
@@ -19,7 +18,8 @@ import {
 import { CARD_DOMAINS, CARD_SETS } from "@/lib/constants";
 import { normLegend } from "@/lib/legend-name";
 import { parseDeckCodeRefs } from "@/lib/deck/deck-code";
-import { formatDecklistImport } from "@/lib/deck/deck-text";
+import { decklistName, formatDecklistImport } from "@/lib/deck/deck-text";
+import { DecklistCopyButtons } from "@/components/deck/decklist-copy-buttons";
 import type { MetaDeckView } from "@/lib/meta-decks";
 import { deleteMetaDeck } from "@/app/admin/actions";
 import { saveDeck } from "@/lib/actions/decks";
@@ -34,32 +34,6 @@ const shortLegend = (name: string | null) => (name ?? "").split(/[,–-]/)[0].tr
 
 /** 카드 ref(A299) → 미리보기·복사용 이름(en/ko)과 타입. 서버가 덱에 쓰인 카드만 골라 넘긴다. */
 export type DeckCardIndex = Record<string, { n: string; en?: string; ko?: string; t: string }>;
-
-/** 클립보드 복사 — https 가 아닌 환경이나 권한이 막힌 브라우저까지 처리. */
-async function copyText(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    /* 아래 폴백 */
-  }
-  try {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.setAttribute("readonly", "");
-    ta.style.position = "fixed";
-    ta.style.top = "-1000px";
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(ta);
-    return ok;
-  } catch {
-    return false;
-  }
-}
 
 export function MetaDeckBrowser({
   decks,
@@ -292,7 +266,6 @@ function DeckCard({
   const lang = useLang();
   const en = lang === "en";
   const T = (ko: string, english: string) => (en ? english : ko);
-  const [copiedLang, setCopiedLang] = useState<"en" | "ko" | null>(null);
   const [open, setOpen] = useState(false);
 
   const [saving, startSave] = useTransition();
@@ -311,36 +284,33 @@ function DeckCard({
   // 덱 코드 → 카드 ref. 이름은 서버가 덱에 쓰인 카드만 골라 넘긴 cardIndex 에서 찾는다.
   const parsed = useMemo(() => parseDeckCodeRefs(deck.deck_code), [deck.deck_code]);
   const nameOf = (ref: string) => cardIndex[ref]?.n ?? ref;
-  // 리프트아틀라스 임포터는 "Draven, Glorious Executioner" 표기를 쓴다 — 영문 복사만 맞춰 준다.
-  const enImportName = (name: string) =>
-    name.replace(/\s*\((Starter|입문자)\)\s*$/i, "").replace(/\s+-\s+/g, ", ").trim();
-  const nameIn = (ref: string, which: "en" | "ko") => {
-    const c = cardIndex[ref];
-    const display = c ? ((which === "en" ? c.en : c.ko) ?? c.n) : ref;
-    return which === "en" ? enImportName(display) : display;
-  };
   const mainCount = parsed?.main.reduce((n, e) => n + e.qty, 0) ?? 0;
 
   // 덱 코드 → 리프트아틀라스와 이 사이트 임포터가 같이 읽는 텍스트 덱리스트.
-  // 섹션 이름은 두 임포터가 공통으로 아는 영문 표기를 쓰고, 카드 이름만 고른 언어로 쓴다.
-  const copy = async (which: "en" | "ko") => {
-    if (!parsed) return;
-    const rows = (list: { ref: string; qty: number }[]) =>
-      list.map((e) => ({ name: nameIn(e.ref, which), qty: e.qty }));
-    const zoneOf = (ref: string) => cardIndex[ref]?.t;
-    const text = formatDecklistImport({
-      legend: parsed.legendRef ? nameIn(parsed.legendRef, which) : null,
-      champion: parsed.championRef ? nameIn(parsed.championRef, which) : null,
-      main: rows(parsed.main.filter((e) => zoneOf(e.ref) !== "rune" && zoneOf(e.ref) !== "battlefield")),
-      battlefields: rows(parsed.main.filter((e) => zoneOf(e.ref) === "battlefield")),
-      runes: rows(parsed.main.filter((e) => zoneOf(e.ref) === "rune")),
-      side: rows(parsed.side),
-    });
-    if (await copyText(text)) {
-      setCopiedLang(which);
-      setTimeout(() => setCopiedLang((v) => (v === which ? null : v)), 1600);
-    }
-  };
+  // 존 이름은 두 임포터가 공통으로 아는 영문 표기를 쓰고, 카드 이름만 고른 언어로 쓴다.
+  const decklists = useMemo(() => {
+    if (!parsed) return null;
+    const build = (which: "en" | "ko") => {
+      // 영문은 "Draven, Glorious Executioner" 표기 — decklistName 이 하이픈을 쉼표로 바꾼다.
+      const nameAt = (ref: string) => {
+        const c = cardIndex[ref];
+        const display = c ? ((which === "en" ? c.en : c.ko) ?? c.n) : ref;
+        return decklistName(display, which);
+      };
+      const rows = (list: { ref: string; qty: number }[]) =>
+        list.map((e) => ({ name: nameAt(e.ref), qty: e.qty }));
+      const zoneOf = (ref: string) => cardIndex[ref]?.t;
+      return formatDecklistImport({
+        legend: parsed.legendRef ? nameAt(parsed.legendRef) : null,
+        champion: parsed.championRef ? nameAt(parsed.championRef) : null,
+        main: rows(parsed.main.filter((e) => zoneOf(e.ref) !== "rune" && zoneOf(e.ref) !== "battlefield")),
+        battlefields: rows(parsed.main.filter((e) => zoneOf(e.ref) === "battlefield")),
+        runes: rows(parsed.main.filter((e) => zoneOf(e.ref) === "rune")),
+        side: rows(parsed.side),
+      });
+    };
+    return { ko: build("ko"), en: build("en") };
+  }, [parsed, cardIndex]);
 
   return (
     <div className="flex flex-col overflow-hidden rounded-2xl border border-line/70 bg-card">
@@ -506,48 +476,8 @@ function DeckCard({
           )}
         </div>
 
-        {parsed && (
-          <div className="grid grid-cols-2 gap-1.5" role="group" aria-label={T("덱리스트 복사", "Copy decklist")}>
-            {(["en", "ko"] as const).map((which) => (
-              <button
-                key={which}
-                type="button"
-                onClick={() => copy(which)}
-                aria-label={
-                  which === "en"
-                    ? T("영문 덱리스트 복사 (리프트아틀라스 형식)", "Copy decklist in English (LiftAtlas format)")
-                    : T("한글 덱리스트 복사", "Copy decklist in Korean")
-                }
-                className={cn(
-                  "inline-flex min-h-9 items-center justify-center gap-1 rounded-lg border px-2 py-1.5 text-label-sm font-bold transition",
-                  copiedLang === which
-                    ? "border-emerald/60 bg-emerald/10 text-emerald"
-                    : "border-line bg-card text-ink-soft hover:border-primary/40 hover:text-ink",
-                )}
-              >
-                {copiedLang === which ? <Check className="h-4 w-4 shrink-0" /> : <Copy className="h-4 w-4 shrink-0" />}
-                <span className="truncate">
-                  {copiedLang === which
-                    ? T("복사됨!", "Copied!")
-                    : which === "en"
-                      ? T("영문 복사", "Copy EN")
-                      : T("한글 복사", "Copy KO")}
-                </span>
-              </button>
-            ))}
-            <span className="sr-only" role="status" aria-live="polite">
-              {copiedLang ? T("덱리스트를 복사했습니다.", "Decklist copied.") : ""}
-            </span>
-          </div>
-        )}
-
-        {parsed && (
-          <p className="text-[10.5px] leading-tight text-outline">
-            {T(
-              "리프트아틀라스 붙여넣기 형식 · 영문은 해외 툴, 한글은 이 사이트 임포터용",
-              "LiftAtlas paste format · EN for other tools, KO for this site's importer",
-            )}
-          </p>
+        {decklists && (
+          <DecklistCopyButtons ko={decklists.ko} en={decklists.en} code={deck.deck_code} />
         )}
       </div>
     </div>
