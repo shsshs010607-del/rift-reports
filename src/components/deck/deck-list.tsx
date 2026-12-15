@@ -11,6 +11,7 @@ import { ZONE_META } from "@/lib/types/deck";
 import { type DeckIssue, sideCount, zoneCounts } from "@/lib/deck/deck-model";
 import { CARD_DOMAINS, DECK_RULES } from "@/lib/constants";
 import { LocalizedCard } from "@/components/cards/localized-card";
+import { artIsSideways } from "@/lib/cards/art";
 import { CardText } from "@/components/cards/card-text";
 import type { PoolTab } from "@/components/deck/card-pool";
 import { cn } from "@/lib/utils";
@@ -278,15 +279,23 @@ function SlotRow({
       onMouseLeave={() => onPeek(null)}
     >
       <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-subcanvas">
-        {card.imageUrl && (
-          <Image
-            src={card.imageUrl}
-            alt={card.name}
-            fill
-            sizes="48px"
-            className={card.orientation === "landscape" ? "object-contain" : "object-cover object-top"}
-          />
-        )}
+        {card.imageUrl &&
+          (artIsSideways(card.orientation, card.imageUrl) ? (
+            <span
+              className="absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2 rotate-90"
+              style={{ width: "71.4286%", aspectRatio: "5 / 7" }}
+            >
+              <Image src={card.imageUrl} alt={card.name} fill sizes="48px" className="object-cover" />
+            </span>
+          ) : (
+            <Image
+              src={card.imageUrl}
+              alt={card.name}
+              fill
+              sizes="48px"
+              className={card.orientation === "landscape" ? "object-contain" : "object-cover object-top"}
+            />
+          ))}
       </div>
       <DomainBars card={card} />
       <span className="min-w-0 flex-1 truncate text-body-sm font-semibold text-ink">{card.name}</span>
