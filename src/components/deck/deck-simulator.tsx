@@ -36,6 +36,7 @@ import { DecklistCopyButtons } from "@/components/deck/decklist-copy-buttons";
 import { CardPool, type PoolTab } from "@/components/deck/card-pool";
 import { DeckList } from "@/components/deck/deck-list";
 import { DeckSteps } from "@/components/deck/deck-steps";
+import { CoupangInline } from "@/components/partner/coupang-pick";
 import { SampleHand } from "@/components/deck/sample-hand";
 import { ImportDialog } from "@/components/deck/import-dialog";
 import { DECK_RULES, SITE } from "@/lib/constants";
@@ -394,6 +395,9 @@ export function DeckSimulator({
           ) : null}
         </span>
       </div>
+
+      {/* 쿠팡 파트너스 — 덱 이름 줄 아래 한 줄. 본문 톤 그대로 두고 영문판에는 안 뜬다. */}
+      <CoupangInline className="-mt-0.5 px-1" label="덱 챙길 때 슬리브·덱박스·플레이매트 보기" />
 
       {/* 덱 작성 가이드 */}
       <DeckSteps counts={counts} activeTab={poolTab} valid={isComplete} onGoto={handleTabChange} />
