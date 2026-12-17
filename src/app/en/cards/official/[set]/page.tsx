@@ -22,7 +22,7 @@ export async function generateMetadata(props: {
   return {
     title: `${set.longName} (${set.code}) official card list`,
     description: `All ${set.size} ${set.longName} cards with rules text straight from Riot's official content API.`,
-    alternates: pageAlternates(`/cards/official/${set.code.toLowerCase()}`),
+    alternates: pageAlternates(`/cards/official/${set.code.toLowerCase()}`, "en"),
   };
 }
 
