@@ -8,6 +8,8 @@ import { CardResultList } from "@/components/cards/card-result-list";
 import { CardFilterBar } from "@/components/cards/card-filter-bar";
 import { CardSortBar } from "@/components/cards/card-sort-bar";
 import { CardsQueryView } from "@/components/cards/cards-query-view";
+import { RelatedReportLinks } from "@/components/reports/related-report-links";
+import { CARDS_PAGE_REPORTS } from "@/lib/reports/related";
 import { CoupangInline } from "@/components/partner/coupang-pick";
 import { getCardService } from "@/lib/services/cardService";
 import { getPriceIndex } from "@/lib/prices";
@@ -80,6 +82,9 @@ export async function CardsView({ lang }: { lang: Lang }) {
       />
 
       <CardSearchBox />
+
+      {/* 카드를 보러 온 사람이 같이 읽을 2탄 글 — 검색창 아래 한 줄. */}
+      <RelatedReportLinks lang={lang} links={CARDS_PAGE_REPORTS} className="mt-2 px-0.5" />
 
       {/* 쿠팡 파트너스 — 검색창 아래 한 줄. 카드 보러 들어온 첫 화면에서 눈에 닿되 목록은 가리지 않는다. */}
       <CoupangInline className="mt-3" label="카드 챙길 때 슬리브·덱박스·플레이매트 보기" />
