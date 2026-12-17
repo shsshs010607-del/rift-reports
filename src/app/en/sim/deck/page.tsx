@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Deck builder",
   description:
     "Build a Riftbound deck by zone, draw a four-card opening hand and test your mulligan. Decks share by URL.",
-  alternates: pageAlternates("/sim/deck"),
+  alternates: pageAlternates("/sim/deck", "en"),
 };
 
 export const revalidate = 3600;
