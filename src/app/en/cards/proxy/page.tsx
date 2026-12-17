@@ -9,7 +9,7 @@ import { pageAlternates } from "@/lib/i18n";
 export const metadata: Metadata = {
   title: "Proxy print",
   description: "Print playtest proxies of Riftbound cards at real size (63×88mm), 9 per A4 sheet.",
-  alternates: pageAlternates("/cards/proxy"),
+  alternates: pageAlternates("/cards/proxy", "en"),
 };
 
 export default function EnProxyPage() {

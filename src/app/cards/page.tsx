@@ -6,6 +6,8 @@ import { pageAlternates } from "@/lib/i18n";
 // 필터/페이지네이션 쿼리별로 다른 URL 로 취급되지 않게 canonical 은 필터 없는 기본 목록으로 고정.
 export const metadata: Metadata = {
   title: "카드 정보",
+  description:
+    "리프트바운드 카드 도감. 카드 이름·한글 효과·영역·타입·세트·레어도로 오리진부터 2탄 스피릿포지드까지 찾아보고 국내 샵 시세를 함께 봅니다.",
   alternates: pageAlternates("/cards"),
 };
 

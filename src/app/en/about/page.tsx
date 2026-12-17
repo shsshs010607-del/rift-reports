@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "About",
   description:
     "RIBA.GG is a Riftbound (League of Legends TCG) info site that loads card text from Riot's official content API, with a card DB, tier list, deck builder and meta reports by a Korean tournament player.",
-  alternates: pageAlternates("/about"),
+  alternates: pageAlternates("/about", "en"),
 };
 
 const UPDATED = "December 13, 2026";

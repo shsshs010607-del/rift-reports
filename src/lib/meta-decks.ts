@@ -24,6 +24,17 @@ export function deckSetsFromCode(code: string | null | undefined): string[] {
   return CARD_SET_CODES.filter((c) => seen.has(c));
 }
 
+/**
+ * 화면에 보이는 덱 이름 — 등록된 이름에 남아 있는 해외 대회명을 2탄 기준 말로 바꿔 준다.
+ * (12-15 지시: 칼럼·화면에서 애틀랜타 같은 해외 대회명을 쓰지 않는다. DB 이름은 그대로 두고 표시할 때만 바꿔 다시 되돌리기 쉽게 한다.)
+ */
+export function publicDeckName(name: string): string {
+  return name
+    .replace(/\[\s*애틀랜타\s*RQ\s*\]/g, "[2탄 대회]")
+    .replace(/애틀랜타\s*RQ/g, "2탄 대회")
+    .replace(/애틀랜타/g, "2탄");
+}
+
 /** 메타 덱 전체 (대회 덱 우선, 추천순). */
 export async function getMetaDecks(): Promise<MetaDeckView[]> {
   if (!hasSupabaseEnv) return [];
@@ -37,7 +48,7 @@ export async function getMetaDecks(): Promise<MetaDeckView[]> {
       .order("published_at", { ascending: false, nullsFirst: false })
       .limit(300);
     if (error) throw error;
-    return (data ?? []).map((d) => ({ ...d, sets: deckSetsFromCode(d.deck_code) }));
+    return (data ?? []).map((d) => ({ ...d, name: publicDeckName(d.name), sets: deckSetsFromCode(d.deck_code) }));
   } catch (e) {
     rethrowIfNextControlFlow(e);
     console.error("[meta-decks]", e);

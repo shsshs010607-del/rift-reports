@@ -5,10 +5,10 @@ import { pageAlternates } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "덱 티어리스트",
-  description: "리프트바운드 현재 메타 덱 티어리스트 (S·A·B·C·Z).",
+  description:
+    "리프트바운드 2탄 스피릿포지드 덱 티어리스트(S·A·B·C·Z). 전설별 메타 덱리스트와 덱 시뮬레이터로 바로 이어집니다.",
   alternates: pageAlternates("/tiers"),
 };
-// DeckQuiz 의 ?quiz 오픈은 useSearchParams(클라이언트, Suspense 격리)라 페이지 자체는 정적/ISR 가능.
 export const revalidate = 1800;
 
 export default function TiersPage() {

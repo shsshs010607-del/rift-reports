@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Card database",
   description:
     "Search every Riftbound card by name, rules text, domain, type, set and rarity, with live price badges.",
-  alternates: pageAlternates("/cards"),
+  alternates: pageAlternates("/cards", "en"),
 };
 
 export const revalidate = 3600;

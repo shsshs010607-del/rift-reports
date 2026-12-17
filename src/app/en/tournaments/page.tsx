@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Upcoming events",
   description:
     "Riftbound events in Korea, sanctioned store events, community tournaments and official events, in Korean Standard format.",
-  alternates: pageAlternates("/tournaments"),
+  alternates: pageAlternates("/tournaments", "en"),
 };
 
 export const revalidate = 1800;

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Deck tier list",
   description:
     "Riftbound deck tier list for the current meta (S · A · B · C · Z), with tournament decklists for every legend.",
-  alternates: pageAlternates("/tiers"),
+  alternates: pageAlternates("/tiers", "en"),
 };
 
 export const revalidate = 1800;

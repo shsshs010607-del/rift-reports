@@ -6,7 +6,7 @@ import { pageAlternates } from "@/lib/i18n";
 export const metadata: Metadata = {
   title: "Trading",
   description: "Riftbound card prices in KRW and USD, 7-day movers and price trends.",
-  alternates: pageAlternates("/trading"),
+  alternates: pageAlternates("/trading", "en"),
 };
 export const revalidate = 21600;
 

@@ -190,7 +190,7 @@ function MbtiSlide({ lang }: { lang: Lang }) {
       </div>
       <div className="mt-3.5 flex flex-wrap gap-2">
         <Link
-          href={lang === "en" ? "/en/tiers?quiz=1" : "/tiers?quiz=1"}
+          href={lang === "en" ? "/en/sim/mbti" : "/sim/mbti"}
           className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-label-sm font-bold text-white transition hover:bg-primary-container"
         >
           <Wand2 className="h-4 w-4" />

@@ -18,7 +18,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   return {
     title: t ? t.name : "Event",
     description: t?.description ?? undefined,
-    alternates: pageAlternates(`/tournaments/${params.slug}`),
+    alternates: pageAlternates(`/tournaments/${params.slug}`, "en"),
     robots: t && !isTournamentIndexable(t) ? { index: false, follow: true } : undefined,
   };
 }

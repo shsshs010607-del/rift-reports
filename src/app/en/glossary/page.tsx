@@ -6,7 +6,7 @@ import { pageAlternates } from "@/lib/i18n";
 export const metadata: Metadata = {
   title: GLOSSARY_META.en.title,
   description: GLOSSARY_META.en.description,
-  alternates: pageAlternates("/glossary"),
+  alternates: pageAlternates("/glossary", "en"),
 };
 
 export default function EnGlossaryPage() {

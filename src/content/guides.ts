@@ -183,7 +183,7 @@ export const PAGE_GUIDES: Record<"deck" | "shops" | "tiers" | "tournaments", { k
     ko: {
       title: "티어리스트 기준과 읽는 법",
       intro:
-        "티어는 최근 대회에서 어떤 덱이 어디까지 올라갔는지를 정리한 참고표입니다. 순위 자체보다 어떤 대회 결과가 반영됐는지 함께 보세요. 지금 목록은 2탄 스피릿포지드 메타에 애틀랜타 RQ 결과를 엮어 만들었습니다.",
+        "티어는 최근 대회에서 어떤 덱이 어디까지 올라갔는지를 정리한 참고표입니다. 순위 자체보다 어떤 결과가 반영됐는지 함께 보세요. 지금 목록은 2탄 스피릿포지드 메타 기준입니다.",
       sections: [
         {
           heading: "무엇을 보고 나눴나",
@@ -204,8 +204,7 @@ export const PAGE_GUIDES: Record<"deck" | "shops" | "tiers" | "tournaments", { k
         {
           heading: "화면 사용법",
           paragraphs: [
-            "덱 타일을 누르면 등록된 메타 덱 리스트로 이동합니다. 리스트가 아직 없으면 시뮬레이터에서 바로 덱을 짜 볼 수 있습니다. 타일 아래 한 줄은 덱 타입과 애틀랜타 RQ 순위, 운영 요약입니다.",
-            "내 MBTI 덱 찾기는 8개 질문으로 성향에 맞는 덱과 상성이 나쁜 덱을 함께 골라 줍니다. 결과는 이미지로 저장해서 공유할 수 있습니다.",
+            "덱 타일을 누르면 등록된 메타 덱 리스트로 이동합니다. 리스트가 아직 없으면 시뮬레이터에서 바로 덱을 짜 볼 수 있습니다. 타일 아래 한 줄은 덱 타입과 운영 요약입니다.",
           ],
         },
         {
@@ -219,7 +218,7 @@ export const PAGE_GUIDES: Record<"deck" | "shops" | "tiers" | "tournaments", { k
     en: {
       title: "How the tier list is built",
       intro:
-        "A tier list summarises where decks have been finishing in recent events. Read it together with the results behind each placement. The current list is built on the Spiritforged meta and the Atlanta RQ standings.",
+        "A tier list summarises where decks have been finishing in recent events. Read it together with the results behind each placement. The current list covers the Spiritforged meta.",
       sections: [
         {
           heading: "What goes into it",
@@ -238,8 +237,7 @@ export const PAGE_GUIDES: Record<"deck" | "shops" | "tiers" | "tournaments", { k
         {
           heading: "Using the page",
           paragraphs: [
-            "Tap a deck tile to open its registered decklist, or the builder when no list is up yet. The line under each tile gives the deck type, its Atlanta RQ placement and how it plays.",
-            "The MBTI deck finder asks eight questions and returns a deck that fits you plus one that clashes. The result can be saved as an image.",
+            "Tap a deck tile to open its registered decklist, or the builder when no list is up yet. The line under each tile gives the deck type and how it plays.",
           ],
         },
         {
