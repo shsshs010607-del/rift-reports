@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { HomeHero } from "@/components/home/home-hero";
 import { HomeLatestReports } from "@/components/home/home-latest-reports";
+import { HomeReportStrip } from "@/components/home/home-report-strip";
 import { HomePriceMini } from "@/components/home/home-price-mini";
 import { HomeEventsNews } from "@/components/home/home-events-news";
 import { MetaSnapshot } from "@/components/home/meta-snapshot";
@@ -42,6 +43,11 @@ export function HomeView({ lang }: { lang: Lang }) {
     <div className="flex flex-col gap-4">
       <Suspense fallback={<HeroFallback />}>
         <HomeHero lang={lang} />
+      </Suspense>
+
+      {/* 최신 리포트 — 히어로 바로 아래 한 줄. 스크롤 전에 글로 가는 입구를 만든다. */}
+      <Suspense fallback={<div className="h-[38px] animate-pulse rounded-md border border-outline-variant bg-surface-container-lowest" />}>
+        <HomeReportStrip lang={lang} />
       </Suspense>
 
       {/* 공식 인스타그램 — 히어로 바로 아래 얇은 한 줄 */}

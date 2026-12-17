@@ -37,6 +37,8 @@ import { CardPool, type PoolTab } from "@/components/deck/card-pool";
 import { DeckList } from "@/components/deck/deck-list";
 import { DeckSteps } from "@/components/deck/deck-steps";
 import { CoupangInline } from "@/components/partner/coupang-pick";
+import { RelatedReportLinks } from "@/components/reports/related-report-links";
+import { SIM_REPORTS } from "@/lib/reports/related";
 import { SampleHand } from "@/components/deck/sample-hand";
 import { ImportDialog } from "@/components/deck/import-dialog";
 import { DECK_RULES, SITE } from "@/lib/constants";
@@ -398,6 +400,9 @@ export function DeckSimulator({
 
       {/* 쿠팡 파트너스 — 덱 이름 줄 아래 한 줄. 본문 톤 그대로 두고 영문판에는 안 뜬다. */}
       <CoupangInline className="-mt-0.5 px-1" label="덱 챙길 때 슬리브·덱박스·플레이매트 보기" />
+
+      {/* 룬·전장·사이드를 짜는 자리라 관련 리포트를 한 줄로만 붙인다. */}
+      <RelatedReportLinks lang={lang} links={SIM_REPORTS} className="-mt-0.5 px-1" />
 
       {/* 덱 작성 가이드 */}
       <DeckSteps counts={counts} activeTab={poolTab} valid={isComplete} onGoto={handleTabChange} />

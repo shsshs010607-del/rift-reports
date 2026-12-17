@@ -9,6 +9,7 @@ import { PostBody } from "@/components/community/post-body";
 import { InstaFollowBar } from "@/components/layout/insta-follow-bar";
 import { pick, type Lang } from "@/lib/i18n";
 import { reportExcerpt, reportTag, reportTitle } from "@/lib/i18n/reports";
+import { shouldShowViewCount } from "@/lib/reports/views";
 
 export async function ReportDetailView({ slug, lang }: { slug: string; lang: Lang }) {
   const [report, all] = await Promise.all([getPublicReport(slug), getReports()]);
@@ -57,9 +58,11 @@ export async function ReportDetailView({ slug, lang }: { slug: string; lang: Lan
         {report.published_at && (
           <time dateTime={report.published_at}>{fmtKstDate(report.published_at)}</time>
         )}
-        <span>
-          {pick(lang, "조회", "Views")} {report.view_count}
-        </span>
+        {shouldShowViewCount(report.view_count) && (
+          <span>
+            {pick(lang, "조회", "Views")} {report.view_count}
+          </span>
+        )}
         <span className="text-ink-soft/70">
           {pick(lang, `읽는 데 약 ${readingMinutes}분`, `${readingMinutes} min read`)}
         </span>

@@ -9,6 +9,8 @@ import { resolveCardText, cardNumber } from "@/lib/types/card";
 import { CARD_DOMAINS, CARD_SETS, CARD_TREATMENTS, CARD_TYPES } from "@/lib/constants";
 import { domainGradient, domainWash, rarityStyle } from "@/lib/card-style";
 import { BAN_TAG } from "@/lib/cards/banned";
+import { cardReportLinks } from "@/lib/reports/related";
+import { RelatedReportLinks } from "@/components/reports/related-report-links";
 import { renderProxyImage, proxyFileName } from "@/lib/cards/proxy-image";
 import { setCollectionQty } from "@/app/me/collection-actions";
 import { LocalizedCard } from "@/components/cards/localized-card";
@@ -73,6 +75,12 @@ export function CardModal({
   const t = locale === "ko" && hasKo && isBase ? resolveCardText(card, "ko") : card.localization.en;
   const wash = domainWash(card.domains);
   const rarity = rarityStyle(card.rarity);
+  const relatedReports = cardReportLinks({
+    setCode: card.setCode,
+    type: card.type,
+    rarity: card.rarity,
+    banned: card.subtypes.includes(BAN_TAG),
+  });
 
   async function downloadProxy() {
     setProxyBusy(true);
@@ -296,6 +304,9 @@ export function CardModal({
               </Row>
             )}
           </dl>
+
+          {/* 이 카드가 다뤄진 글 — 스펙 표 아래 한 줄. */}
+          <RelatedReportLinks lang={lang} links={relatedReports} className="rounded-lg bg-subcanvas/60 px-2.5 py-2" />
 
           {t.text && (
             <CardText

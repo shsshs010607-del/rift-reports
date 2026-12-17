@@ -9,6 +9,7 @@ import { fmtKstDate } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/lib/i18n/use-lang";
 import { reportExcerpt, reportNeedsKoreanNotice, reportTag, reportTitle } from "@/lib/i18n/reports";
+import { shouldShowViewCount } from "@/lib/reports/views";
 
 export type ReportCard = {
   id: string;
@@ -114,9 +115,11 @@ export function ReportsBrowser({ reports }: { reports: ReportCard[] }) {
               )}
               <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-[11px] text-on-surface-variant">
                 <span className="font-semibold text-on-surface">{lead.authorName}</span>
-                <span className="inline-flex items-center gap-1">
-                  <Eye className="h-3 w-3" /> {lead.view_count}
-                </span>
+                {shouldShowViewCount(lead.view_count) && (
+                  <span className="inline-flex items-center gap-1">
+                    <Eye className="h-3 w-3" /> {lead.view_count}
+                  </span>
+                )}
                 <span className="ml-auto inline-flex items-center gap-0.5 font-semibold text-primary">
                   {en ? "Read" : "읽기"} <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
                 </span>
@@ -171,7 +174,11 @@ export function ReportsBrowser({ reports }: { reports: ReportCard[] }) {
                       )}
                     </span>
                     <span className="hidden shrink-0 items-center gap-1 self-center text-[11px] text-outline sm:flex">
-                      <Eye className="h-3 w-3" /> {r.view_count}
+                      {shouldShowViewCount(r.view_count) && (
+                        <>
+                          <Eye className="h-3 w-3" /> {r.view_count}
+                        </>
+                      )}
                     </span>
                   </Link>
                 </li>
