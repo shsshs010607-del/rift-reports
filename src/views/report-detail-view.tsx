@@ -71,7 +71,7 @@ export async function ReportDetailView({ slug, lang }: { slug: string; lang: Lan
       {en && (
         <p className="mt-4 flex items-start gap-2 rounded-xl border border-line/70 bg-subcanvas/50 px-3.5 py-3 text-body-sm leading-relaxed text-ink-soft">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-          This report is written in Korean. The English title and summary are ours; the full text is the original Korean piece.
+          The full text below is the original Korean piece. The English title and summary are ours.
         </p>
       )}
 
