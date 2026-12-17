@@ -13,7 +13,7 @@ import { pick, type Lang } from "@/lib/i18n";
 import { reportHref, reportLabel, tierReportLink } from "@/lib/reports/related";
 
 /**
- * 덱 티어리스트 보드 (S·A·B·C·Z). 레전드 기준, 2탄 스피릿포지드 한국 기준 + 애틀랜타 RQ.
+ * 덱 티어리스트 보드 (S·A·B·C·Z). 레전드 기준, 2탄 스피릿포지드 메타.
  */
 export async function TierBoard({ lang }: { lang: Lang }) {
   let legendByName = new Map<string, Card>();
@@ -131,8 +131,8 @@ export async function TierBoard({ lang }: { lang: Lang }) {
       <p className="px-1 text-[11px] leading-relaxed text-outline">
         {pick(
           lang,
-          "※ 2탄 스피릿포지드 메타 기준입니다. 애틀랜타 RQ 스탠딩을 참고해 순위를 적었고, 새 대회 결과가 쌓이면 다시 조정합니다. 카드 이미지는 각 덱의 레전드입니다.",
-          "※ Spiritforged meta, ranked on the Atlanta RQ standings. Revised as new event results come in. Card art shows each deck's legend.",
+          "※ 2탄 스피릿포지드 메타 기준입니다. 국내 상위 입상 결과를 참고해 티어를 나눴고, 새 대회 결과가 쌓이면 다시 조정합니다. 카드 이미지는 각 덱의 레전드입니다.",
+          "※ Spiritforged meta, weighted by recent top finishes. Revised as new event results come in. Card art shows each deck's legend.",
         )}
       </p>
     </div>
