@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "Contact",
   description:
     "How to reach the RIBA.GG team about card data errors, event results, store details, site bugs, or advertising and partnerships.",
-  alternates: pageAlternates("/contact"),
+  alternates: pageAlternates("/contact", "en"),
 };
 
 const EMAIL = "contact@riba.gg";
