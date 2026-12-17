@@ -50,14 +50,21 @@ export function localePath(lang: Lang, href: string): string {
 /**
  * 페이지 메타데이터의 canonical + 언어 대체 링크(hreflang).
  * `path` 는 접두사 없는 경로("/cards", "/reports/foo").
+ *
+ * `lang` 은 그 페이지 자신의 언어다. `/en` 페이지는 자기 영문 주소를 canonical 로
+ * 가리켜야 한다. 예전에는 언어를 받지 않아 `/en/cards` 의 canonical 이 `/cards`(한국어)로
+ * 나갔고, Search Console 이 영문판 전체를 "적절한 표준 태그가 포함된 대체 페이지"로 묶었다.
+ * 언어 대체 링크(hreflang)는 두 언어 모두 그대로 둔다.
  */
-export function pageAlternates(path: string): Metadata["alternates"] {
+export function pageAlternates(path: string, lang: Lang = "ko"): Metadata["alternates"] {
   const clean = path === "/" ? "" : path;
+  const ko = clean || "/";
+  const en = `/en${clean}`;
   return {
-    canonical: clean || "/",
+    canonical: lang === "en" ? en : ko,
     languages: {
-      ko: clean || "/",
-      en: `/en${clean}`,
+      ko,
+      en,
     },
   };
 }
