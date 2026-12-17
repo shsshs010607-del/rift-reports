@@ -6,7 +6,7 @@ import { pageAlternates } from "@/lib/i18n";
 export const metadata: Metadata = {
   title: "Local stores",
   description: "Riftbound card shops and sanctioned stores across Korea, by region.",
-  alternates: pageAlternates("/shops"),
+  alternates: pageAlternates("/shops", "en"),
 };
 export const revalidate = 3600;
 
