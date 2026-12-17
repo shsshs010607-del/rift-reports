@@ -4,6 +4,7 @@ import { getPublicReport, getReports } from "@/lib/queries";
 import { ReportDetailView } from "@/views/report-detail-view";
 import { pageAlternates } from "@/lib/i18n";
 import { reportExcerpt, reportTitle } from "@/lib/i18n/reports";
+import { jsonLdText, reportStructuredData } from "@/lib/seo/reports";
 
 export const revalidate = 1800;
 
@@ -26,5 +27,17 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
 
 export default async function EnReportDetailPage(props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
-  return <ReportDetailView slug={params.slug} lang="en" />;
+  const report = await getPublicReport(params.slug);
+
+  return (
+    <>
+      {report && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdText(reportStructuredData(report, "en")) }}
+        />
+      )}
+      <ReportDetailView slug={params.slug} lang="en" />
+    </>
+  );
 }
