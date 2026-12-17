@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Reports",
   description:
     "Riftbound meta analysis, tournament recaps and card reviews from the RIBA.GG team.",
-  alternates: pageAlternates("/reports"),
+  alternates: pageAlternates("/reports", "en"),
 };
 
 export const revalidate = 1800;
