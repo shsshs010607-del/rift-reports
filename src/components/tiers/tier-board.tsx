@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Trophy } from "lucide-react";
+import { ArrowRight, FileText, Trophy } from "lucide-react";
 
 import { getCardService } from "@/lib/services/cardService";
 import type { Card } from "@/lib/types/card";
@@ -10,6 +10,7 @@ import { TIER_DECKS, TIER_META } from "@/lib/data/tier-list";
 import { getBestMetaDeckByLegend, getMetaDecks } from "@/lib/meta-decks";
 import { cn } from "@/lib/utils";
 import { pick, type Lang } from "@/lib/i18n";
+import { reportHref, reportLabel, tierReportLink } from "@/lib/reports/related";
 
 /**
  * 덱 티어리스트 보드 (S·A·B·C·Z). 레전드 기준, 2탄 스피릿포지드 한국 기준 + 애틀랜타 RQ.
@@ -67,8 +68,9 @@ export async function TierBoard({ lang }: { lang: Lang }) {
                 const href = meta
                   ? `${lang === "en" ? "/en" : ""}/sim/deck?d=${encodeURIComponent(meta.deck_code)}`
                   : `${lang === "en" ? "/en" : ""}/decks?legend=${encodeURIComponent(deck.legendEn)}`;
+                const related = tierReportLink(deck.id, legend?.setCode);
                 return (
-                  <li key={deck.id}>
+                  <li key={deck.id} className="flex flex-col">
                     <Link
                       href={href}
                       className="group flex h-full flex-col overflow-hidden rounded-md border border-outline-variant/80 bg-surface-container-lowest transition hover:border-primary/40"
@@ -110,6 +112,14 @@ export async function TierBoard({ lang }: { lang: Lang }) {
                           <ArrowRight className="h-3 w-3" />
                         </span>
                       </div>
+                    </Link>
+                    {/* 이 덱으로 읽을 글 한 줄 — 타일 아래에 작게 둬서 그리드를 흐트러뜨리지 않는다. */}
+                    <Link
+                      href={reportHref(related, lang)}
+                      className="mt-0.5 inline-flex items-center gap-1 truncate px-0.5 text-[11px] font-medium text-on-surface-variant transition hover:text-primary"
+                    >
+                      <FileText className="h-3 w-3 shrink-0 text-outline" aria-hidden />
+                      <span className="truncate">{reportLabel(related, lang)}</span>
                     </Link>
                   </li>
                 );
