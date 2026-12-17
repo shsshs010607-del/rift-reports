@@ -64,6 +64,46 @@ export const REPORT_EN: Record<string, { title: string; excerpt?: string }> = {
     excerpt:
       "From the Sept 18 launch to the December Korea Major: Nexus Nights, store qualifiers and open qualifier dates in one place.",
   },
+  "spiritforged-day-one-buying": {
+    title: "Spiritforged tomorrow: buy a box or singles?",
+    excerpt:
+      "What to buy and build first on Spiritforged day one: the expected value of a carton, the odds of finishing a deck, and decks you can run on a set budget.",
+  },
+  "spiritforged-day-one-legends": {
+    title: "Twelve new legends, and what to bring to a store event this weekend",
+    excerpt:
+      "On release day: which of the twelve new legends are worth sleeving up this weekend, how Origins decks hold up with Spiritforged cards, and what the legends cost.",
+  },
+  "spiritforged-origins-swaps": {
+    title: "Keep your Origins deck, add a few Spiritforged cards for the weekend",
+    excerpt:
+      "Second weekend of Spiritforged. Leave the 39 Origins cards alone and slot in a few on-colour Spiritforged cards — Kai'Sa, Annie, Master Yi and more.",
+  },
+  "atlanta-rq-sideboard": {
+    title: "Spiritforged sideboards: what goes in the eight slots now",
+    excerpt:
+      "In the Spiritforged meta the sideboard starts with gear removal and reaction cards. An eight-card build that costs 2,400 won at Korean shops, plus swaps by matchup.",
+  },
+  "spiritforged-low-rarity-keepers": {
+    title: "Spiritforged commons and uncommons that last until set five",
+    excerpt:
+      "109 of the 124 Spiritforged commons and uncommons are 300 won at Korean shops. These are the low-rarity cards still in top-eight lists in set five, with Korean prices.",
+  },
+  "legacy-price-shift-spiritforged": {
+    title: "Legacy open on Jan 29: half of Korean Spiritforged singles sit at 300 won",
+    excerpt:
+      "Riot posted the Legacy store raffle schedule, so I repriced Spiritforged singles at Korean shops: half of the base set is 300 won, and only a handful pass 10,000 won.",
+  },
+  "spiritforged-battlefield-picks": {
+    title: "Three battlefields, and why every deck picks different ground",
+    excerpt:
+      "Three battlefield slots are not one good pick. In 1v1 one of three comes up at random, and in best-of-three you choose first and still get a random one later. What the top decks pick and why.",
+  },
+  "spiritforged-rune-splits": {
+    title: "Twelve runes in Spiritforged: why the split runs 6/6, 7/5 or 11/1",
+    excerpt:
+      "Twelve runes usually go six and six across two domains, but among 36 tournament decks in the Spiritforged meta the split was 7/5 in eight decks, 8/4 in two and 11/1 in one.",
+  },
 };
 
 type Reportish = { slug: string; title: string; excerpt?: string | null; tag?: string | null };
@@ -84,12 +124,10 @@ export function reportTitle(report: Reportish, lang: Lang): string {
   return tag ? `New ${tag.toLowerCase()} report` : "New report";
 }
 
-/** 요약 — /en 은 매핑, 없으면 한국어 본문 안내 */
+/** 요약 — /en 은 매핑, 없으면 null(본문이 한국어라는 안내는 화면에서 따로 한 번만 한다) */
 export function reportExcerpt(report: Reportish, lang: Lang): string | null {
   if (lang === "ko") return report.excerpt ?? null;
-  const mapped = REPORT_EN[report.slug]?.excerpt;
-  if (mapped) return mapped;
-  return report.excerpt ? "This report is written in Korean." : null;
+  return REPORT_EN[report.slug]?.excerpt ?? null;
 }
 
 /** 매핑에 없는 글 — /en 에서 본문이 한국어임을 알리는 문구 */
