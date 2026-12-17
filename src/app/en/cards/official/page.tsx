@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "Official card index",
   description:
     "Riftbound card text straight from Riot's official content API, including sets that have not launched in Korea yet.",
-  alternates: pageAlternates("/cards/official"),
+  alternates: pageAlternates("/cards/official", "en"),
 };
 
 export default async function EnOfficialCardsPage() {
