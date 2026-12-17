@@ -21,7 +21,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
     title: reportTitle(report, "en"),
     description: reportExcerpt(report, "en") ?? undefined,
     openGraph: report.cover_image_url ? { images: [report.cover_image_url] } : undefined,
-    alternates: pageAlternates(`/reports/${params.slug}`),
+    alternates: pageAlternates(`/reports/${params.slug}`, "en"),
   };
 }
 
