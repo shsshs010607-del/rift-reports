@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: { default: "RIBA.GG · Riftbound game info", template: "%s · RIBA.GG" },
   description:
     "Riftbound (League of Legends TCG) info hub, card DB, meta decks, tier list, deck builder, prices and tournament tools.",
-  alternates: pageAlternates("/"),
+  alternates: pageAlternates("/", "en"),
   openGraph: {
     siteName: "RIBA.GG",
     locale: "en_US",

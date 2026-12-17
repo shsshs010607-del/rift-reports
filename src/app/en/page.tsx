@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: { absolute: "RIBA.GG · Riftbound card DB, meta decks & tournament tools" },
   description:
     "English home of RIBA.GG, Riftbound (League of Legends TCG) card database, meta decks, tier list, deck builder, prices, store events and a Swiss cut calculator.",
-  alternates: pageAlternates("/"),
+  alternates: pageAlternates("/", "en"),
   openGraph: {
     title: "RIBA.GG · Riftbound game info",
     description:
