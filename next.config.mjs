@@ -60,7 +60,8 @@ const nextConfig = {
        */
       { source: "/en/sim/origins", destination: "/sim/origins.html" },
       { source: "/en/sim/spiritforged", destination: "/sim/spiritforged.html" },
-      { source: "/en/sim/promo", destination: "/sim/promo.html" },
+      // 영문 프로모 페이지는 정적 HTML 원문 자체를 영어로 둔 별도 파일을 서빙한다(비JS 크롤러도 영문).
+      { source: "/en/sim/promo", destination: "/sim/promo-en.html" },
       { source: "/en/sim/mbti", destination: "/sim/mbti.html" },
     ];
   },
@@ -80,6 +81,7 @@ const nextConfig = {
       { source: "/sim/origins.html", destination: "/sim/origins", permanent: true },
       { source: "/sim/spiritforged.html", destination: "/sim/spiritforged", permanent: true },
       { source: "/sim/promo.html", destination: "/sim/promo", permanent: true },
+      { source: "/sim/promo-en.html", destination: "/en/sim/promo", permanent: true },
       { source: "/sim/mbti.html", destination: "/sim/mbti", permanent: true },
     ];
   },
