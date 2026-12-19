@@ -1,5 +1,3 @@
-import { Suspense } from "react";
-
 import { PageHeading } from "@/components/ui/page-heading";
 import { ReportsBrowser } from "@/components/reports/reports-browser";
 import { getReports } from "@/lib/queries";
@@ -20,25 +18,19 @@ export async function ReportsView({ lang }: { lang: Lang }) {
       />
 
       <div className="mt-3">
-        <Suspense
-          fallback={
-            <div className="h-64 animate-pulse rounded-lg border border-outline-variant bg-surface-container-lowest" aria-hidden />
-          }
-        >
-          <ReportsBrowser
-            reports={reports.map((r) => ({
-              id: r.id,
-              slug: r.slug,
-              title: r.title,
-              excerpt: r.excerpt,
-              tag: r.tag,
-              published_at: r.published_at,
-              view_count: r.view_count,
-              cover_image_url: r.cover_image_url,
-              authorName: r.author?.username ?? "RIBA.GG",
-            }))}
-          />
-        </Suspense>
+        <ReportsBrowser
+          reports={reports.map((r) => ({
+            id: r.id,
+            slug: r.slug,
+            title: r.title,
+            excerpt: r.excerpt,
+            tag: r.tag,
+            published_at: r.published_at,
+            view_count: r.view_count,
+            cover_image_url: r.cover_image_url,
+            authorName: r.author?.username ?? "RIBA.GG",
+          }))}
+        />
       </div>
     </div>
   );

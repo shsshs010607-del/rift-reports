@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import Link from "next/link";
 
 import { HomeHero } from "@/components/home/home-hero";
@@ -13,19 +12,6 @@ import { pick, type Lang } from "@/lib/i18n";
 // 홈은 히어로 → 추천 메타 → 최신 리포트·시세 → 대회·소식 순서로 한눈에 읽힌다.
 export const HOME_REVALIDATE = 3600;
 
-/** 히어로 자리를 미리 잡아 두는 스켈레톤 (다크 배너와 같은 톤). */
-function HeroFallback() {
-  return <div className="h-[300px] animate-pulse rounded-xl border border-[#1e293b] bg-[#0b1220]" />;
-}
-
-function PanelFallback({ className }: { className?: string }) {
-  return (
-    <div
-      className={`animate-pulse rounded-lg border border-outline-variant bg-surface-container-lowest ${className ?? "h-56"}`}
-    />
-  );
-}
-
 /** 보조 도구 — 예전 '전체 메뉴' 그리드와 초보자 배너를 한 줄 링크로 압축했다. */
 const TOOLS = [
   { href: "/rules", ko: "초보자 가이드", en: "Beginner guide" },
@@ -36,39 +22,34 @@ const TOOLS = [
   { href: "/cards/proxy", ko: "프록시 출력", en: "Proxy print" },
 ];
 
-/** 홈 — 게임 정보 대시보드. */
+/**
+ * 홈 — 게임 정보 대시보드.
+ *
+ * 예전에는 각 블록을 <Suspense> 로 감싸 스켈레톤을 먼저 보냈다. 그러면 첫 HTML의 <main>
+ * 에는 스켈레톤만 있고 실제 목록은 뒤따르는 스트리밍 조각에 담겨, JS를 실행하지 않는
+ * 크롤러(AdSense 심사 등)에게는 빈 화면으로 보였다. 데이터 대기를 서버에서 마치고
+ * 블록을 그대로 <main> 안에 렌더한다.
+ */
 export function HomeView({ lang }: { lang: Lang }) {
   const en = lang === "en";
   return (
     <div className="flex flex-col gap-4">
-      <Suspense fallback={<HeroFallback />}>
-        <HomeHero lang={lang} />
-      </Suspense>
+      <HomeHero lang={lang} />
 
       {/* 최신 리포트 — 히어로 바로 아래 한 줄. 스크롤 전에 글로 가는 입구를 만든다. */}
-      <Suspense fallback={<div className="h-[38px] animate-pulse rounded-md border border-outline-variant bg-surface-container-lowest" />}>
-        <HomeReportStrip lang={lang} />
-      </Suspense>
+      <HomeReportStrip lang={lang} />
 
       {/* 공식 인스타그램 — 히어로 바로 아래 얇은 한 줄 */}
       <InstaFollowBar lang={lang} />
 
-      <Suspense fallback={<PanelFallback className="h-72" />}>
-        <MetaSnapshot lang={lang} />
-      </Suspense>
+      <MetaSnapshot lang={lang} />
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
-          <Suspense fallback={<PanelFallback className="h-72" />}>
-            <HomeLatestReports lang={lang} />
-          </Suspense>
-          <Suspense fallback={<PanelFallback className="h-56" />}>
-            <HomeEventsNews lang={lang} />
-          </Suspense>
+          <HomeLatestReports lang={lang} />
+          <HomeEventsNews lang={lang} />
         </div>
-        <Suspense fallback={<PanelFallback className="h-80" />}>
-          <HomePriceMini lang={lang} />
-        </Suspense>
+        <HomePriceMini lang={lang} />
       </div>
 
       <nav
