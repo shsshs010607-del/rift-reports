@@ -15,6 +15,8 @@ import {
   Users,
 } from "lucide-react";
 
+import { InfoGuide } from "@/components/seo/info-guide";
+import { PAGE_GUIDES } from "@/content/guides";
 import { CutSimulation, type CutCalcInput, type CutCalcResult } from "@/lib/sim/swiss-cut";
 import { useLang } from "@/lib/i18n/use-lang";
 import { cn } from "@/lib/utils";
@@ -762,6 +764,8 @@ export function CutCalculator() {
           )}
         </section>
       </div>
+
+      <InfoGuide doc={PAGE_GUIDES.cutCalculator[lang]} id="cut-calculator-guide" />
     </div>
   );
 }

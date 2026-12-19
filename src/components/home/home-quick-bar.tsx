@@ -7,7 +7,6 @@ import {
   Sparkles,
   Trophy,
   TrendingUp,
-  Wand2,
   Wallet,
 } from "lucide-react";
 
@@ -19,7 +18,6 @@ const QUICK_LINKS = [
   { href: "/tiers", label: "티어리스트", labelEn: "Tier list", icon: Trophy },
   { href: "/sim/deck", label: "덱 시뮬레이터", labelEn: "Deck builder", icon: Layers },
   { href: "/sim/cut-calculator", label: "컷 계산기", labelEn: "Cut calculator", icon: Calculator },
-  { href: "/sim/mbti", label: "MBTI 덱 찾기", labelEn: "MBTI deck", icon: Wand2 },
   { href: "/collection", label: "내 컬렉션 가치", labelEn: "Collection value", icon: Wallet },
   { href: "/trading", label: "카드 시세", labelEn: "Card prices", icon: TrendingUp },
 ];

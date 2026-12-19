@@ -18,7 +18,6 @@ export const STATIC_SIM_PAGES: readonly string[] = [
   "/sim/origins",
   "/sim/spiritforged",
   "/sim/promo",
-  "/sim/mbti",
 ];
 
 /**

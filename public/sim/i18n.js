@@ -185,6 +185,9 @@
       "attend and get a 3-card promo pack. This simulator opens them.",
     "내 주변 넥서스 나이트 찾기 →": "Find a Nexus Night near me →",
     "5팩 한번에 보기": "Open 5 packs at once",
+    "프로모 팩 열기": "Open promo pack",
+    "★ 커스텀 아트 테모! ★": "★ Custom-art Teemo! ★",
+    "★ 프로모 룬! ★": "★ Promo rune! ★",
     "위 버튼을 눌러 프로모 팩을 열어보세요.": "Press the button above to open a promo pack.",
     "라이엇 공식 \"Nexus Night Prize Pack\" 안내(25장 = 커스텀 아트 테모 1 · 프로모 룬 6 · 패럴렐 포일 18) 기준으로 구성했습니다. 팩 하나당 테모 1.5% · 프로모 룬 15% 확률로 한 장 포함되며(둘 다 아니면 3장 모두 일반 카드), 3장 모두 서로 다른 카드로 나갑니다(중복 없음). 테모 커스텀 아트·프로모 룬·패럴렐 포일 25종 전부 실제 넥서스 나이트 프로모 스캔 이미지입니다. 시세는 TCGplayer 실거래 호가(2026-09-16 기준, 원화 환산)를 참고해 되팔 때 받을 만한 값으로 50% 할인 표시한 추정치입니다.":
       'Built from Riot\'s official "Nexus Night Prize Pack" (25 cards = 1 custom-art Teemo · 6 promo runes · 18 parallel foils). Each pack includes Teemo at 1.5% or a promo rune at 15% (otherwise all three cards are regular), and all three cards are different. All 25 images are real Nexus Night promo scans. Prices are TCGplayer asking prices (as of 2026-09-16, converted to KRW) discounted 50% as an estimate of resale value.',
