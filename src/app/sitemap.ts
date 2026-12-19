@@ -15,6 +15,7 @@ const STATIC_PATHS = [
   "/tiers",
   "/cards",
   "/cards/official",
+  "/cards/proxy",
   "/decks",
   "/sim/deck",
   "/sim/cut-calculator",

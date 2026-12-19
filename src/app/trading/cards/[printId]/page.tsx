@@ -25,6 +25,9 @@ export async function generateMetadata(props: {
   return {
     title: res.print.ko_name || res.print.name,
     alternates: { canonical: `/trading/cards/${params.printId}` },
+    // 판본별 시세 카드 약 600개 — 시세 숫자 몇 줄뿐인 자동생성 화면이라 색인에서 빼고
+    // 링크는 따라가게 둔다(AdSense "가치가 별로 없는 콘텐츠" 대응).
+    robots: { index: false, follow: true },
   };
 }
 

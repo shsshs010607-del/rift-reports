@@ -15,6 +15,7 @@ import {
 } from "@/components/tournaments/tournament-card";
 import { cn } from "@/lib/utils";
 import { pick, type Lang } from "@/lib/i18n";
+import { tournamentName } from "@/lib/i18n/tournaments";
 
 function Row({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -61,7 +62,7 @@ export async function TournamentDetailView({ slug, lang }: { slug: string; lang:
           {pick(lang, " 대회", "")}
         </span>
       </div>
-      <h1 className="mt-2 font-display text-headline-lg text-ink">{t.name}</h1>
+      <h1 className="mt-2 font-display text-headline-lg text-ink">{tournamentName(t, lang)}</h1>
 
       <div className="mt-5 flex flex-col gap-2 rounded-2xl border border-line/80 bg-card p-4">
         <Row icon={<CalendarDays className="h-4 w-4" />}>

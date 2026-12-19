@@ -4,6 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#0a0b10" />
+<meta name="google-adsense-account" content="ca-pub-5310171214105326" />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5310171214105326" crossorigin="anonymous"></script>
 <script>
 /* GA4 — 이 페이지는 public/ 밑 정적 HTML이라 Next.js 레이아웃의 GoogleAnalytics 컴포넌트를
  * 안 거친다. GTM이 "태그되지 않음"으로 잡아내서 여기 따로 심음. 허용 호스트(riba.gg)만
@@ -24,20 +26,9 @@
 })();
 </script>
 <script>
-/* AdSense 로더 — 이 페이지도 정적 HTML이라 layout.tsx의 AdSenseScript를 안 거친다.
- * 광고칸 자체(#adUnit)는 본문 하단에 있음. 허용 호스트는 src/lib/ads.ts의
- * adsAllowedHere()와 동일. */
-(function(){
-  var ADS_CLIENT = 'ca-pub-5310171214105326';
-  var ALLOWED_HOSTS = ['riba.gg', 'www.riba.gg'];
-  if (ALLOWED_HOSTS.indexOf(location.hostname.toLowerCase()) === -1) return;
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADS_CLIENT;
-  s.crossOrigin = 'anonymous';
-  document.head.appendChild(s);
-  window.__adsAllowed = true;
-})();
+/* AdSense 로더 스크립트는 위 <head>에 정적으로 들어 있다(비JS 크롤러도 HTML에서 본다).
+ * 여기서는 광고칸(#adUnit)을 띄울 허용 호스트인지만 표시한다 — src/lib/ads.ts의 adsAllowedHere()와 동일. */
+window.__adsAllowed = ['riba.gg', 'www.riba.gg'].indexOf(location.hostname.toLowerCase()) !== -1;
 </script>
 <title>Riftbound Nexus Night Promo Pack Simulator | RIBA.GG</title>
 <meta name="description" content="Open a 3-card Nexus Night promo pack from Riftbound store events. See the odds and estimated prices for the 25 promo cards: custom-art Teemo, promo runes and parallel foils." />
@@ -275,6 +266,9 @@
   html[lang="en"] .guide .guide-ko{display:none;}
   html[lang="en"] .guide .guide-en{display:block;}
   @media (max-width:640px){ .guide{padding:22px 16px;} }
+  .trust-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:12px auto 0;font-size:12px;line-height:1.6;}
+  .trust-links a{color:var(--text-dim);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:1px;}
+  .trust-links a:hover{color:var(--text);border-bottom-color:currentColor;}
 </style>
 </head>
 <body>
@@ -313,6 +307,13 @@
     All 25 images are real Nexus Night promo scans.
     Prices are TCGplayer asking prices (as of 2026-09-16, converted to KRW) discounted 50% as an estimate of resale value.
   </footer>
+
+  <nav class="trust-links" aria-label="Site info">
+    <a href="/en/about">About</a>
+    <a href="/en/contact">Contact</a>
+    <a href="/en/privacy">Privacy</a>
+    <a href="/en/terms">Terms</a>
+  </nav>
 
   <section class="guide" aria-label="Nexus Night promo pack simulator guide">
     <div class="guide-en" lang="en">

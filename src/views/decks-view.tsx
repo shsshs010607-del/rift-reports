@@ -1,5 +1,3 @@
-import { Suspense } from "react";
-
 import { PageHeading } from "@/components/ui/page-heading";
 import { MetaDeckBrowser, type DeckCardIndex } from "@/components/decks/meta-deck-browser";
 import { CoupangPick } from "@/components/partner/coupang-pick";
@@ -81,9 +79,7 @@ export async function DecksView({ lang }: { lang: Lang }) {
           </p>
         </div>
       ) : (
-        <Suspense fallback={<div className="mt-4 h-64 animate-pulse rounded-2xl bg-subcanvas/40" />}>
-          <MetaDeckBrowser decks={decks} images={images} cardIndex={index} />
-        </Suspense>
+        <MetaDeckBrowser decks={decks} images={images} cardIndex={index} />
       )}
 
       <CoupangPick className="mt-10" />

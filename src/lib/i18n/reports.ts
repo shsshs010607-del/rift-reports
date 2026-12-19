@@ -4,9 +4,9 @@ import type { Lang } from "@/lib/i18n";
  * 리포트 영문 표기.
  *
  * 리포트 본문과 제목은 Supabase `reports` 테이블의 한국어 한 벌뿐이다(영문 컬럼 없음).
- * 그래서 /en 에서 한국어 제목이 그대로 새어 나가지 않도록 slug 별 영문 제목·요약을
- * 여기서 붙인다. 여기에 없는 새 글은 태그 영문 + 안내 문구로 대체하고, 본문이
- * 한국어라는 사실을 화면에 밝힌다. 새 글을 발행하면 이 표에 한 줄 추가하면 된다.
+ * 그래서 /en 에서는 slug 별 영문 제목·요약을 여기서 붙인다. 이 표에 없는 새 글은
+ * 빈 placeholder 대신 한국어 원문 제목·요약을 그대로 쓰고, 본문이 한국어라는 사실을
+ * 화면에 밝힌다. 새 글을 발행하면 이 표에 한 줄 추가하면 된다.
  */
 
 /** 태그 한글 → 영문 */
@@ -104,6 +104,16 @@ export const REPORT_EN: Record<string, { title: string; excerpt?: string }> = {
     excerpt:
       "Twelve runes usually go six and six across two domains, but among 36 tournament decks in the Spiritforged meta the split was 7/5 in eight decks, 8/4 in two and 11/1 in one.",
   },
+  "spiritforged-gear-removal": {
+    title: "Why the unit survives your kill shot in Spiritforged",
+    excerpt:
+      "You throw Hextech Ray at a 3-might unit and Guardian Angel tears instead, Zhonya's Hourglass flips, and Not So Fast cuts the spell. The cards that break a kill in Spiritforged come in three groups: insurance planted ahead of time, reaction cards from hand, and cards that change combat math. What each one stops and how to play around it.",
+  },
+  "spiritforged-final-point": {
+    title: "At 7 points, conquering does not always give you the eighth point",
+    excerpt:
+      "In a 1v1 game to 8 points, once you are at 7 or more, conquering only scores if you already scored from every battlefield this turn. Take one battlefield at 7 and you draw a card instead. How to finish by holding, the order for taking two battlefields in one turn, and the Spiritforged cards that score outside conquer.",
+  },
 };
 
 type Reportish = { slug: string; title: string; excerpt?: string | null; tag?: string | null };
@@ -115,19 +125,16 @@ export function reportTag(tag: string | null | undefined, lang: Lang): string | 
   return REPORT_TAG_EN[tag] ?? tag;
 }
 
-/** 제목 — /en 은 매핑, 없으면 태그 기반 영문 제목(한국어 노출 금지) */
+/** 제목 — /en 은 매핑, 없으면 한국어 원문 제목(빈 placeholder 제목을 만들지 않는다) */
 export function reportTitle(report: Reportish, lang: Lang): string {
   if (lang === "ko") return report.title;
-  const mapped = REPORT_EN[report.slug]?.title;
-  if (mapped) return mapped;
-  const tag = reportTag(report.tag, "en");
-  return tag ? `New ${tag.toLowerCase()} report` : "New report";
+  return REPORT_EN[report.slug]?.title ?? report.title;
 }
 
-/** 요약 — /en 은 매핑, 없으면 null(본문이 한국어라는 안내는 화면에서 따로 한 번만 한다) */
+/** 요약 — /en 은 매핑, 없으면 한국어 원문 요약(본문이 한국어라는 안내는 화면에서 따로 한 번만 한다) */
 export function reportExcerpt(report: Reportish, lang: Lang): string | null {
   if (lang === "ko") return report.excerpt ?? null;
-  return REPORT_EN[report.slug]?.excerpt ?? null;
+  return REPORT_EN[report.slug]?.excerpt ?? report.excerpt ?? null;
 }
 
 /** 매핑에 없는 글 — /en 에서 본문이 한국어임을 알리는 문구 */
