@@ -7,7 +7,7 @@ import type { GuideDoc } from "@/components/seo/info-guide";
  * 걸리는 지점을 본문 텍스트로 남긴다. 화면 위젯을 그대로 옮겨 적지 않고 설명을 붙인다.
  */
 export const PAGE_GUIDES: Record<
-  "deck" | "shops" | "tiers" | "tournaments" | "cutCalculator",
+  "deck" | "shops" | "tiers" | "tournaments" | "cutCalculator" | "proxy",
   { ko: GuideDoc; en: GuideDoc }
 > = {
   deck: {
@@ -418,6 +418,95 @@ export const PAGE_GUIDES: Record<
             "Past rounds are simulated at a 50% win rate, and remaining rounds pair players on the same score. Drops, byes and deck checks are ignored.",
             "Results come from 3,000-5,000 random simulations and can wobble by about ±1%p. Treat them as a reference, not official standings.",
             "Your inputs are written into the URL, so you can copy the link to share the same setup.",
+          ],
+        },
+      ],
+    },
+  },
+
+  proxy: {
+    ko: {
+      title: "프록시 출력 사용법과 인쇄 규격",
+      intro:
+        "리프트바운드 카드를 덱 테스트용 프록시 시트로 뽑는 방법입니다. 규격과 인쇄 설정, 주의사항을 정리했습니다.",
+      sections: [
+        {
+          heading: "프록시가 무엇인가요",
+          paragraphs: [
+            "프록시는 공식 카드 대신 같은 크기로 인쇄해 덱 테스트에 쓰는 카드입니다. 손에 없는 카드로 덱을 미리 돌려 보거나, 새 덱 아이디어를 매장 대회 전에 점검할 때 씁니다.",
+            "공식 대회에서 프록시를 쓰려면 주최 측 안내를 먼저 확인하세요. 리프트바운드 공식 대회는 실제 카드만 허용하는 경우가 많습니다.",
+          ],
+        },
+        {
+          heading: "사용법",
+          paragraphs: [
+            "위 검색창에서 카드명·효과·번호로 카드를 찾고, 영역·유형·코스트·확장팩으로 좁힐 수 있습니다. 카드를 누르면 한 장씩 담기고, 오른쪽 담은 카드 목록에서 수량을 늘리거나 줄입니다.",
+            "덱 불러오기를 열어 덱 시뮬레이터의 덱 코드(rr1.…)나 공유 링크를 붙여 넣으면 덱의 전설·챔피언·주 덱·전장·룬이 한 번에 담깁니다. 필요 없는 카드는 목록에서 빼면 됩니다.",
+            "담은 카드가 준비되면 인쇄 시트 저장(PNG)을 누릅니다. 한 장을 넘으면 페이지 수만큼 PNG가 차례로 저장됩니다.",
+          ],
+        },
+        {
+          heading: "인쇄 규격",
+          bullets: [
+            "A4 210×297mm, 300DPI 이미지로 저장됩니다.",
+            "세로 카드는 63×88mm, 3열×3행으로 페이지당 9장입니다.",
+            "전장처럼 가로인 카드는 88×63mm, 2열×4행으로 페이지당 8장입니다.",
+            "카드 사이에 자를 때 쓰는 컷 가이드 선이 들어갑니다.",
+            "인쇄할 때는 용지 크기 A4, 배율 100%(실제 크기)로 설정하세요. '페이지에 맞춤'을 켜면 카드 크기가 달라집니다.",
+            "파일 이름 끝에 저장 시각이 붙어서 여러 번 저장해도 구분됩니다.",
+          ],
+        },
+        {
+          heading: "알아 두실 점",
+          bullets: [
+            "프록시는 플레이테스트용입니다. 판매하거나 공식 대회에서 쓰지 마세요.",
+            "카드 이미지는 라이엇 공개 이미지를 쓰므로, 프록시 시트를 배포하거나 파는 용도로 쓰지 마세요.",
+            "시트는 브라우저에서 바로 이미지로 만들어지고 서버에 저장되지 않습니다.",
+            "카드 이미지를 불러오지 못하면 일부 카드가 빈칸으로 나올 수 있습니다. 새로고침한 뒤 다시 저장해 보세요.",
+            "수량은 카드 한 종당 최대 99장까지 담을 수 있습니다.",
+          ],
+        },
+      ],
+    },
+    en: {
+      title: "How to print proxies: layout and print settings",
+      intro:
+        "Print Riftbound cards as playtest proxies at real size. Here is how the builder works, what the sheets look like, and what to check before you print.",
+      sections: [
+        {
+          heading: "What a proxy is",
+          paragraphs: [
+            "A proxy is a printed stand-in the size of the real card, used for testing decks. It lets you try a deck before you own the cards or check a new idea before a store event.",
+            "Check the organizer's rules first if you plan to use proxies at an event. Official Riftbound events often require real cards.",
+          ],
+        },
+        {
+          heading: "Using the builder",
+          paragraphs: [
+            "Search by card name, rules text or collector number, or narrow the list by domain, type, cost and set. Tap a card to add one copy, then change the count in the list on the right.",
+            "Open Load deck and paste a deck code (rr1.…) or a share link from the deck builder to add the whole deck at once: legend, champion, main deck, battlefields and runes. Remove anything you do not need.",
+            "Press Save print sheet (PNG) when the list is ready. If the list runs past one page, one PNG is saved for each page.",
+          ],
+        },
+        {
+          heading: "Sheet layout",
+          bullets: [
+            "Saved as 300DPI images on A4 (210×297mm).",
+            "Portrait cards are 63×88mm, laid out 3 by 3 — nine per page.",
+            "Landscape cards such as battlefields are 88×63mm, laid out 2 by 4 — eight per page.",
+            "Cut guide lines run between the cards.",
+            "Print at A4 and 100% (actual size). Fit to page will change the card size.",
+            "The save time is added to the file name, so repeated saves stay apart.",
+          ],
+        },
+        {
+          heading: "Keep in mind",
+          bullets: [
+            "Proxies are for playtesting. Do not sell them or use them in official events.",
+            "Card images come from Riot's published assets, so do not distribute or sell the sheets.",
+            "Sheets are built in the browser and nothing is saved on our server.",
+            "If a card image fails to load it shows up blank; refresh and save again.",
+            "You can add up to 99 copies of one card.",
           ],
         },
       ],
