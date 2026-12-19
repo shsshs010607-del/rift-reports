@@ -6,7 +6,10 @@ import type { GuideDoc } from "@/components/seo/info-guide";
  * 각 화면이 실제로 무엇을 하는지, 어떤 규칙과 기준으로 계산하는지, 처음 쓰는 사람이
  * 걸리는 지점을 본문 텍스트로 남긴다. 화면 위젯을 그대로 옮겨 적지 않고 설명을 붙인다.
  */
-export const PAGE_GUIDES: Record<"deck" | "shops" | "tiers" | "tournaments", { ko: GuideDoc; en: GuideDoc }> = {
+export const PAGE_GUIDES: Record<
+  "deck" | "shops" | "tiers" | "tournaments" | "cutCalculator",
+  { ko: GuideDoc; en: GuideDoc }
+> = {
   deck: {
     ko: {
       title: "덱 시뮬레이터 사용법과 덱 구성 규칙",
@@ -338,6 +341,83 @@ export const PAGE_GUIDES: Record<"deck" | "shops" | "tiers" | "tournaments", { k
           heading: "Using the list",
           paragraphs: [
             "Filter by region, event type and status, or switch to the calendar for a month view. Tap an event for the venue, time and registration link.",
+          ],
+        },
+      ],
+    },
+  },
+
+  cutCalculator: {
+    ko: {
+      title: "스위스 컷 계산기 사용법",
+      intro:
+        "대회 규모와 전적을 넣으면 컷에 들 확률을 계산합니다. 숫자를 읽는 법과 OMW% 타이브레이커 활용법을 정리했습니다.",
+      sections: [
+        {
+          heading: "대회 설정과 내 전적",
+          paragraphs: [
+            "매장·리저널·메이저 프리셋은 32명 5라운드 Top 4, 128명 8라운드 Top 8, 512명 11라운드 Top 8입니다. 공지와 다르면 참가자 수와 라운드, 컷 인원을 직접 바꾸면 됩니다.",
+            "내 전적에는 지금까지의 승·패·무를 넣습니다. 매치 승 3점, 무 1점, 패 0점이라 4승 1패는 12점입니다. 남은 라운드의 매치 승률은 기본 50%이고, 최근 성적이 다르면 상세 설정에서 조정합니다.",
+          ],
+        },
+        {
+          heading: "결과 읽는 법",
+          paragraphs: [
+            "맨 위 컷 진출 확률은 지금 전적으로 상위 컷에 들 확률입니다. 컷 승점은 컷 마지막 자리가 주로 몇 점에서 형성되는지 10~90% 구간과 함께 보여 줍니다. 사실상 확정 승점은 그 점수 이상이면 진출이 거의 굳는 선입니다.",
+            "남은 경기 승점별 컷 확률 표에서는 몇 점을 더 따면 컷에 드는지 한 줄씩 보여 줍니다. 기준선이 진출 확률 50% 이상이 되는 첫 승점입니다.",
+          ],
+        },
+        {
+          heading: "OMW%와 GW% 타이브레이커",
+          paragraphs: [
+            "승점이 같으면 OMW%(상대들의 평균 매치 승률), GW%(게임 승률), OGW% 순으로 순위가 갈립니다. 같은 승점에서 OMW%가 높으면 컷에 들고, 낮으면 탈락합니다.",
+            "상대 전적을 알면 상세 설정의 내 OMW%에 넣어 정확도를 높입니다. 비워 두면 같은 승점대 평균으로 추정합니다. 상세 분석에서는 컷 경계 동점 판 중 몇 명이 진출했는지, 마지막 진출자와 첫 탈락자의 평균 OMW% 차이를 보여 줍니다.",
+            "초반에 강한 상대를 이기거나 상위권과 접전을 치르면 OMW%가 올라가고, 약한 상대만 만나면 같은 승점에서 밀릴 수 있습니다. 최종 라운드 ID는 상세 설정에서 켜고 끌 수 있고, 켜면 무승부 1점이 더해집니다.",
+          ],
+        },
+        {
+          heading: "계산 가정과 한계",
+          bullets: [
+            "지난 라운드는 승률 50%로 돌리고 남은 라운드는 같은 승점 선수끼리 페어링합니다. 드롭, 부전승, 덱 체크는 넣지 않습니다.",
+            "시뮬레이션 3,000~5,000회 결과라 ±1%p 안팎으로 흔들릴 수 있습니다. 공식 결과가 아닌 참고용으로 쓰세요.",
+            "조건이 주소에 담기니 링크를 복사해 같은 조건으로 공유할 수 있습니다.",
+          ],
+        },
+      ],
+    },
+    en: {
+      title: "How to use the Swiss cut calculator",
+      intro:
+        "Enter your event size and record to see your chance of making the cut. Here is how to read the numbers and use the OMW% tiebreaker.",
+      sections: [
+        {
+          heading: "Event setup and your record",
+          paragraphs: [
+            "The store, regional and major presets fill in players, rounds and cut size at once: 32 players over 5 rounds with a top 4 cut, 128 over 8 with top 8, and 512 over 11 with top 8. If your event differs, change the players, rounds and cut by hand.",
+            "Your record is wins, losses and draws so far. Riftbound scores 3 for a match win, 1 for a draw and 0 for a loss, so 4-1 is 12 points. The match win rate for remaining rounds defaults to 50%; adjust it in Advanced if your recent results differ.",
+          ],
+        },
+        {
+          heading: "Reading the result",
+          paragraphs: [
+            "The cut chance at the top is your probability of finishing inside the cut from your current record. Cut line shows the points the last advancing spot usually lands on with a 10-90% range, and safe points is where advancing is all but certain.",
+            "The table by points gained lists what each haul in your remaining rounds is worth. The row marked Target is the first total that gives a 50% or better chance.",
+          ],
+        },
+        {
+          heading: "OMW% and GW% tiebreakers",
+          paragraphs: [
+            "On equal points, standings go by OMW% (opponents' average match win rate), then GW% (game win rate), then OGW%. At the same points a higher OMW% gets you in and a lower one leaves you out.",
+            "If you know your opponents' records, enter your OMW% under Advanced to sharpen the estimate. Leave it blank and the calculator assumes the average for your score. The detailed breakdown shows how many tied bubble cases made it and how far apart the last player in and first player out were on average OMW%.",
+            "Beating strong opponents early or playing close matches against the top raises your OMW%; a soft schedule can leave you behind on the same points. You can turn final-round IDs on or off in Advanced, and an ID adds one point for the draw.",
+          ],
+        },
+        {
+          heading: "Assumptions and limits",
+          bullets: [
+            "Past rounds are simulated at a 50% win rate, and remaining rounds pair players on the same score. Drops, byes and deck checks are ignored.",
+            "Results come from 3,000-5,000 random simulations and can wobble by about ±1%p. Treat them as a reference, not official standings.",
+            "Your inputs are written into the URL, so you can copy the link to share the same setup.",
           ],
         },
       ],
