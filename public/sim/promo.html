@@ -4,6 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#0a0b10" />
+<meta name="google-adsense-account" content="ca-pub-5310171214105326" />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5310171214105326" crossorigin="anonymous"></script>
 <script>
 /* GA4 — 이 페이지는 public/ 밑 정적 HTML이라 Next.js 레이아웃의 GoogleAnalytics 컴포넌트를
  * 안 거친다. GTM이 "태그되지 않음"으로 잡아내서 여기 따로 심음. 허용 호스트(riba.gg)만
@@ -24,20 +26,9 @@
 })();
 </script>
 <script>
-/* AdSense 로더 — 이 페이지도 정적 HTML이라 layout.tsx의 AdSenseScript를 안 거친다.
- * 광고칸 자체(#adUnit)는 본문 하단에 있음. 허용 호스트는 src/lib/ads.ts의
- * adsAllowedHere()와 동일. */
-(function(){
-  var ADS_CLIENT = 'ca-pub-5310171214105326';
-  var ALLOWED_HOSTS = ['riba.gg', 'www.riba.gg'];
-  if (ALLOWED_HOSTS.indexOf(location.hostname.toLowerCase()) === -1) return;
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADS_CLIENT;
-  s.crossOrigin = 'anonymous';
-  document.head.appendChild(s);
-  window.__adsAllowed = true;
-})();
+/* AdSense 로더 스크립트는 위 <head>에 정적으로 들어 있다(비JS 크롤러도 HTML에서 본다).
+ * 여기서는 광고칸(#adUnit)을 띄울 허용 호스트인지만 표시한다 — src/lib/ads.ts의 adsAllowedHere()와 동일. */
+window.__adsAllowed = ['riba.gg', 'www.riba.gg'].indexOf(location.hostname.toLowerCase()) !== -1;
 </script>
 <title>리프트바운드 넥서스 나이트 프로모 팩 시뮬레이터 | RIBA.GG</title>
 <meta name="description" content="리프트바운드 매장 이벤트 넥서스 나이트에서 받는 3장 프로모 팩을 열어보는 시뮬레이터. 커스텀 아트 테모, 프로모 룬, 패럴렐 포일 25종의 등장 확률과 예상 시세를 확인합니다." />
@@ -275,6 +266,9 @@
   html[lang="en"] .guide .guide-ko{display:none;}
   html[lang="en"] .guide .guide-en{display:block;}
   @media (max-width:640px){ .guide{padding:22px 16px;} }
+  .trust-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:12px auto 0;font-size:12px;line-height:1.6;}
+  .trust-links a{color:var(--text-dim);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:1px;}
+  .trust-links a:hover{color:var(--text);border-bottom-color:currentColor;}
 </style>
 </head>
 <body>
@@ -313,6 +307,13 @@
     테모 커스텀 아트·프로모 룬·패럴렐 포일 25종 전부 실제 넥서스 나이트 프로모 스캔 이미지입니다.
     시세는 TCGplayer 실거래 호가(2026-09-16 기준, 원화 환산)를 참고해 되팔 때 받을 만한 값으로 50% 할인 표시한 추정치입니다.
   </footer>
+
+  <nav class="trust-links" aria-label="사이트 안내">
+    <a href="/about">사이트 소개</a>
+    <a href="/contact">문의 · 제보</a>
+    <a href="/privacy">개인정보처리방침</a>
+    <a href="/terms">이용약관</a>
+  </nav>
 
   <section class="guide" aria-label="넥서스 나이트 프로모 팩 시뮬레이터 안내">
     <div class="guide-ko" lang="ko">

@@ -4,6 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#08060f" />
+<meta name="google-adsense-account" content="ca-pub-5310171214105326" />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5310171214105326" crossorigin="anonymous"></script>
 <script>
 /* GA4 — 이 페이지는 public/ 밑 정적 HTML이라 Next.js 레이아웃의 GoogleAnalytics 컴포넌트를
  * 안 거친다. public/sim/origins.html 과 같은 방식으로 허용 호스트(riba.gg)에서만 전송. */
@@ -23,18 +25,9 @@
 })();
 </script>
 <script>
-/* AdSense 로더 — 정적 HTML 이라 layout.tsx 의 AdSenseScript 를 안 거친다. 광고칸은 본문 하단. */
-(function(){
-  var ADS_CLIENT = 'ca-pub-5310171214105326';
-  var ALLOWED_HOSTS = ['riba.gg', 'www.riba.gg'];
-  if (ALLOWED_HOSTS.indexOf(location.hostname.toLowerCase()) === -1) return;
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADS_CLIENT;
-  s.crossOrigin = 'anonymous';
-  document.head.appendChild(s);
-  window.__adsAllowed = true;
-})();
+/* AdSense 로더 스크립트는 위 <head>에 정적으로 들어 있다(비JS 크롤러도 HTML에서 본다).
+ * 여기서는 광고칸(#adUnit)을 띄울 허용 호스트인지만 표시한다 — src/lib/ads.ts의 adsAllowedHere()와 동일. */
+window.__adsAllowed = ['riba.gg', 'www.riba.gg'].indexOf(location.hostname.toLowerCase()) !== -1;
 </script>
 <title>리프트바운드 스피릿포지드 언박싱 시뮬레이터 — 2탄 부스터 개봉</title>
 <meta name="description" content="리프트바운드 2탄 스피릿포지드(SFD) 부스터 팩·박스·카톤 개봉 시뮬레이터 — 라이엇 공식 한국어 카드 288장을 뜯어보고 해외 시세 기준 예상가로 손익까지 확인합니다." />
@@ -790,6 +783,9 @@
     *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.15s !important;}
     .booster{animation:none;}
   }
+  .trust-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:12px auto 0;font-size:12px;line-height:1.6;}
+  .trust-links a{color:var(--text-dim);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:1px;}
+  .trust-links a:hover{color:var(--text);border-bottom-color:currentColor;}
 </style>
 </head>
 <body>
@@ -926,6 +922,13 @@
     박스 124,800원 · 카톤 730,000원)를 씁니다.<br>
     JustTCG에 2탄 실거래가가 쌓이면 <a href="/trading">시세표</a> 값이 이 화면에 먼저 반영됩니다.
   </footer>
+
+  <nav class="trust-links" aria-label="사이트 안내">
+    <a href="/about">사이트 소개</a>
+    <a href="/contact">문의 · 제보</a>
+    <a href="/privacy">개인정보처리방침</a>
+    <a href="/terms">이용약관</a>
+  </nav>
 
   <section class="guide" aria-label="스피릿포지드 언박싱 시뮬레이터 안내">
     <div class="guide-ko" lang="ko">
