@@ -54,12 +54,13 @@ const nextConfig = {
       { source: "/sim/promo", destination: "/sim/promo.html" },
       { source: "/sim/mbti", destination: "/sim/mbti.html" },
       /*
-       * 영어판 정적 시뮬레이터 — 같은 HTML 을 그대로 서빙하고, 페이지 안 `/sim/i18n.js` 가
-       * 경로(/en/…)를 보고 영어 UI·카드명으로 바꾼다. (page.tsx 를 만들면 리라이트보다
-       * 파일 라우트가 먼저 잡혀 이 규칙이 가려지므로 여기서만 처리한다.)
+       * 영어판 정적 시뮬레이터 — 비JS 크롤러에게도 <html lang="en">·영어 title/desc/h1·
+       * canonical /en/… 이 그대로 보이도록 영어 정적 HTML 원문을 따로 서빙한다(promo-en.html 과 같은 방식).
+       * 페이지 안 `/sim/i18n.js` 는 카드 이름·JS가 그리는 문구 영문화만 맡는다.
+       * (page.tsx 를 만들면 리라이트보다 파일 라우트가 먼저 잡혀 이 규칙이 가려지므로 여기서만 처리한다.)
        */
-      { source: "/en/sim/origins", destination: "/sim/origins.html" },
-      { source: "/en/sim/spiritforged", destination: "/sim/spiritforged.html" },
+      { source: "/en/sim/origins", destination: "/sim/origins-en.html" },
+      { source: "/en/sim/spiritforged", destination: "/sim/spiritforged-en.html" },
       // 영문 프로모 페이지는 정적 HTML 원문 자체를 영어로 둔 별도 파일을 서빙한다(비JS 크롤러도 영문).
       { source: "/en/sim/promo", destination: "/sim/promo-en.html" },
       { source: "/en/sim/mbti", destination: "/sim/mbti.html" },
@@ -82,6 +83,8 @@ const nextConfig = {
       { source: "/sim/spiritforged.html", destination: "/sim/spiritforged", permanent: true },
       { source: "/sim/promo.html", destination: "/sim/promo", permanent: true },
       { source: "/sim/promo-en.html", destination: "/en/sim/promo", permanent: true },
+      { source: "/sim/origins-en.html", destination: "/en/sim/origins", permanent: true },
+      { source: "/sim/spiritforged-en.html", destination: "/en/sim/spiritforged", permanent: true },
       { source: "/sim/mbti.html", destination: "/sim/mbti", permanent: true },
     ];
   },
