@@ -5,7 +5,11 @@ import { PageHeading } from "@/components/ui/page-heading";
 import { NotificationCenter } from "@/components/notifications/notification-center";
 import { getNotificationFeed } from "@/lib/notifications";
 
-export const metadata: Metadata = { title: "알림" };
+export const metadata: Metadata = {
+  title: "알림",
+  // 개인화된 알림 목록 — 검색 색인에서 뺀다.
+  robots: { index: false, follow: true },
+};
 // getNotificationFeed() 가 cookies() 를 try/catch 로 감싸고 있어서 force-dynamic
 // 없이는 빌드 시 정적 생성 시도가 타임아웃난다 — 지우지 말 것.
 export const dynamic = "force-dynamic";
