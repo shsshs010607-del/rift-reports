@@ -4,11 +4,14 @@ import { ChevronLeft } from "lucide-react";
 
 import { PageHeading } from "@/components/ui/page-heading";
 import { ProxyBuilder } from "@/components/cards/proxy-builder";
+import { InfoGuide } from "@/components/seo/info-guide";
+import { PAGE_GUIDES } from "@/content/guides";
 import { pageAlternates } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "Proxy print",
-  description: "Print playtest proxies of Riftbound cards at real size (63×88mm), 9 per A4 sheet.",
+  description:
+    "Print playtest proxies of Riftbound cards at real size (63×88mm), 9 per A4 sheet. Add a whole deck by code, and check the layout and print settings.",
   alternates: pageAlternates("/cards/proxy", "en"),
 };
 
@@ -27,6 +30,7 @@ export default function EnProxyPage() {
         description="Playtest proxies at Riftbound size (63×88mm), laid out 9 per A4 sheet."
       />
       <ProxyBuilder />
+      <InfoGuide doc={PAGE_GUIDES.proxy.en} id="proxy-guide" />
     </div>
   );
 }
