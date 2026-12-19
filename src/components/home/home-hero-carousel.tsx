@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Layers, LayoutGrid, Package, TrendingUp, Wallet, Wand2, Newspaper } from "lucide-react";
+import { ArrowRight, Layers, LayoutGrid, Package, TrendingUp, Wallet, Newspaper } from "lucide-react";
 
 import { CarouselClient } from "@/components/home/carousel-client";
 import { pick, type Lang } from "@/lib/i18n";
@@ -20,7 +20,6 @@ export async function HomeHeroCarousel({ lang }: { lang: Lang }) {
     <CarouselClient>
       {latest ? <LatestReportSlide report={latest} lang={lang} /> : null}
       <IntroSlide lang={lang} />
-      <MbtiSlide lang={lang} />
       <CollectionValueSlide lang={lang} />
       <ToolsSlide lang={lang} />
     </CarouselClient>
@@ -145,64 +144,6 @@ function IntroSlide({ lang }: { lang: Lang }) {
             {pick(lang, "덱 티어리스트", "Tier list")}
           </Link>
         </div>
-      </div>
-    </SlideShell>
-  );
-}
-
-/** 장식용 카드 아트 (Riot 공식 CDN) — MBTI 슬라이드. */
-const MBTI_ART = [
-  "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/68e4d3230b785738ae9d86f780f7f5607ef11807-744x1040.png?accountingTag=RB",
-  "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/fbce641f5e4d8cdf2956e8ead5884b6cd3ccd90d-744x1040.png?accountingTag=RB",
-];
-
-function MbtiSlide({ lang }: { lang: Lang }) {
-  return (
-    <SlideShell className="border-tertiary/25 bg-gradient-to-br from-tertiary/[0.08] via-card to-card">
-      <div className="flex items-center gap-4">
-        <div className="relative hidden h-[104px] w-[92px] shrink-0 sm:block">
-          {MBTI_ART.map((src, i) => (
-            <span
-              key={i}
-              className="absolute left-0 top-1/2 block w-[60px] overflow-hidden rounded-[4px] shadow-lg ring-1 ring-black/10"
-              style={{ transform: `translateX(${i * 48}%) translateY(-50%) rotate(${i ? 10 : -10}deg)`, zIndex: i ? 10 : 20 }}
-            >
-              <Image src={src} alt="" width={60} height={84} sizes="60px" className="h-auto w-full" />
-            </span>
-          ))}
-        </div>
-        <div className="min-w-0">
-          <p className="inline-flex items-center gap-1.5 text-label-sm font-bold uppercase tracking-wide text-tertiary">
-            <Wand2 className="h-3.5 w-3.5" />
-            {pick(lang, "8문항 · 16유형", "8 questions · 16 types")}
-          </p>
-          <h2 className="mt-1 font-display text-headline-md leading-tight text-ink">
-            {pick(lang, "내 MBTI에 맞는 덱은?", "Which deck fits your MBTI?")}
-          </h2>
-          <p className="mt-1.5 text-body-sm leading-snug text-ink-soft">
-            {pick(
-              lang,
-              "성향 질문 8개로 MBTI를 뽑고, 16유형별 어울리는 리프트바운드 덱과 상극 덱을 알려드려요.",
-              "Answer 8 questions to get your MBTI, then see the Riftbound decks that suit you — and the ones that clash.",
-            )}
-          </p>
-        </div>
-      </div>
-      <div className="mt-3.5 flex flex-wrap gap-2">
-        <Link
-          href={lang === "en" ? "/en/sim/mbti" : "/sim/mbti"}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-label-sm font-bold text-white transition hover:bg-primary-container"
-        >
-          <Wand2 className="h-4 w-4" />
-          {pick(lang, "MBTI 덱 찾기", "Find my MBTI deck")}
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-        <Link
-          href={lang === "en" ? "/en/tiers" : "/tiers"}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-4 py-2 text-label-sm font-bold text-ink-soft transition hover:border-primary/40 hover:text-ink"
-        >
-          {pick(lang, "덱 티어표", "Tier list")}
-        </Link>
       </div>
     </SlideShell>
   );
