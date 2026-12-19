@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LoginForm } from "@/components/auth/login-form";
 
-export const metadata: Metadata = { title: "로그인" };
+export const metadata: Metadata = {
+  title: "로그인",
+  // 로그인 폼만 있는 얇은 화면 — 검색 색인에서 빼고 링크는 따라가게 둔다.
+  robots: { index: false, follow: true },
+};
 
 export default async function LoginPage(props: { searchParams: Promise<{ next?: string }> }) {
   const searchParams = await props.searchParams;
