@@ -1,0 +1,41 @@
+name: sync-events
+
+# /events 일정 스냅샷(data/events.json) — 라이엇 공식 이벤트 페이지 기준으로 하루 한 번 갱신.
+# 외부 시크릿 없이 공개 페이지를 읽어 정적 JSON 만 다시 쓴다. 변경이 있으면 커밋 → Vercel 자동 배포.
+
+on:
+  schedule:
+    - cron: "0 20 * * *" # 05:00 KST
+  workflow_dispatch: {} # 수동 실행 버튼
+
+permissions:
+  contents: write # data/events.json 갱신 커밋
+
+concurrency:
+  group: sync-events
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/sync-events.mjs
+      - name: data/events.json 변경 시 커밋
+        run: |
+          if ! git diff --quiet -- data/events.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/events.json
+            git commit -m "chore(events): auto-refresh event schedule snapshot"
+            git pull --rebase origin main
+            git push
+          else
+            echo "변경 없음 — 커밋 생략"
+          fi
