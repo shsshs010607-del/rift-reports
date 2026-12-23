@@ -14,6 +14,7 @@ export const HOME_REVALIDATE = 3600;
 
 /** 보조 도구 — 예전 '전체 메뉴' 그리드와 초보자 배너를 한 줄 링크로 압축했다. */
 const TOOLS = [
+  { href: "/events", ko: "대회 일정", en: "Event schedule" },
   { href: "/rules", ko: "초보자 가이드", en: "Beginner guide" },
   { href: "/glossary", ko: "용어사전", en: "Glossary" },
   { href: "/sim/cut-calculator", ko: "스위스 컷 계산기", en: "Swiss cut calculator" },
