@@ -23,6 +23,7 @@ const STATIC_PATHS = [
   "/glossary",
   "/trading",
   "/shops",
+  "/events",
   "/tournaments",
   "/reports",
   "/sim/origins",
