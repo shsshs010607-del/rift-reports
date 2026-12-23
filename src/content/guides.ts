@@ -7,7 +7,7 @@ import type { GuideDoc } from "@/components/seo/info-guide";
  * 걸리는 지점을 본문 텍스트로 남긴다. 화면 위젯을 그대로 옮겨 적지 않고 설명을 붙인다.
  */
 export const PAGE_GUIDES: Record<
-  "deck" | "shops" | "tiers" | "tournaments" | "cutCalculator" | "proxy",
+  "deck" | "shops" | "tiers" | "tournaments" | "cutCalculator" | "proxy" | "events",
   { ko: GuideDoc; en: GuideDoc }
 > = {
   deck: {
@@ -418,6 +418,84 @@ export const PAGE_GUIDES: Record<
             "Past rounds are simulated at a 50% win rate, and remaining rounds pair players on the same score. Drops, byes and deck checks are ignored.",
             "Results come from 3,000-5,000 random simulations and can wobble by about ±1%p. Treat them as a reference, not official standings.",
             "Your inputs are written into the URL, so you can copy the link to share the same setup.",
+          ],
+        },
+      ],
+    },
+  },
+
+  events: {
+    ko: {
+      title: "대회 일정표 사용 안내",
+      intro:
+        "전국 매장에서 열리는 리프트바운드 스토어 예선과 넥서스 나이트를 모은 일정표입니다. 어떤 기준으로 정리했고 신청 전에 무엇을 확인하면 되는지 적었습니다.",
+      sections: [
+        {
+          heading: "스토어 예선과 1라운드 부전승",
+          paragraphs: [
+            "스토어 예선은 라이엇 게임즈가 공식적으로 인정한 매장에서 열리는 대회입니다. 우승과 준우승에게 다음 코리아 메이저 초대권이 주어지고, 상위 32명에게 롱소드, 8강에게 수호 천사 프로모 카드가 돌아갑니다.",
+            "2026년 12월 22일 공지로 전국 10개 매장에서 1라운드 부전승 시범 운영이 시작됐습니다. 이 매장들의 스토어 예선에서 우승하면 코리아 메이저 초대권에 1라운드 부전승이 더해집니다. 여러 번 우승해도 부전승은 한 번만 받고 다음 대회로 넘길 수 없습니다.",
+            "일정표 맨 위의 1R 부전승 시범 매장 칸에는 해당 매장 대회만 모았습니다. 그 아래 스토어 예선 칸은 시범 매장이 아닌 곳에서 여는 대회입니다. 아직 공지가 올라오지 않은 시범 매장은 부전승 칸 아래에 따로 적어 둡니다.",
+          ],
+        },
+        {
+          heading: "넥서스 나이트",
+          paragraphs: [
+            "넥서스 나이트는 전국 카드샵에서 매주 열리는 정기 플레이 프로그램입니다. 참가하면 넥서스 나이트 프로모 팩을 받습니다. 넥서스 나이트 탭에서 날짜와 지역별 일정을 볼 수 있습니다.",
+          ],
+        },
+        {
+          heading: "표시 읽는 법",
+          bullets: [
+            "35/48처럼 적힌 숫자는 신청 인원과 정원입니다. 막대가 길수록 남은 자리가 적습니다.",
+            "추첨 배지는 신청자 중 추첨으로 참가자를 뽑는 대회입니다. 현장 접수 배지는 대회 당일 매장에서 선착순으로 받는 대회입니다.",
+            "정원 마감은 정원이 다 찬 상태, 마감은 공식 온라인 접수가 닫힌 상태입니다. 현장 접수나 매장 자체 접수를 받는 곳이 있으니 매장 공지도 함께 확인하세요.",
+            "1R 부전승 배지는 그 대회 우승자에게 코리아 메이저 1라운드 부전승이 주어지는 시범 매장 대회입니다.",
+          ],
+        },
+        {
+          heading: "일정과 신청",
+          paragraphs: [
+            "일정과 신청 인원은 라이엇 공식 이벤트 페이지를 기준으로 하루 한 번 갱신합니다. 화면 아래 기준 시각을 확인하고, 대회가 가까워졌다면 공식 페이지나 매장 공지에서 최신 정원을 보세요.",
+            "사전 접수는 공식 이벤트 페이지에서 받는 곳이 많습니다. 롤링다이스 홍대점은 자체 접수 페이지(lolttak.com)에서, GGX는 구글 폼에서 받습니다. 신청 버튼이 매장 접수 페이지로 연결되면 그곳에서 접수하면 됩니다.",
+            "덱 제출을 요구하는 대회가 많고 마감은 보통 대회 시작 30분 전입니다. 덱리스트를 미리 적어 두면 당일에 덜 급합니다.",
+          ],
+        },
+      ],
+    },
+    en: {
+      title: "How to read the event schedule",
+      intro:
+        "Store qualifiers and Nexus Nights across Korea, collected in one place. How the list is built, and what to check before you sign up.",
+      sections: [
+        {
+          heading: "Store Qualifiers and the round 1 bye",
+          paragraphs: [
+            "A Store Qualifier is a tournament at a store officially recognised by Riot Games. Top 2 earn an invite to the next Korea Major, the top 32 receive a Long Sword promo and the top 8 a Guardian Angel promo.",
+            "From 22 December 2026, ten stores run a round 1 bye trial. Win a Store Qualifier at one of them and you get the Korea Major invite plus a bye in round 1. The bye can be earned once and does not carry over to another event.",
+            "The trial stores block at the top shows only qualifiers held at those ten stores. The Store Qualifiers block below lists qualifiers elsewhere. Trial stores with no posted schedule are listed at the bottom of the top block.",
+          ],
+        },
+        {
+          heading: "Nexus Night",
+          paragraphs: [
+            "Nexus Night is the weekly play program at card shops across Korea. Every participant gets a Nexus Night promo pack. Use the Nexus Night tab to see dates by region.",
+          ],
+        },
+        {
+          heading: "Reading the rows",
+          bullets: [
+            "Numbers like 35/48 show registered players and capacity. A fuller bar means fewer seats are left.",
+            "The Lottery badge means seats are drawn from applicants. The On-site badge means sign-ups are taken at the store on the day, first come first served.",
+            "Full means the cap is reached. Closed means online registration on the official page has ended. Some stores still take entries in person or on their own form, so check the store notice too.",
+            "The 1R bye badge marks a qualifier at a trial store, where the winner gets a round 1 bye at the Korea Major.",
+          ],
+        },
+        {
+          heading: "Schedule and registration",
+          paragraphs: [
+            "The schedule and sign-up counts come from the official Riot events page and refresh once a day. Check the snapshot time at the bottom, and confirm the latest count on the official page or the store notice as the date gets close.",
+            "Many stores take pre-registration through the official events page. Rolling Dice Hongdae uses its own page (lolttak.com) and GGX uses a Google Form. When the Apply button points to a store page, register there.",
           ],
         },
       ],

@@ -62,6 +62,7 @@ export const MORE_NAV: readonly NavGroup[] = [
     label: "매장·대회",
     labelEn: "Events",
     items: [
+      { href: "/events", label: "대회 일정", labelEn: "Event schedule", desc: "스토어 예선 · 넥서스 나이트", descEn: "Store qualifiers & Nexus Nights" },
       { href: "/shops", label: "주변 매장", labelEn: "Local stores", desc: "카드샵 찾기", descEn: "Find card shops" },
       { href: "/tournaments", label: "다가오는 대회", labelEn: "Upcoming events", desc: "매장 대회 일정", descEn: "Store event schedule" },
     ],
