@@ -11,6 +11,7 @@ import { PRINT_LANGUAGES, CARD_CONDITIONS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { PriceSparkline } from "@/components/trading/price-sparkline";
 import { FxNote } from "@/components/trading/fx-note";
+import { printPriceMetadata } from "@/lib/seo/print-meta";
 
 export const revalidate = 21600; // 시세 원본이 2일 주기 동기화라 15분 재생성은 Write 만 쌓인다
 
@@ -20,15 +21,7 @@ export async function generateMetadata(props: {
   params: Promise<{ printId: string }>;
 }): Promise<Metadata> {
   const params = await props.params;
-  const res = await getPrintWithPrice(params.printId);
-  if (!res) return {};
-  return {
-    title: res.print.ko_name || res.print.name,
-    alternates: { canonical: `/trading/cards/${params.printId}` },
-    // 판본별 시세 카드 약 600개 — 시세 숫자 몇 줄뿐인 자동생성 화면이라 색인에서 빼고
-    // 링크는 따라가게 둔다(AdSense "가치가 별로 없는 콘텐츠" 대응).
-    robots: { index: false, follow: true },
-  };
+  return printPriceMetadata(params.printId, "ko");
 }
 
 const langLabel = (s: string) => PRINT_LANGUAGES.find((l) => l.slug === s)?.label ?? s.toUpperCase();
