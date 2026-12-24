@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, Copy, Download, Eraser, ImageDown, Layers, Sparkles, Upload } from "lucide-react";
+import { Check, ClipboardList, Copy, Download, Eraser, ImageDown, Layers, Sparkles, Upload } from "lucide-react";
 
-import type { Card } from "@/lib/types/card";
+import { cardNumber, resolveCardText, type Card } from "@/lib/types/card";
 import { EMPTY_DECK, type Deck } from "@/lib/types/deck";
 import {
   encodeDeck,
@@ -33,6 +33,7 @@ import {
 import { renderDeckImage } from "@/lib/deck/deck-image";
 import { formatResolvedDecklist } from "@/lib/deck/deck-text";
 import { DecklistCopyButtons } from "@/components/deck/decklist-copy-buttons";
+import { DeckChecklist, type ChecklistCard, type ChecklistSection } from "@/components/deck/deck-checklist";
 import { CardPool, type PoolTab } from "@/components/deck/card-pool";
 import { DeckList } from "@/components/deck/deck-list";
 import { DeckSteps } from "@/components/deck/deck-steps";
@@ -90,7 +91,7 @@ export function DeckSimulator({
   const [deck, setDeck] = useState<Deck>(initialDeck ?? EMPTY_DECK);
   // 새 덱이면 전설 칸부터 시작 (가이드 흐름)
   const [poolTab, setPoolTab] = useState<PoolTab>(initialDeck?.legendId ? "main" : "legend");
-  const [rightTab, setRightTab] = useState<"deck" | "hand">("deck");
+  const [rightTab, setRightTab] = useState<"deck" | "hand" | "check">("deck");
   const [copied, setCopied] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -220,6 +221,28 @@ export function DeckSimulator({
     () => ({ ko: formatResolvedDecklist(rd, "ko"), en: formatResolvedDecklist(rd, "en") }),
     [rd],
   );
+  // 보유 카드 체크리스트 — 지금 짜고 있는 덱의 카드를 존별로 넘긴다.
+  const checkSections = useMemo<ChecklistSection[]>(() => {
+    const row = (e: { card: Card; qty: number }): ChecklistCard => ({
+      id: e.card.id,
+      name: resolveCardText(e.card, lang).name,
+      code: cardNumber(e.card),
+      qty: e.qty,
+    });
+    const slot = (card: Card | null): ChecklistCard[] =>
+      card
+        ? [{ id: card.id, name: resolveCardText(card, lang).name, code: cardNumber(card), qty: 1 }]
+        : [];
+    return [
+      { id: "legend", label: "전설", labelEn: "Legend", cards: slot(rd.legend) },
+      { id: "champion", label: "선발 챔피언", labelEn: "Chosen champion", cards: slot(rd.champion) },
+      { id: "main", label: "주 덱", labelEn: "Main deck", cards: rd.sections.main.map(row) },
+      { id: "battlefield", label: "전장", labelEn: "Battlefields", cards: rd.sections.battlefield.map(row) },
+      { id: "rune", label: "룬", labelEn: "Runes", cards: rd.sections.rune.map(row) },
+      { id: "side", label: "사이드덱", labelEn: "Side deck", cards: rd.side.map(row) },
+    ].filter((s) => s.cards.length > 0);
+  }, [rd, lang]);
+
   const counts = useMemo(() => zoneCounts(rd), [rd]);
   const issues = useMemo(() => validateDeck(rd), [rd]);
   const errorCount = issues.filter((i) => i.level === "error").length;
@@ -428,6 +451,9 @@ export function DeckSimulator({
             <TabButton active={rightTab === "hand"} onClick={() => setRightTab("hand")}>
               <Sparkles className="h-4 w-4" /> {en ? "Sample hand" : "샘플 핸드"}
             </TabButton>
+            <TabButton active={rightTab === "check"} onClick={() => setRightTab("check")}>
+              <ClipboardList className="h-4 w-4" /> {en ? "Checklist" : "체크리스트"}
+            </TabButton>
           </div>
 
           {rightTab === "deck" ? (
@@ -500,6 +526,14 @@ export function DeckSimulator({
                 {/* 덱리스트 복사 — 덱 코드 대신 사람이 읽고 다른 툴에 붙여넣을 텍스트. */}
                 <DecklistCopyButtons ko={decklists.ko} en={decklists.en} />
               </div>
+            </div>
+          ) : rightTab === "check" ? (
+            <div className="p-3">
+              <DeckChecklist
+                storageKey={`sim:${deck.legendId ?? "none"}:${deck.championId ?? "none"}`}
+                deckName={deck.name}
+                sections={checkSections}
+              />
             </div>
           ) : (
             <div className="p-3">

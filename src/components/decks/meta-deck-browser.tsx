@@ -8,6 +8,7 @@ import {
   Bookmark,
   Check,
   ChevronDown,
+  ClipboardList,
   Heart,
   Layers,
   Loader2,
@@ -16,10 +17,12 @@ import {
 } from "lucide-react";
 
 import { CARD_DOMAINS, CARD_SETS } from "@/lib/constants";
+import { CARD_SET_CODES } from "@/lib/types/card";
 import { normLegend } from "@/lib/legend-name";
 import { parseDeckCodeRefs } from "@/lib/deck/deck-code";
 import { decklistName, formatDecklistImport } from "@/lib/deck/deck-text";
 import { DecklistCopyButtons } from "@/components/deck/decklist-copy-buttons";
+import { DeckChecklist, type ChecklistCard, type ChecklistSection } from "@/components/deck/deck-checklist";
 import type { MetaDeckView } from "@/lib/meta-decks";
 import { deleteMetaDeck } from "@/app/admin/actions";
 import { saveDeck } from "@/lib/actions/decks";
@@ -183,7 +186,7 @@ export function MetaDeckBrowser({
           {T("해당하는 덱이 없습니다.", "No decks match these filters.")}
         </p>
       ) : (
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
+        <div className="mt-4 grid items-start gap-3 md:grid-cols-2">
           {shown.map((d, i) => (
             <DeckCard
               key={d.id}
@@ -267,6 +270,7 @@ function DeckCard({
   const en = lang === "en";
   const T = (ko: string, english: string) => (en ? english : ko);
   const [open, setOpen] = useState(false);
+  const [checkOpen, setCheckOpen] = useState(false);
 
   const [saving, startSave] = useTransition();
   const [saved, setSaved] = useState(false);
@@ -311,6 +315,70 @@ function DeckCard({
     };
     return { ko: build("ko"), en: build("en") };
   }, [parsed, cardIndex]);
+
+  // 덱 코드의 ref(A299) → 보유 장수 체크리스트. 이름·타입은 서버가 넘긴 cardIndex 에서 찾는다.
+  const checkSections = useMemo<ChecklistSection[]>(() => {
+    if (!parsed) return [];
+    const localName = (ref: string) => {
+      const c = cardIndex[ref];
+      return c ? ((en ? c.en : c.ko) ?? c.n) : ref;
+    };
+    const refCode = (ref: string) => {
+      const m = ref.match(/^([A-Z])(\d+)$/);
+      if (!m) return ref;
+      const set = CARD_SET_CODES[m[1].charCodeAt(0) - 65];
+      return set ? `${set}-${m[2].padStart(3, "0")}` : ref;
+    };
+    const toCard = (ref: string, qty: number): ChecklistCard => ({
+      id: ref,
+      name: localName(ref),
+      code: refCode(ref),
+      qty,
+    });
+    const zoneAt = (ref: string) => cardIndex[ref]?.t;
+    const isRune = (ref: string) => zoneAt(ref) === "rune";
+    const isBattlefield = (ref: string) => zoneAt(ref) === "battlefield";
+    return (
+      [
+        {
+          id: "legend",
+          label: "전설",
+          labelEn: "Legend",
+          cards: parsed.legendRef ? [toCard(parsed.legendRef, 1)] : [],
+        },
+        {
+          id: "champion",
+          label: "챔피언",
+          labelEn: "Champion",
+          cards: parsed.championRef ? [toCard(parsed.championRef, 1)] : [],
+        },
+        {
+          id: "main",
+          label: "주 덱",
+          labelEn: "Main deck",
+          cards: parsed.main.filter((e) => !isRune(e.ref) && !isBattlefield(e.ref)).map((e) => toCard(e.ref, e.qty)),
+        },
+        {
+          id: "battlefield",
+          label: "전장",
+          labelEn: "Battlefields",
+          cards: parsed.main.filter((e) => isBattlefield(e.ref)).map((e) => toCard(e.ref, e.qty)),
+        },
+        {
+          id: "rune",
+          label: "룬",
+          labelEn: "Runes",
+          cards: parsed.main.filter((e) => isRune(e.ref)).map((e) => toCard(e.ref, e.qty)),
+        },
+        {
+          id: "side",
+          label: "사이드덱",
+          labelEn: "Side deck",
+          cards: parsed.side.map((e) => toCard(e.ref, e.qty)),
+        },
+      ] as ChecklistSection[]
+    ).filter((s) => s.cards.length > 0);
+  }, [parsed, cardIndex, en]);
 
   return (
     <div className="flex flex-col overflow-hidden rounded-2xl border border-line/70 bg-card">
@@ -446,6 +514,23 @@ function DeckCard({
           >
             {T("덱 열기", "Open deck")} <ArrowRight className="h-3.5 w-3.5" />
           </Link>
+          {parsed && (
+            <button
+              type="button"
+              onClick={() => setCheckOpen((v) => !v)}
+              aria-expanded={checkOpen}
+              title={T("보유 카드 체크리스트", "Owned-card checklist")}
+              className={cn(
+                "inline-flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg border px-2 text-label-sm font-bold transition",
+                checkOpen
+                  ? "border-primary bg-primary/10 text-primary-strong"
+                  : "border-line bg-card text-ink-soft hover:border-primary/40 hover:text-ink",
+              )}
+            >
+              <ClipboardList className="h-4 w-4 shrink-0" />
+              {T("체크리스트", "Checklist")}
+            </button>
+          )}
           <button
             type="button"
             onClick={save}
@@ -475,6 +560,16 @@ function DeckCard({
             </button>
           )}
         </div>
+
+        {checkOpen && parsed && (
+          <div className="rounded-xl border border-line/70 bg-subcanvas/30 p-2.5">
+            <DeckChecklist
+              storageKey={`meta:${deck.id}`}
+              deckName={deck.name}
+              sections={checkSections}
+            />
+          </div>
+        )}
 
         {decklists && (
           <DecklistCopyButtons ko={decklists.ko} en={decklists.en} code={deck.deck_code} />
