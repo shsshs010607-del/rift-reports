@@ -6,14 +6,14 @@ import { PageHeading } from "@/components/ui/page-heading";
 import { ProxyBuilder } from "@/components/cards/proxy-builder";
 import { InfoGuide } from "@/components/seo/info-guide";
 import { PAGE_GUIDES } from "@/content/guides";
-import { pageAlternates } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo/meta";
 
-export const metadata: Metadata = {
-  title: "프록시 출력",
+export const metadata: Metadata = pageMeta({
+  path: "/cards/proxy",
+  title: "리프트바운드 프록시 출력 · A4 실물 규격 인쇄",
   description:
     "리프트바운드 카드를 인쇄용 프록시 시트(A4·63×88mm 실물 규격)로 뽑습니다. 덱 코드로 한 번에 담고, 인쇄 규격과 주의사항을 안내합니다.",
-  alternates: pageAlternates("/cards/proxy"),
-};
+});
 
 export default function ProxyPage() {
   return (
