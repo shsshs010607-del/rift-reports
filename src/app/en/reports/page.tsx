@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 
 import { ReportsView } from "@/views/reports-view";
-import { pageAlternates } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo/meta";
 
-export const metadata: Metadata = {
-  title: "Reports",
+export const metadata: Metadata = pageMeta({
+  path: "/reports",
+  lang: "en",
+  title: "Riftbound reports · meta and tournament recaps",
   description:
     "Riftbound meta analysis, tournament recaps and card reviews from the RIBA.GG team.",
-  alternates: pageAlternates("/reports", "en"),
-};
+});
 
 export const revalidate = 1800;
 
