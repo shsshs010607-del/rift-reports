@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { getPublicReport, getReports } from "@/lib/queries";
 import { ReportDetailView } from "@/views/report-detail-view";
-import { pageAlternates } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo/meta";
 import { reportExcerpt, reportTitle } from "@/lib/i18n/reports";
 import { jsonLdText, reportStructuredData } from "@/lib/seo/reports";
 
@@ -17,12 +17,15 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const params = await props.params;
   const report = await getPublicReport(params.slug);
   if (!report) return { title: "Report" };
-  return {
-    title: reportTitle(report, "en"),
-    description: reportExcerpt(report, "en") ?? undefined,
-    openGraph: report.cover_image_url ? { images: [report.cover_image_url] } : undefined,
-    alternates: pageAlternates(`/reports/${params.slug}`, "en"),
-  };
+  const title = reportTitle(report, "en");
+  return pageMeta({
+    path: `/reports/${params.slug}`,
+    lang: "en",
+    title,
+    description: reportExcerpt(report, "en") ?? `${title}. Riftbound report from RIBA.GG.`,
+    type: "article",
+    images: report.cover_image_url ? [report.cover_image_url] : undefined,
+  });
 }
 
 export default async function EnReportDetailPage(props: { params: Promise<{ slug: string }> }) {
