@@ -3,14 +3,15 @@ import Link from "next/link";
 
 import { PageHeading } from "@/components/ui/page-heading";
 import { SITE } from "@/lib/constants";
-import { pageAlternates } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo/meta";
 
-export const metadata: Metadata = {
-  title: "About",
+export const metadata: Metadata = pageMeta({
+  path: "/about",
+  lang: "en",
+  title: "About RIBA.GG · Riftbound card DB and data sources",
   description:
     "RIBA.GG is a Riftbound (League of Legends TCG) info site that loads card text from Riot's official content API, with a card DB, tier list, deck builder and meta reports by a Korean tournament player.",
-  alternates: pageAlternates("/about", "en"),
-};
+});
 
 const UPDATED = "December 13, 2026";
 
