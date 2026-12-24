@@ -3,13 +3,14 @@ import Link from "next/link";
 
 import { PageHeading } from "@/components/ui/page-heading";
 import { SITE } from "@/lib/constants";
-import { pageAlternates } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo/meta";
 
-export const metadata: Metadata = {
-  title: "Privacy policy",
+export const metadata: Metadata = pageMeta({
+  path: "/privacy",
+  lang: "en",
+  title: "Privacy policy · Riftbound info site",
   description: "How RIBA.GG handles personal data, accounts, analytics, advertising and your choices.",
-  alternates: pageAlternates("/privacy", "en"),
-};
+});
 
 const UPDATED = "December 1, 2026";
 const CONTACT_EMAIL = "contact@riba.gg";
