@@ -114,6 +114,26 @@ export const REPORT_EN: Record<string, { title: string; excerpt?: string }> = {
     excerpt:
       "In a 1v1 game to 8 points, once you are at 7 or more, conquering only scores if you already scored from every battlefield this turn. Take one battlefield at 7 and you draw a card instead. How to finish by holding, the order for taking two battlefields in one turn, and the Spiritforged cards that score outside conquer.",
   },
+  "spiritforged-deck-costs": {
+    title: "What it costs to build a Spiritforged deck from Korean shop prices: 67,800 to 360,900 won",
+    excerpt:
+      "We priced 36 Spiritforged tournament decks at Kindleshop (tcgrift.com) on December 20. A 56-card deck built from base printings runs from 67,800 to 360,900 won. Most of the cost sits in a few epics and rares, and 24 of the 36 decks need at least one out-of-stock card. Plus this week's domestic price moves and TCGplayer reference values.",
+  },
+  "spiritforged-opening-turns": {
+    title: "Chosen Champions in Spiritforged: only one comes down on turn one",
+    excerpt:
+      "We went through the decklists of 36 Spiritforged tournament decks. Twenty-eight chosen champions showed up, and with two runes on the first turn only Teemo, Scout (2 cost) can be played by the player going first. Three-drops arrive on turn one going second, four-drops on turn two and five-drops on turn three. Two-cost cards make up 42.1% of the main decks, and here is how exhausting and recycling runes sets the curve.",
+  },
+  "spiritforged-draven-irelia-core": {
+    title: "Draven and Irelia in Spiritforged: 13 and 11 cards were locked in across the decks",
+    excerpt:
+      "We compared the 39-card main decks of the six Draven decks and the four Irelia decks among 36 Spiritforged tournament decks. Every Draven deck played the same 13 card types, filling 28 to 32 slots, and every Irelia deck played the same 11, filling 26 to 30. Here is what goes into the remaining slots and where two nearly identical decks diverge.",
+  },
+  "spiritforged-store-qualifier-bye": {
+    title: "Win a store qualifier, skip round one of Korea Major: pilot opens at 10 stores",
+    excerpt:
+      "Riot Games announced on December 22 a pilot that gives a round-one bye at the next Korea Major to winners of store qualifiers at 10 designated stores. Each of those qualifiers can seat up to 64 players. Here is the store list, the schedules already posted, the Long Sword and Guardian Angel promos for Top 32 and Top 8, and the conditions players need to know.",
+  },
 };
 
 type Reportish = { slug: string; title: string; excerpt?: string | null; tag?: string | null };
