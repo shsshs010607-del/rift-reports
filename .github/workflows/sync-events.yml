@@ -39,4 +39,3 @@ jobs:
           else
             echo "변경 없음 — 커밋 생략"
           fi
-
