@@ -4,12 +4,11 @@ import { HomeHero } from "@/components/home/home-hero";
 import { HomeLatestReports } from "@/components/home/home-latest-reports";
 import { HomeReportStrip } from "@/components/home/home-report-strip";
 import { HomePriceMini } from "@/components/home/home-price-mini";
-import { HomeEventsNews } from "@/components/home/home-events-news";
 import { MetaSnapshot } from "@/components/home/meta-snapshot";
 import { InstaFollowBar } from "@/components/layout/insta-follow-bar";
 import { pick, type Lang } from "@/lib/i18n";
 
-// 홈은 히어로 → 추천 메타 → 최신 리포트·시세 → 대회·소식 순서로 한눈에 읽힌다.
+// 홈은 히어로 → 추천 메타 → 최신 리포트·시세 순서로 한눈에 읽힌다.
 export const HOME_REVALIDATE = 3600;
 
 /** 보조 도구 — 예전 '전체 메뉴' 그리드와 초보자 배너를 한 줄 링크로 압축했다. */
@@ -48,7 +47,6 @@ export function HomeView({ lang }: { lang: Lang }) {
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
           <HomeLatestReports lang={lang} />
-          <HomeEventsNews lang={lang} />
         </div>
         <HomePriceMini lang={lang} />
       </div>
