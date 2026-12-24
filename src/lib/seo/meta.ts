@@ -77,7 +77,7 @@ export function pageMeta({
   const ogImages = images?.length ? images : [DEFAULT_OG_IMAGE];
 
   return {
-    ...(absoluteTitle ? { title: { absolute: absoluteTitle } } : { title }),
+    ...(absoluteTitle ? { title: { absolute: absoluteTitle } } : { title: core }),
     description,
     alternates,
     openGraph: {
