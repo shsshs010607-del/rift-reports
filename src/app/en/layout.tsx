@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { pageAlternates } from "@/lib/i18n";
+import { HOME_META } from "@/lib/seo/meta";
 
 /**
  * 영어판(`/en`) 공통 레이아웃.
@@ -9,15 +10,35 @@ import { pageAlternates } from "@/lib/i18n";
  * 스크립트가 페인트 전에 문서 언어를 en 으로 바꾼다(클라이언트 이동은 LocaleSync 담당).
  */
 export const metadata: Metadata = {
-  title: { default: "RIBA.GG · Riftbound game info", template: "%s · RIBA.GG" },
+  title: { default: HOME_META.en.title, template: "%s | RIBA.GG" },
   description:
     "Riftbound (League of Legends TCG) info hub, card DB, meta decks, tier list, deck builder, prices and tournament tools.",
+  keywords: [
+    "RIBA.GG",
+    "Riftbound",
+    "Riftbound card database",
+    "Riftbound tier list",
+    "Riftbound meta decks",
+    "Riftbound deck builder",
+    "Riftbound card prices",
+    "Riftbound events",
+    "League of Legends TCG",
+  ],
   alternates: pageAlternates("/", "en"),
   openGraph: {
+    title: HOME_META.en.title,
+    description:
+      "Riftbound (League of Legends TCG) info hub, card DB, meta decks, tier list, deck builder, prices and tournament tools.",
+    url: "/en",
     siteName: "RIBA.GG",
     locale: "en_US",
     type: "website",
-    url: "/en",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: HOME_META.en.title,
+    description:
+      "Riftbound (League of Legends TCG) info hub, card DB, meta decks, tier list, deck builder, prices and tournament tools.",
   },
   other: { "content-language": "en" },
 };
