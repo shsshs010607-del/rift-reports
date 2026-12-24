@@ -329,8 +329,8 @@ function DeckCard({
       const set = CARD_SET_CODES[m[1].charCodeAt(0) - 65];
       return set ? `${set}-${m[2].padStart(3, "0")}` : ref;
     };
-    const toCard = (ref: string, qty: number): ChecklistCard => ({
-      id: ref,
+    const toCard = (zone: string, ref: string, qty: number): ChecklistCard => ({
+      id: `${zone}:${ref}`,
       name: localName(ref),
       code: refCode(ref),
       qty,
@@ -344,37 +344,37 @@ function DeckCard({
           id: "legend",
           label: "전설",
           labelEn: "Legend",
-          cards: parsed.legendRef ? [toCard(parsed.legendRef, 1)] : [],
+          cards: parsed.legendRef ? [toCard("legend", parsed.legendRef, 1)] : [],
         },
         {
           id: "champion",
           label: "챔피언",
           labelEn: "Champion",
-          cards: parsed.championRef ? [toCard(parsed.championRef, 1)] : [],
+          cards: parsed.championRef ? [toCard("champion", parsed.championRef, 1)] : [],
         },
         {
           id: "main",
           label: "주 덱",
           labelEn: "Main deck",
-          cards: parsed.main.filter((e) => !isRune(e.ref) && !isBattlefield(e.ref)).map((e) => toCard(e.ref, e.qty)),
+          cards: parsed.main.filter((e) => !isRune(e.ref) && !isBattlefield(e.ref)).map((e) => toCard("main", e.ref, e.qty)),
         },
         {
           id: "battlefield",
           label: "전장",
           labelEn: "Battlefields",
-          cards: parsed.main.filter((e) => isBattlefield(e.ref)).map((e) => toCard(e.ref, e.qty)),
+          cards: parsed.main.filter((e) => isBattlefield(e.ref)).map((e) => toCard("battlefield", e.ref, e.qty)),
         },
         {
           id: "rune",
           label: "룬",
           labelEn: "Runes",
-          cards: parsed.main.filter((e) => isRune(e.ref)).map((e) => toCard(e.ref, e.qty)),
+          cards: parsed.main.filter((e) => isRune(e.ref)).map((e) => toCard("rune", e.ref, e.qty)),
         },
         {
           id: "side",
           label: "사이드덱",
           labelEn: "Side deck",
-          cards: parsed.side.map((e) => toCard(e.ref, e.qty)),
+          cards: parsed.side.map((e) => toCard("side", e.ref, e.qty)),
         },
       ] as ChecklistSection[]
     ).filter((s) => s.cards.length > 0);
