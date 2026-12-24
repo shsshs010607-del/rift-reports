@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
 import { PageHeading } from "@/components/ui/page-heading";
 import { SITE } from "@/lib/constants";
-import { pageAlternates } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo/meta";
 
-export const metadata: Metadata = { title: "개인정보처리방침", alternates: pageAlternates("/privacy") };
+export const metadata: Metadata = pageMeta({
+  path: "/privacy",
+  title: "개인정보처리방침",
+  description:
+    "리바지지(riba.gg)가 수집하는 개인정보 항목과 이용 목적, 보관 기간, 이용자의 권리와 문의 방법을 안내합니다.",
+  brandOnly: true,
+});
 
 const UPDATED = "2026년 12월 1일";
 /** 운영자 연락처 — AdSense 심사·개인정보 문의가 실제로 닿는 주소. (심사 요건: 공개된 문의 수단) */
