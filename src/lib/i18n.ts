@@ -65,6 +65,7 @@ export function pageAlternates(path: string, lang: Lang = "ko"): Metadata["alter
     languages: {
       ko,
       en,
+      "x-default": ko,
     },
   };
 }
