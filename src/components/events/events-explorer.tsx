@@ -5,6 +5,7 @@ import { ArrowUpRight, Info, Star } from "lucide-react";
 
 import {
   addDays,
+  eventKind,
   fmtDayLabel,
   type EventKind,
   type EventsData,
@@ -256,7 +257,17 @@ export function EventsExplorer({
   const [region, setRegion] = useState<Region>("all");
   const T = (ko: string, en: string) => (lang === "en" ? en : ko);
 
-  const upcoming = useMemo(() => data.events.filter((e) => e.date >= today), [data.events, today]);
+  // 공식 유형이 잘못 적혔어도 제목에 '스토어 예선'이 있으면 스토어 예선으로 본다.
+  const upcoming = useMemo(
+    () =>
+      data.events
+        .filter((e) => e.date >= today)
+        .map((e) => {
+          const kind = eventKind(e);
+          return kind === e.kind ? e : { ...e, kind };
+        }),
+    [data.events, today],
+  );
   const sq = useMemo(() => upcoming.filter((e) => e.kind === "store_qualifier"), [upcoming]);
   const byeEvents = useMemo(() => sq.filter((e) => e.bye), [sq]);
   const normalSq = useMemo(() => sq.filter((e) => !e.bye), [sq]);

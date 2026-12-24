@@ -36,6 +36,7 @@ export function PanelHeader({
   href,
   linkLabel,
   hint,
+  extra,
   className,
 }: {
   title: string;
@@ -43,24 +44,30 @@ export function PanelHeader({
   href?: string;
   linkLabel?: string;
   hint?: React.ReactNode;
+  extra?: React.ReactNode;
   className?: string;
 }) {
   return (
     <div className={cn("flex items-center justify-between gap-3 border-b border-outline-variant/80 px-3.5 py-2.5", className)}>
-      <h2 className="flex items-center gap-1.5 text-[14px] font-bold tracking-[-0.01em] text-on-surface">
-        <span className="block h-3.5 w-[3px] rounded-[1px] bg-primary" aria-hidden />
+      <h2 className="flex min-w-0 items-center gap-1.5 text-[14px] font-bold tracking-[-0.01em] text-on-surface">
+        <span className="block h-3.5 w-[3px] shrink-0 rounded-[1px] bg-primary" aria-hidden />
         {icon}
         {title}
         {hint}
       </h2>
-      {href && (
-        <Link
-          href={href}
-          className="inline-flex shrink-0 items-center gap-0.5 text-[12px] font-semibold text-on-surface-variant transition hover:text-primary"
-        >
-          {linkLabel ?? "더보기"}
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
+      {(extra || href) && (
+        <div className="flex shrink-0 items-center gap-2">
+          {extra}
+          {href && (
+            <Link
+              href={href}
+              className="inline-flex shrink-0 items-center gap-0.5 text-[12px] font-semibold text-on-surface-variant transition hover:text-primary"
+            >
+              {linkLabel ?? "더보기"}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+        </div>
       )}
     </div>
   );

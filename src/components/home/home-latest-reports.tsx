@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Instagram } from "lucide-react";
 
 import { getLatestReports } from "@/lib/queries";
+import { SITE } from "@/lib/constants";
 import { fmtKstDate, fmtKstRelative } from "@/lib/datetime";
 import { pick, type Lang } from "@/lib/i18n";
 import { reportExcerpt, reportTag, reportTitle } from "@/lib/i18n/reports";
@@ -22,6 +23,20 @@ export async function HomeLatestReports({ lang }: { lang: Lang }) {
     <Panel labelledBy="home-reports-title">
       <PanelHeader
         title={pick(lang, "최신 리포트", "Latest reports")}
+        extra={
+          SITE.instagram && SITE.instagram !== "#" ? (
+            <a
+              href={SITE.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={en ? "RIBA.GG on Instagram" : "리바지지 인스타그램"}
+              className="inline-flex items-center gap-1 rounded-[3px] border border-[#c13584]/30 bg-[#c13584]/[0.07] px-1.5 py-0.5 text-[11px] font-bold leading-[14px] text-[#a32a6c] transition hover:bg-[#c13584]/15 dark:border-[#f472b6]/30 dark:bg-[#f472b6]/10 dark:text-[#f9a8d4]"
+            >
+              <Instagram className="h-3 w-3" aria-hidden />
+              <span className="font-mono">{SITE.instagramHandle}</span>
+            </a>
+          ) : undefined
+        }
         href={en ? "/en/reports" : "/reports"}
         linkLabel={pick(lang, "전체", "All")}
         className="border-b-0"

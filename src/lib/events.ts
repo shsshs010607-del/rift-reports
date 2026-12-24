@@ -70,6 +70,23 @@ export function addDays(date: string, n: number): string {
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 }
 
+/**
+ * 제목에 '스토어 예선' 키워드(공백·대소문자 무시)가 있으면 스토어 예선.
+ * scripts/sync-events.mjs 의 분류 규칙과 같은 기준이다.
+ */
+export function isStoreQualifierTitle(title: string): boolean {
+  const s = (title || "").replace(/\s+/g, "").toLowerCase();
+  return s.includes("스토어예선") || s.includes("storequalifier");
+}
+
+/**
+ * 이벤트 실제 유형. 공식 유형이 넥서스 나이트·강습회 등으로 잘못 적혀 있어도
+ * 제목에 스토어 예선이 있으면 스토어 예선으로 본다(/events 와 홈 일정이 같은 기준).
+ */
+export function eventKind(e: Pick<RiftEvent, "kind" | "title">): EventKind {
+  return isStoreQualifierTitle(e.title) ? "store_qualifier" : e.kind;
+}
+
 /** "12월 25일 (금)" / "Dec 25 (Fri)" */
 export function fmtDayLabel(date: string, lang: "ko" | "en" = "ko"): string {
   const [y, m, d] = date.split("-").map(Number);
@@ -81,6 +98,19 @@ export function fmtDayLabel(date: string, lang: "ko" | "en" = "ko"): string {
   }
   const ko = ["일", "월", "화", "수", "목", "금", "토"];
   return `${m}월 ${d}일 (${ko[wd]})`;
+}
+
+/** "12.25 (금)" / "Dec 25 (Fri)" — 좁은 일정 행용 짧은 날짜. */
+export function fmtShortDay(date: string, lang: "ko" | "en" = "ko"): string {
+  const [y, m, d] = date.split("-").map(Number);
+  const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  if (lang === "en") {
+    const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return `${months[m - 1]} ${d} (${names[wd]})`;
+  }
+  const ko = ["일", "월", "화", "수", "목", "금", "토"];
+  return `${m}.${d} (${ko[wd]})`;
 }
 
 /** "12월 24일 04:53" (KST) */
