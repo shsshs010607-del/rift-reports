@@ -26,18 +26,6 @@ export const REPORT_LINK = {
     ko: "전장 3칸 고르기",
     en: "Battlefield picks",
   },
-  /** 2탄 전설 12종 */
-  newLegends: {
-    slug: "spiritforged-day-one-legends",
-    ko: "2탄 전설 12종",
-    en: "The 12 new legends",
-  },
-  /** 카이사 상대 사이드 */
-  kaisaSide: {
-    slug: "spiritforged-weekone-side",
-    ko: "카이사 잡는 사이드",
-    en: "Beating Kai'Sa",
-  },
   /** 2탄 사이드 8칸 */
   sideboardEight: {
     slug: "atlanta-rq-sideboard",
@@ -50,23 +38,11 @@ export const REPORT_LINK = {
     ko: "2탄 낱장값",
     en: "Spiritforged prices",
   },
-  /** 박스 vs 낱장 */
-  buying: {
-    slug: "spiritforged-day-one-buying",
-    ko: "박스 vs 낱장",
-    en: "Box or singles",
-  },
   /** 2탄 커먼·언커먼 */
   lowRarity: {
     slug: "spiritforged-low-rarity-keepers",
     ko: "2탄 커먼·언커먼",
     en: "Low-rarity keepers",
-  },
-  /** 오리진 덱에 2탄 얹기 */
-  originsSwaps: {
-    slug: "spiritforged-origins-swaps",
-    ko: "오리진 덱에 2탄 얹기",
-    en: "Adding Spiritforged to Origins decks",
   },
   /** 한국 2탄 7장 금지 */
   banList: {
@@ -129,12 +105,11 @@ export const CARDS_PAGE_REPORTS: RelatedReport[] = [
   REPORT_LINK.prices,
   REPORT_LINK.battlefieldPicks,
   REPORT_LINK.lowRarity,
-  REPORT_LINK.newLegends,
 ];
 
 /** 티어리스트 — 덱 id 로 직접 이어지는 글. 여기 없으면 세트로 고른다. */
 const TIER_REPORTS: Record<string, RelatedReport> = {
-  kaisa: REPORT_LINK.kaisaSide,
+  kaisa: REPORT_LINK.sideboardEight,
   draven: REPORT_LINK.battlefieldPicks,
   irelia: REPORT_LINK.battlefieldPicks,
   annie: REPORT_LINK.majorRecap,
@@ -142,10 +117,10 @@ const TIER_REPORTS: Record<string, RelatedReport> = {
 
 /**
  * 티어 타일 하나에 붙일 글.
- * 2탄(SFD) 레전드는 새 전설 정리로, 오리진·스타터 레전드는 오리진 덱에 2탄을 얹는 글로 보낸다.
+ * 2탄(SFD) 레전드는 어느 덱에나 맞는 전장 고르기로, 오리진·스타터 레전드는 오리진 메타 글로 보낸다.
  */
 export function tierReportLink(deckId: string, setCode?: string): RelatedReport {
-  return TIER_REPORTS[deckId] ?? (setCode === "SFD" ? REPORT_LINK.newLegends : REPORT_LINK.originsSwaps);
+  return TIER_REPORTS[deckId] ?? (setCode === "SFD" ? REPORT_LINK.battlefieldPicks : REPORT_LINK.originsMeta);
 }
 
 /**
@@ -165,8 +140,6 @@ export function cardReportLinks(card: {
   if (card.type === "rune") out.push(REPORT_LINK.runeSplits);
   else if (card.type === "battlefield") {
     out.push(spiritforged ? REPORT_LINK.battlefieldPicks : REPORT_LINK.timing);
-  } else if (card.type === "legend") {
-    out.push(spiritforged ? REPORT_LINK.newLegends : REPORT_LINK.originsSwaps);
   } else if (spiritforged && (card.rarity === "common" || card.rarity === "uncommon")) {
     out.push(REPORT_LINK.lowRarity);
   } else {
