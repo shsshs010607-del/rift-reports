@@ -20,8 +20,9 @@ type Item = { href: string; label: string; desc?: string };
 
 /**
  * 상단바 — 게이밍 포털 톤의 어두운 탭바.
- * 핵심 메뉴 7개(카드 DB → 티어리스트 → 덱 시뮬레이터 → 메타 덱 → 2탄 언박싱 → 시세 → 리포트)를
+ * 핵심 메뉴 6개(티어리스트 → 메타 덱 → 카드 DB → 대회 일정 → 덱 시뮬레이터 → 리포트)를
  * 드롭다운 없이 1열에 노출하고, 보조 메뉴만 `더보기` 하나에 모은다.
+ * 활성 탭은 로고의 골드와 맞춘 앰버 밑줄로 표시한다.
  */
 export function Navbar() {
   const pathname = usePathname();
@@ -83,7 +84,7 @@ export function Navbar() {
           <LogoMark className="h-8 w-[132px] rounded-md" />
         </Link>
 
-        {/* 1열 핵심 메뉴 — 왼쪽부터 자주 쓰는 순서. 활성 항목은 아래 파란 탭선. */}
+        {/* 1열 핵심 메뉴 — 왼쪽부터 자주 쓰는 순서. 활성 항목은 아래 앰버 탭선. */}
         <nav className="hidden items-stretch self-stretch min-[1120px]:flex" aria-label={t.core}>
           {primary.map((item) => {
             const { url, external } = subHref(item.href);
@@ -98,7 +99,7 @@ export function Navbar() {
                 {active && (
                   <span
                     aria-hidden
-                    className="absolute inset-x-1.5 bottom-0 h-[2px] rounded-t-[2px] bg-[#3b82f6]"
+                    className="absolute inset-x-1.5 bottom-0 h-[2px] rounded-t-[2px] bg-[#f59e0b]"
                   />
                 )}
               </>
@@ -132,7 +133,7 @@ export function Navbar() {
               onChange={(e) => setQ(e.target.value)}
               placeholder={t.search}
               aria-label={t.search}
-              className="w-40 rounded-md border border-white/15 bg-white/[0.07] py-1.5 pl-9 pr-3 text-[12.5px] text-white transition-[width] duration-200 placeholder:text-slate-400 focus:w-56 focus:border-[#3b82f6] focus:bg-white/[0.12] focus:outline-none 2xl:w-48 2xl:focus:w-64"
+              className="w-40 rounded-md border border-white/15 bg-white/[0.07] py-1.5 pl-9 pr-3 text-[12.5px] text-white transition-[width] duration-200 placeholder:text-slate-400 focus:w-56 focus:border-[#f59e0b] focus:bg-white/[0.12] focus:outline-none 2xl:w-48 2xl:focus:w-64"
             />
           </form>
 
@@ -185,7 +186,7 @@ export function Navbar() {
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={t.search}
                 aria-label={t.search}
-                className="w-full rounded-md border border-white/15 bg-white/[0.07] py-2.5 pl-10 pr-4 text-[14px] text-white placeholder:text-slate-400 focus:border-[#3b82f6] focus:outline-none"
+                className="w-full rounded-md border border-white/15 bg-white/[0.07] py-2.5 pl-10 pr-4 text-[14px] text-white placeholder:text-slate-400 focus:border-[#f59e0b] focus:outline-none"
               />
             </form>
             <Link
@@ -206,7 +207,7 @@ export function Navbar() {
                 const active = itemActive(item.href);
                 const cls = cn(
                   "flex items-center justify-between gap-1 rounded-lg px-3 py-2.5 text-[14px] transition-colors",
-                  active ? "bg-[#2563eb] font-bold text-white" : "bg-white/[0.05] text-slate-200 hover:bg-white/10",
+                  active ? "bg-[#b45309] font-bold text-white" : "bg-white/[0.05] text-slate-200 hover:bg-white/10",
                 );
                 return external ? (
                   <a key={item.href} href={L(url)} target="_blank" rel="noopener noreferrer" className={cls}>
@@ -380,17 +381,17 @@ function MoreMenu({
         )}
       >
         {label}
-        <ChevronDown className={cn("h-3.5 w-3.5 transition", open ? "rotate-180 text-[#7aa7ff]" : "text-slate-500")} />
+        <ChevronDown className={cn("h-3.5 w-3.5 transition", open ? "rotate-180 text-[#fbbf24]" : "text-slate-500")} />
         {active && (
-          <span aria-hidden className="absolute inset-x-1.5 bottom-0 h-[2px] rounded-t-[2px] bg-[#3b82f6]" />
+          <span aria-hidden className="absolute inset-x-1.5 bottom-0 h-[2px] rounded-t-[2px] bg-[#f59e0b]" />
         )}
       </button>
 
       {open && (
         // pt-2 = 버튼과 메뉴 사이를 hover 가능한 다리로 만들어 메뉴가 닫히지 않게 한다.
         <div className="absolute right-0 top-full z-50 pt-2">
-          <div className="w-[540px] overflow-hidden rounded-lg border border-white/10 bg-[#0f172a] shadow-e3">
-            <div className="grid grid-cols-3 gap-px bg-white/10">
+          <div className="w-[720px] overflow-hidden rounded-lg border border-white/10 bg-[#0f172a] shadow-e3">
+            <div className="grid grid-cols-4 gap-px bg-white/10">
               {groups.map((g) => (
                 <div key={g.label} className="bg-[#0f172a] p-2.5">
                   <p className="mb-1 px-2 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
