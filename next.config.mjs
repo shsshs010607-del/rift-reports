@@ -73,6 +73,18 @@ const nextConfig = {
    */
   async redirects() {
     return [
+      // 기한 지난 리포트 5편 → 살아 있는 글·도구로 301 (2026-12-24, DB 에서도 draft 로 내림).
+      // permanent: true 는 308 을 내므로 사용자가 요청한 301 을 statusCode 로 명시한다.
+      { source: "/reports/riftbound-origin-kr-op-notice", destination: "/events", statusCode: 301 },
+      { source: "/en/reports/riftbound-origin-kr-op-notice", destination: "/en/events", statusCode: 301 },
+      { source: "/reports/spiritforged-weekone-side", destination: "/reports/atlanta-rq-sideboard", statusCode: 301 },
+      { source: "/en/reports/spiritforged-weekone-side", destination: "/en/reports/atlanta-rq-sideboard", statusCode: 301 },
+      { source: "/reports/spiritforged-day-one-buying", destination: "/reports/spiritforged-deck-costs", statusCode: 301 },
+      { source: "/en/reports/spiritforged-day-one-buying", destination: "/en/reports/spiritforged-deck-costs", statusCode: 301 },
+      { source: "/reports/spiritforged-day-one-legends", destination: "/tiers", statusCode: 301 },
+      { source: "/en/reports/spiritforged-day-one-legends", destination: "/en/tiers", statusCode: 301 },
+      { source: "/reports/spiritforged-origins-swaps", destination: "/decks", statusCode: 301 },
+      { source: "/en/reports/spiritforged-origins-swaps", destination: "/en/decks", statusCode: 301 },
       { source: "/origins-sim.html", destination: "/sim/origins", permanent: true },
       { source: "/spiritforged-sim.html", destination: "/sim/spiritforged", permanent: true },
       { source: "/nexus-promo-sim.html", destination: "/sim/promo", permanent: true },
