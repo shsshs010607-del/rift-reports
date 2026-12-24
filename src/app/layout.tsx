@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { SITE, ADSENSE } from "@/lib/constants";
+import { HOME_META } from "@/lib/seo/meta";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { BackToTop } from "@/components/layout/back-to-top";
@@ -17,7 +18,7 @@ const body = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: `${SITE.name} (${SITE.nameEn}) · 리프트바운드 게임 정보`, template: `%s · ${SITE.name}` },
+  title: { default: HOME_META.ko.title, template: `%s | ${SITE.name}` },
   description: SITE.description,
   applicationName: SITE.name,
   keywords: [
@@ -36,14 +37,14 @@ export const metadata: Metadata = {
     "League of Legends TCG",
   ],
   openGraph: {
-    title: `${SITE.name} · ${SITE.nameEn}`,
+    title: HOME_META.ko.title,
     description: SITE.description,
     url: SITE.url,
     siteName: SITE.name,
     locale: "ko_KR",
     type: "website",
   },
-  twitter: { card: "summary_large_image", title: SITE.name, description: SITE.description },
+  twitter: { card: "summary_large_image", title: HOME_META.ko.title, description: SITE.description },
   // 네이버 서치어드바이저 사이트 소유 확인용.
   verification: { other: { "naver-site-verification": "3fe7501efd690a5e973aeaa0d555b7edad4b0122" } },
   // AdSense 사이트 확인용 <meta name="google-adsense-account"> (head 에 렌더됨)

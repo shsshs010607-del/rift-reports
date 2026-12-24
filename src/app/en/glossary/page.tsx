@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 
 import { GlossaryView, GLOSSARY_META } from "@/views/glossary-view";
-import { pageAlternates } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo/meta";
 
-export const metadata: Metadata = {
-  title: GLOSSARY_META.en.title,
+export const metadata: Metadata = pageMeta({
+  path: "/glossary",
+  lang: "en",
+  title: "Riftbound glossary · keyword and rules terms",
   description: GLOSSARY_META.en.description,
-  alternates: pageAlternates("/glossary", "en"),
-};
+});
 
 export default function EnGlossaryPage() {
   return <GlossaryView lang="en" />;

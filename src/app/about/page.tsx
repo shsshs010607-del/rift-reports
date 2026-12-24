@@ -3,14 +3,14 @@ import Link from "next/link";
 
 import { PageHeading } from "@/components/ui/page-heading";
 import { SITE } from "@/lib/constants";
-import { pageAlternates } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo/meta";
 
-export const metadata: Metadata = {
-  title: "사이트 소개",
+export const metadata: Metadata = pageMeta({
+  path: "/about",
+  title: "리프트바운드 사이트 소개 · 카드 DB·데이터 출처",
   description:
     "리바지지(riba.gg)는 라이엇 공식 콘텐츠 API(riftbound-content-v1)로 카드 원문을 받아오는 리프트바운드 정보 사이트입니다. 카드 DB, 덱 시뮬레이터, 티어리스트, 메타 리포트와 데이터 출처를 소개합니다.",
-  alternates: pageAlternates("/about"),
-};
+});
 
 const UPDATED = "2026년 12월 13일";
 

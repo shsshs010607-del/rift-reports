@@ -5,7 +5,11 @@ import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { PageHeading } from "@/components/ui/page-heading";
 import { CafePostsHelper } from "@/components/admin/cafe-posts-helper";
 
-export const metadata: Metadata = { title: "매장 소식 초안" };
+export const metadata: Metadata = {
+  title: "매장 소식 초안",
+  // 운영진 전용 화면 — 검색 색인에서 뺀다.
+  robots: { index: false, follow: true },
+};
 // createClient() 가 쿠키를 읽어 이미 동적 렌더로 처리된다 (force-dynamic 불필요).
 
 export default async function CafePostsAdminPage() {

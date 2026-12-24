@@ -6,14 +6,15 @@ import { PageHeading } from "@/components/ui/page-heading";
 import { ProxyBuilder } from "@/components/cards/proxy-builder";
 import { InfoGuide } from "@/components/seo/info-guide";
 import { PAGE_GUIDES } from "@/content/guides";
-import { pageAlternates } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo/meta";
 
-export const metadata: Metadata = {
-  title: "Proxy print",
+export const metadata: Metadata = pageMeta({
+  path: "/cards/proxy",
+  lang: "en",
+  title: "Riftbound proxy printer · A4 real-size sheets",
   description:
     "Print playtest proxies of Riftbound cards at real size (63×88mm), 9 per A4 sheet. Add a whole deck by code, and check the layout and print settings.",
-  alternates: pageAlternates("/cards/proxy", "en"),
-};
+});
 
 export default function EnProxyPage() {
   return (

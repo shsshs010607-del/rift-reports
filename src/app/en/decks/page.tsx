@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 
 import { DecksView } from "@/views/decks-view";
-import { pageAlternates } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo/meta";
 
-export const metadata: Metadata = {
-  title: "Meta decks",
+export const metadata: Metadata = pageMeta({
+  path: "/decks",
+  lang: "en",
+  title: "Riftbound meta decks · Korean Standard decklists",
   description:
     "Riftbound tournament decklists for the Korean Standard card pool (OGN · OGS · SFD). Expand a list or open it in the deck builder.",
-  alternates: pageAlternates("/decks", "en"),
-};
+});
 
 export const revalidate = 1800;
 

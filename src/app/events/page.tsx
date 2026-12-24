@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 
 import { EventsView } from "@/views/events-view";
-import { pageAlternates } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo/meta";
 import { EVENTS_DATA } from "@/lib/events";
 
-export const metadata: Metadata = {
-  title: "대회 일정",
+export const metadata: Metadata = pageMeta({
+  path: "/events",
+  title: "리프트바운드 대회 일정 · 매장 스토어 예선·넥서스 나이트",
   description:
     "리프트바운드 전국 매장 스토어 예선과 넥서스 나이트 일정. 1라운드 부전승 시범 매장, 정원, 참가비를 한눈에 보고 바로 신청하세요.",
-  alternates: pageAlternates("/events"),
-};
+});
 
 /** 스냅샷은 하루 한 번 갱신되지만 "오늘" 판정이 있어 한 시간 단위로 다시 그린다. */
 export const revalidate = 1800;

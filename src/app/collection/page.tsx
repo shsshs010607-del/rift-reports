@@ -9,7 +9,11 @@ import { getMyCollection } from "@/lib/collection";
 import { getPriceIndex } from "@/lib/prices";
 import { getUsdKrw } from "@/lib/fx";
 
-export const metadata: Metadata = { title: "내 컬렉션" };
+export const metadata: Metadata = {
+  title: "내 컬렉션",
+  // 로그인한 사용자만 보는 개인 화면 — 검색 색인에서 뺀다.
+  robots: { index: false, follow: true },
+};
 // getMyCollection() 이 cookies() 를 try/catch 로 감싸고 있어서 force-dynamic 없이는
 // 빌드 시 정적 생성 시도가 타임아웃난다 — 지우지 말 것.
 export const dynamic = "force-dynamic";

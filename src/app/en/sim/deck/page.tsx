@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 
 import { DeckSimView } from "@/views/deck-sim-view";
-import { pageAlternates } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo/meta";
 
-export const metadata: Metadata = {
-  title: "Deck builder",
+export const metadata: Metadata = pageMeta({
+  path: "/sim/deck",
+  lang: "en",
+  title: "Riftbound deck builder · opening hand and mulligan",
   description:
     "Build a Riftbound deck by zone, draw a four-card opening hand and test your mulligan. Decks share by URL.",
-  alternates: pageAlternates("/sim/deck", "en"),
-};
+});
 
 export const revalidate = 3600;
 

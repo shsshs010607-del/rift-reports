@@ -3,13 +3,14 @@ import Link from "next/link";
 
 import { PageHeading } from "@/components/ui/page-heading";
 import { SITE } from "@/lib/constants";
-import { pageAlternates } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo/meta";
 
-export const metadata: Metadata = {
-  title: "Terms of use",
+export const metadata: Metadata = pageMeta({
+  path: "/terms",
+  lang: "en",
+  title: "Terms of use · Riftbound info site",
   description: "Terms for using RIBA.GG, user content, community rules and disclaimers.",
-  alternates: pageAlternates("/terms", "en"),
-};
+});
 
 const UPDATED = "December 1, 2026";
 const CONTACT_EMAIL = "contact@riba.gg";

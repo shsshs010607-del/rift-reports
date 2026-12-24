@@ -4,7 +4,11 @@ import { createClient } from "@/lib/supabase/server";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { NicknameForm } from "@/components/auth/nickname-form";
 
-export const metadata: Metadata = { title: "닉네임 설정" };
+export const metadata: Metadata = {
+  title: "닉네임 설정",
+  // 로그인한 사용자만 보는 설정 화면 — 검색 색인에서 뺀다.
+  robots: { index: false, follow: true },
+};
 
 const safeNext = (raw: string) => (raw.startsWith("/") && !raw.startsWith("//") ? raw : "/");
 
