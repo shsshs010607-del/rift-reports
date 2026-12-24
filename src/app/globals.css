@@ -117,6 +117,17 @@ html {
 }
 body {
   @apply bg-background font-sans text-body-md text-on-surface antialiased;
+  /* 홈 히어로의 full-bleed(100vw) 가 가로 스크롤을 만들지 않게 자른다. sticky/fixed는 그대로 동작. */
+  overflow-x: clip;
+}
+
+/* 컨테이너(max-w + 좌우 패딩) 안에서 한 블록만 뷰포트 끝까지 꿰차게 하는 유틸 */
+@layer utilities {
+  .full-bleed {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+  }
 }
 h1, h2, h3, h4 {
   @apply font-display text-on-surface;
