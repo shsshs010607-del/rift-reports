@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
-import { pageAlternates } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo/meta";
 import Link from "next/link";
 import { PageHeading } from "@/components/ui/page-heading";
 import { SITE } from "@/lib/constants";
 
-export const metadata: Metadata = { title: "이용약관", alternates: pageAlternates("/terms") };
+export const metadata: Metadata = pageMeta({
+  path: "/terms",
+  title: "이용약관",
+  description:
+    "리바지지(riba.gg) 서비스 이용 조건과 회원의 권리·의무, 게시물 관리, 면책 사항을 정리한 이용약관입니다.",
+  brandOnly: true,
+});
 
 const UPDATED = "2026년 9월 7일";
 
