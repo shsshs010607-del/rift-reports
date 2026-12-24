@@ -3,14 +3,15 @@ import Link from "next/link";
 
 import { PageHeading } from "@/components/ui/page-heading";
 import { SITE } from "@/lib/constants";
-import { pageAlternates } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo/meta";
 
-export const metadata: Metadata = {
-  title: "Contact",
+export const metadata: Metadata = pageMeta({
+  path: "/contact",
+  lang: "en",
+  title: "Contact · Riftbound corrections and inquiries",
   description:
     "How to reach the RIBA.GG team about card data errors, event results, store details, site bugs, or advertising and partnerships.",
-  alternates: pageAlternates("/contact", "en"),
-};
+});
 
 const EMAIL = "contact@riba.gg";
 
