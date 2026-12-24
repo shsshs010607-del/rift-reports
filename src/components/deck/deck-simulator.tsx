@@ -222,24 +222,30 @@ export function DeckSimulator({
     [rd],
   );
   // 보유 카드 체크리스트 — 지금 짜고 있는 덱의 카드를 존별로 넘긴다.
+  // 같은 카드가 주 덱·사이드덱에 따로 있으면 행(row) 열쇠도 따로 둔다.
   const checkSections = useMemo<ChecklistSection[]>(() => {
-    const row = (e: { card: Card; qty: number }): ChecklistCard => ({
-      id: e.card.id,
+    const row = (zone: string, e: { card: Card; qty: number }): ChecklistCard => ({
+      id: `${zone}:${e.card.id}`,
       name: resolveCardText(e.card, lang).name,
       code: cardNumber(e.card),
       qty: e.qty,
     });
-    const slot = (card: Card | null): ChecklistCard[] =>
+    const slot = (zone: string, card: Card | null): ChecklistCard[] =>
       card
-        ? [{ id: card.id, name: resolveCardText(card, lang).name, code: cardNumber(card), qty: 1 }]
+        ? [{
+            id: `${zone}:${card.id}`,
+            name: resolveCardText(card, lang).name,
+            code: cardNumber(card),
+            qty: 1,
+          }]
         : [];
     return [
-      { id: "legend", label: "전설", labelEn: "Legend", cards: slot(rd.legend) },
-      { id: "champion", label: "선발 챔피언", labelEn: "Chosen champion", cards: slot(rd.champion) },
-      { id: "main", label: "주 덱", labelEn: "Main deck", cards: rd.sections.main.map(row) },
-      { id: "battlefield", label: "전장", labelEn: "Battlefields", cards: rd.sections.battlefield.map(row) },
-      { id: "rune", label: "룬", labelEn: "Runes", cards: rd.sections.rune.map(row) },
-      { id: "side", label: "사이드덱", labelEn: "Side deck", cards: rd.side.map(row) },
+      { id: "legend", label: "전설", labelEn: "Legend", cards: slot("legend", rd.legend) },
+      { id: "champion", label: "선발 챔피언", labelEn: "Chosen champion", cards: slot("champion", rd.champion) },
+      { id: "main", label: "주 덱", labelEn: "Main deck", cards: rd.sections.main.map((e) => row("main", e)) },
+      { id: "battlefield", label: "전장", labelEn: "Battlefields", cards: rd.sections.battlefield.map((e) => row("battlefield", e)) },
+      { id: "rune", label: "룬", labelEn: "Runes", cards: rd.sections.rune.map((e) => row("rune", e)) },
+      { id: "side", label: "사이드덱", labelEn: "Side deck", cards: rd.side.map((e) => row("side", e)) },
     ].filter((s) => s.cards.length > 0);
   }, [rd, lang]);
 
