@@ -17,7 +17,10 @@ import { cn } from "@/lib/utils";
  */
 
 export interface ChecklistCard {
-  /** localStorage 저장 열쇠 — 메타 덱은 카드 ref(A299), 시뮬레이터는 카드 id */
+  /**
+   * localStorage 저장 열쇠 — 목록의 한 "칸"을 가리킨다. 같은 카드가 주 덱과 사이드덱에
+   * 따로 들어 있으면 서로 다른 값이어야 한다(예: "main:A4", "side:A4").
+   */
   id: string;
   /** 현재 화면 언어의 카드 이름 */
   name: string;
@@ -126,9 +129,14 @@ export function DeckChecklist({
 
   const copyMissing = async () => {
     if (missing.length === 0) return;
+    // 같은 카드가 주 덱·사이드덱에 나뉘어 있으면 한 줄로 합쳐 "Nx 이름"만 남긴다(가게에서 부를 목록).
+    const byName = new Map<string, number>();
+    for (const c of missing) {
+      byName.set(c.name, (byName.get(c.name) ?? 0) + (c.qty - ownedOf(c)));
+    }
     const lines = [
       deckName?.trim() ? `# ${deckName.trim()}` : null,
-      ...missing.map((c) => `${c.qty - ownedOf(c)}x ${c.name}`),
+      ...[...byName.entries()].map(([name, qty]) => `${qty}x ${name}`),
     ].filter((x): x is string => Boolean(x));
     const ok = await copyText(lines.join("\n"));
     setCopied(ok ? "ok" : "fail");
@@ -143,6 +151,7 @@ export function DeckChecklist({
     );
   }
 
+  // 섹션 진행 숫자는 필터와 무관하게 전체 기준으로 보여 준다(필터는 보이는 줄만 줄인다).
   const visibleSections = sections
     .map((sec) => ({
       ...sec,
@@ -256,8 +265,9 @@ export function DeckChecklist({
       ) : (
         <div className="flex flex-col gap-3">
           {visibleSections.map((sec) => {
-            const secTotal = sec.cards.reduce((n, c) => n + c.qty, 0);
-            const secOwned = sec.cards.reduce((n, c) => n + ownedOf(c), 0);
+            const full = sections.find((s) => s.id === sec.id) ?? sec;
+            const secTotal = full.cards.reduce((n, c) => n + c.qty, 0);
+            const secOwned = full.cards.reduce((n, c) => n + ownedOf(c), 0);
             return (
               <div key={sec.id}>
                 <div className="mb-1 flex items-center justify-between gap-2">
