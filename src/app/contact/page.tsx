@@ -3,14 +3,14 @@ import Link from "next/link";
 
 import { PageHeading } from "@/components/ui/page-heading";
 import { SITE } from "@/lib/constants";
-import { pageAlternates } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo/meta";
 
-export const metadata: Metadata = {
-  title: "문의 · 제보",
+export const metadata: Metadata = pageMeta({
+  path: "/contact",
+  title: "리프트바운드 문의·제보 · 오류 신고와 광고 문의",
   description:
     "리바지지(riba.gg) 운영자에게 카드 정보 오류, 대회 결과, 매장 정보, 사이트 오류, 광고·제휴 문의를 보내는 방법을 안내합니다.",
-  alternates: pageAlternates("/contact"),
-};
+});
 
 const EMAIL = "contact@riba.gg";
 
