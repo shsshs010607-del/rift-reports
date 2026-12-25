@@ -8,7 +8,7 @@ import { MetaSnapshot } from "@/components/home/meta-snapshot";
 import { pick, type Lang } from "@/lib/i18n";
 
 // 홈은 히어로 → 오늘·다가오는 대회 일정 → 추천 메타 → 최신 리포트·시세 순서로 한눈에 읽힌다.
-export const HOME_REVALIDATE = 3600;
+export const HOME_REVALIDATE = 60;
 
 /** 보조 도구 — 예전 '전체 메뉴' 그리드와 초보자 배너를 한 줄 링크로 압축했다. */
 const TOOLS = [
