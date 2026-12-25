@@ -2,33 +2,35 @@ import Link from "next/link";
 import { ArrowRight, ChevronRight, Star } from "lucide-react";
 
 import {
-  EVENTS_DATA,
   addDays,
   eventKind,
   fmtShortDay,
   kstToday,
   type RiftEvent,
 } from "@/lib/events";
+import { getEventsData } from "@/lib/events-data";
 import { pick, type Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /**
  * 홈 — 오늘·다가오는 대회 일정 (OP.GG 매치 리스트 톤).
  *
- * data/events.json 을 /events 와 같은 eventKind 규칙으로 읽는다. 제목에
+ * /events 와 같은 스냅샷(Supabase event_sync_cache, 없으면 data/events.json)을
+ * 같은 eventKind 규칙으로 읽는다. 제목에
  * '스토어 예선'이 있어 공식 유형이 잘못 적힌 이벤트도 여기서 바로 잡힌다.
  * 1R 부전승 스토어 예선을 먼저 3개까지 고르고, 남은 자리는 오늘/가장 가까운
  * 일정으로 채운 뒤 날짜순으로 보여 준다. "오늘" 판정은 서버 렌더 시점(KST)이다.
  */
-export function HomeSchedule({ lang }: { lang: Lang }) {
+export async function HomeSchedule({ lang }: { lang: Lang }) {
   const en = lang === "en";
+  const { events } = await getEventsData();
   const today = kstToday();
   const base = en ? "/en" : "";
 
   const byDateThenTime = (a: RiftEvent, b: RiftEvent) =>
     a.date === b.date ? (a.time || "99:99").localeCompare(b.time || "99:99") : a.date < b.date ? -1 : 1;
 
-  const upcoming = EVENTS_DATA.events
+  const upcoming = events
     .filter((e) => e.date >= today)
     .map((e) => {
       const kind = eventKind(e);
