@@ -3,19 +3,18 @@ import { ArrowUpRight } from "lucide-react";
 import { PageHeading } from "@/components/ui/page-heading";
 import { InfoGuide } from "@/components/seo/info-guide";
 import { PAGE_GUIDES } from "@/content/guides";
-import { EVENTS_DATA, fmtUpdatedKst, kstToday } from "@/lib/events";
+import { fmtUpdatedKst, kstToday, type EventsData } from "@/lib/events";
 import { EventsExplorer } from "@/components/events/events-explorer";
 import { pick, type Lang } from "@/lib/i18n";
 
 /**
  * /events — 스토어 예선·넥서스 나이트 일정표.
  *
- * 데이터는 scripts/sync-events.mjs 가 만든 data/events.json 스냅샷이고,
- * GitHub Actions(sync-events)가 갱신하면 Vercel 이 자동으로 다시 배포한다.
- * "오늘" 판정은 렌더 시각(KST) 기준이라 ISR 로 주기적으로 다시 그린다.
+ * 데이터는 Supabase event_sync_cache 스냅샷(Vercel Pro 크론이 15분마다 저장,
+ * 없으면 data/events.json 폴백)이고, 페이지가 ISR revalidate 60초로 다시 그린다.
+ * "오늘" 판정은 렌더 시각(KST) 기준이다.
  */
-export function EventsView({ lang }: { lang: Lang }) {
-  const data = EVENTS_DATA;
+export function EventsView({ lang, data }: { lang: Lang; data: EventsData }) {
   const today = kstToday();
   const updated = fmtUpdatedKst(data.updatedAt);
   const en = lang === "en";

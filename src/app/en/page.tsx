@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { HomeView, HOME_REVALIDATE } from "@/views/home-view";
 import { pageMeta, HOME_META } from "@/lib/seo/meta";
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export const metadata: Metadata = pageMeta({
   path: "/",
@@ -16,3 +16,4 @@ export const metadata: Metadata = pageMeta({
 export default function EnHomePage() {
   return <HomeView lang="en" />;
 }
+

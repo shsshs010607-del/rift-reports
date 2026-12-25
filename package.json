@@ -13,7 +13,7 @@
     "sync:cards": "tsx scripts/sync-cards.ts",
     "sync:cards-ko": "tsx scripts/sync-cards-ko.ts",
     "sync:riot": "tsx scripts/sync-riot-content.ts",
-    "sync:events": "node scripts/sync-events.mjs",
+    "sync:events": "tsx scripts/sync-events.ts",
     "test:riot": "tsx scripts/test-riot-content.ts",
     "build:origins-sim-data": "node scripts/build-origins-sim-data.js",
     "build:spiritforged-sim-data": "node scripts/build-spiritforged-sim-data.js"

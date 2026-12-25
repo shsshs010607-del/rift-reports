@@ -1,9 +1,6 @@
-#!/usr/bin/env node
 /**
- * /events 일정 스냅샷 생성 — data/events.json
- *
- *   node scripts/sync-events.mjs            (로컬)
- *   .github/workflows/sync-events.yml       (매일 자동)
+ * /events 일정 스냅샷 수집 — Vercel Pro 크론(/api/cron/sync-events)과
+ * 수동 스크립트(scripts/sync-events.ts, data/events.json 폴백 갱신)가 같이 쓴다.
  *
  * 출처:
  *   1) kardrate.com/riftbound/events  — 라이엇 공식 이벤트 목록을 전국 단위로 옮긴 표.
@@ -15,15 +12,25 @@
  * 분류 규칙: 제목에 스토어예선/스토어 예선/Store Qualifier 가 있으면 공식 유형이
  * 넥서스 나이트·강습회·소환사 난전으로 잘못 적혀 있어도 무조건 '스토어 예선'.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import {
+  isStoreQualifierTitle,
+  type ByeStore,
+  type EventKind,
+  type EventsData,
+  type EventStatus,
+  type RiftEvent,
+} from "./events";
 
-const OUT = new URL("../data/events.json", import.meta.url);
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36";
 const TZ = "Asia/Seoul";
+/** 외부 페이지 한 건당 상한 — 한 곳이 늘어져도 크론 전체가 끌려가지 않게. */
+const FETCH_TIMEOUT_MS = 20_000;
+/** 스토어 예선 공식 상세는 서로 독립이라 4개씩 병렬로 확인한다. */
+const DETAIL_CONCURRENCY = 4;
 
 /** 코리아 메이저 1라운드 부전승 시범 운영 10개 매장 (라이엇 공지 2026-12-22). */
-const BYE_STORES = [
+const BYE_STORES: (ByeStore & { display: string })[] = [
   { id: "ggx", name: "GGX", area: "서울 중구", storeId: "01a03ddd-890e-72ba-b1b1-be537867b564", display: "GGX" },
   { id: "t1", name: "T1 Basecamp", area: "서울 강남", storeId: "01a0b88e-606d-7b66-91ce-52da6cc07451", display: "T1 Basecamp" },
   { id: "rolling-hongdae", name: "홍대 롤링다이스", area: "서울 마포", storeId: "01a0568b-a700-7eba-af4e-c7c91deca8d9", display: "홍대 롤링다이스" },
@@ -37,17 +44,15 @@ const BYE_STORES = [
 ];
 
 /** 공식 영문 매장명을 국내 표기로 바꿔 읽기 쉽게 한다 (id 기준). */
-const STORE_DISPLAY = Object.fromEntries(
-  [
-    ...BYE_STORES.map((s) => [s.storeId, s.display]),
-    ["01a06535-e370-741e-b74f-730ff21bad35", "수원 카드플래닛"],
-    ["01a0630c-d9d2-7cb3-806d-3e9dc52d3a2a", "하비게임몰 종로점"],
-    ["01a065bc-fd71-78dc-87b6-d928d0d70174", "킨들샵"],
-    ["01a057fe-d03d-7f66-9031-4c829f70f90d", "카드홀릭"],
-  ],
-);
+const STORE_DISPLAY: Record<string, string> = Object.fromEntries([
+  ...BYE_STORES.map((s) => [s.storeId, s.display]),
+  ["01a06535-e370-741e-b74f-730ff21bad35", "수원 카드플래닛"],
+  ["01a0630c-d9d2-7cb3-806d-3e9dc52d3a2a", "하비게임몰 종로점"],
+  ["01a065bc-fd71-78dc-87b6-d928d0d70174", "킨들샵"],
+  ["01a057fe-d03d-7f66-9031-4c829f70f90d", "카드홀릭"],
+]);
 
-function decodeEntities(s) {
+function decodeEntities(s: string): string {
   return s
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
@@ -58,7 +63,7 @@ function decodeEntities(s) {
     .replace(/&#x27;/g, "'");
 }
 
-function stripTags(html) {
+function stripTags(html: string): string {
   return decodeEntities(
     html
       .replace(/<script[\s\S]*?<\/script>/gi, " ")
@@ -72,27 +77,23 @@ function stripTags(html) {
     .trim();
 }
 
-async function fetchText(url) {
+async function fetchText(url: string): Promise<string> {
   const res = await fetch(url, {
     headers: { "user-agent": UA, "accept-language": "ko-KR,ko;q=0.9", accept: "text/html,*/*" },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    cache: "no-store",
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`);
   return res.text();
 }
 
-/** 제목에 스토어 예선 키워드(공백·대소문자 무시)가 있으면 스토어 예선. */
-function isStoreQualifierTitle(title) {
-  const s = (title || "").replace(/\s+/g, "").toLowerCase();
-  return s.includes("스토어예선") || s.includes("storequalifier");
-}
-
-function regionOf(sido) {
+function regionOf(sido: string): RiftEvent["region"] {
   if (sido === "서울") return "서울";
   if (sido === "경기" || sido === "인천") return "경기·인천";
   return "지방";
 }
 
-function kindOf(title, officialType) {
+function kindOf(title: string, officialType: string): EventKind {
   if (isStoreQualifierTitle(title)) return "store_qualifier";
   if (officialType === "NEXUS_NIGHT") return "nexus_night";
   if (officialType === "LEARN_TO_PLAY") return "learn";
@@ -100,14 +101,32 @@ function kindOf(title, officialType) {
   return "other";
 }
 
-function parseKardrate(html) {
-  const events = [];
+type KardrateRow = {
+  id: string;
+  date: string;
+  time: string;
+  storeRaw: string;
+  area: string;
+  sido: string;
+  title: string;
+  tags: string[];
+  officialType: string;
+  recordType: string;
+  storeId: string;
+  capacity: number;
+  registered: number;
+  isFull: boolean;
+  url: string;
+};
+
+function parseKardrate(html: string): KardrateRow[] {
+  const events: KardrateRow[] = [];
   const re = /<a class="rbe-ev[^"]*"([^>]*)>([\s\S]*?)<\/a>/g;
-  let m;
+  let m: RegExpExecArray | null;
   while ((m = re.exec(html))) {
     const attrs = m[1];
     const inner = m[2];
-    const attr = (name) => {
+    const attr = (name: string) => {
       const a = attrs.match(new RegExp(`data-${name}="([^"]*)"`));
       return a ? decodeEntities(a[1]) : "";
     };
@@ -119,10 +138,9 @@ function parseKardrate(html) {
     const areaM = inner.match(/class="rbe-area"[^>]*>([^<]*)</);
     const nameM = inner.match(/class="rbe-ename"[^>]*>([\s\S]*?)<\/span>/);
     const timeM = inner.match(/class="rbe-t"[^>]*>([^<]*)</);
-    const seatM = inner.match(/class="rbe-seats"[^>]*>([^<]*)</);
-    const tags = [];
+    const tags: string[] = [];
     const tre = /<span class="rbe-tag[^"]*"[^>]*>([^<]*)<\/span>/g;
-    let tm;
+    let tm: RegExpExecArray | null;
     while ((tm = tre.exec(inner))) {
       const t = decodeEntities(tm[1]).trim();
       if (t) tags.push(t);
@@ -152,11 +170,11 @@ function parseKardrate(html) {
 }
 
 /** cardnaru 타임라인에서 이벤트 id별 참가비를 뽑는다 (7일 창). */
-function parseCardnaruFees(html) {
-  const map = new Map();
+function parseCardnaruFees(html: string): Map<string, string> {
+  const map = new Map<string, string>();
   const re =
     /<a class="event-tile-module[^"]*__tile" data-event="true" href="\/events\/(\d+)">([\s\S]*?)<\/a>/g;
-  let m;
+  let m: RegExpExecArray | null;
   while ((m = re.exec(html))) {
     const id = m[1];
     const inner = m[2];
@@ -168,8 +186,23 @@ function parseCardnaruFees(html) {
   return map;
 }
 
+type OfficialDetail = {
+  status: EventStatus;
+  fee: string | null;
+  registerUrl: string | null;
+  registerType: RiftEvent["registerType"];
+  lottery: boolean;
+  onsite: boolean;
+  applyPeriod: string | null;
+  onsiteTime: string | null;
+  deadline: string | null;
+  rounds: number | null;
+  registered: number | null;
+  capacity: number | null;
+};
+
 /** 공식 상세 페이지의 등록 상태·접수 방식·링크. */
-async function fetchOfficialDetail(id, url) {
+async function fetchOfficialDetail(id: string, url: string): Promise<OfficialDetail> {
   const html = await fetchText(url || `https://playriftbound.com/ko-KR/events/${id}`);
   const text = stripTags(html);
   const lines = text.split("\n").map((l) => l.trim());
@@ -181,7 +214,7 @@ async function fetchOfficialDetail(id, url) {
   const registered = capM ? Number(capM[1]) : null;
   const capacity = capM ? Number(capM[2]) : null;
 
-  let status = "open";
+  let status: EventStatus = "open";
   if (joined.includes("대회 정원이 모두 찼습니다")) status = "full";
   else if (joined.includes("대회가 마감되었습니다")) status = "closed";
 
@@ -190,7 +223,7 @@ async function fetchOfficialDetail(id, url) {
   // 접수 링크 (lolttak / 구글 폼)
   const linkM = joined.match(/https?:\/\/(?:lolttak\.com|forms\.gle)\/[^\s"'<>\\]+/);
   const registerUrl = linkM ? linkM[0] : null;
-  const registerType = registerUrl
+  const registerType: RiftEvent["registerType"] = registerUrl
     ? registerUrl.includes("lolttak.com")
       ? "lolttak"
       : "google_form"
@@ -204,7 +237,7 @@ async function fetchOfficialDetail(id, url) {
   const onsiteTime = onsiteM ? onsiteM[1].trim() : null;
   const roundsM = joined.match(/(\d+)\s*라운드/);
 
-  let deadline = null;
+  let deadline: string | null = null;
   if (registerType === "lolttak" && registerUrl) {
     try {
       const regHtml = await fetchText(registerUrl);
@@ -212,7 +245,7 @@ async function fetchOfficialDetail(id, url) {
       const dm = regText.match(/접수마감\s*[:：]?\s*(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})/);
       if (dm) deadline = dm[1];
     } catch (e) {
-      console.warn(`  · lolttak 마감 확인 실패 ${id}: ${e.message}`);
+      console.warn(`  · lolttak 마감 확인 실패 ${id}: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 
@@ -232,14 +265,21 @@ async function fetchOfficialDetail(id, url) {
   };
 }
 
-function addDays(dateStr, n) {
-  const [y, m, d] = dateStr.split("-").map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d + n));
-  return dt.toISOString().slice(0, 10);
+async function mapWithConcurrency<T>(items: T[], limit: number, fn: (item: T) => Promise<void>) {
+  let next = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const item = items[next++];
+      await fn(item);
+    }
+  });
+  await Promise.all(workers);
 }
 
-async function main() {
-  const now = new Date();
+export type EventsPayload = EventsData;
+
+/** 외부 사이트에서 지금 시점의 /events 스냅샷을 만든다 (오늘 이전 일정은 뺀다). */
+export async function buildEventsPayload(now = new Date()): Promise<EventsPayload> {
   const todayKst = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(now);
 
   console.log("[sync-events] kardrate 목록 수집…");
@@ -249,18 +289,18 @@ async function main() {
   console.log(`  · ${rows.length}건`);
 
   console.log("[sync-events] cardnaru 참가비 수집…");
-  let fees = new Map();
+  let fees = new Map<string, string>();
   try {
     const cardnaruHtml = await fetchText("https://rift.cardnaru.com/events");
     fees = parseCardnaruFees(cardnaruHtml);
     console.log(`  · ${fees.size}건`);
   } catch (e) {
-    console.warn(`  · cardnaru 수집 실패(참가비 일부 비움): ${e.message}`);
+    console.warn(`  · cardnaru 수집 실패(참가비 일부 비움): ${e instanceof Error ? e.message : String(e)}`);
   }
 
   const byeByStore = new Map(BYE_STORES.map((s) => [s.storeId, s]));
 
-  const events = [];
+  const events: RiftEvent[] = [];
   for (const r of rows) {
     const kind = kindOf(r.title, r.officialType);
     const byeStore = byeByStore.get(r.storeId) || null;
@@ -269,7 +309,7 @@ async function main() {
     // cardnaru 참가비는 "무료 · 현장 접수 · 선착순"처럼 부가 문구가 붙어 올 수 있어 앞의 가격만 쓴다.
     const feeSrc = (fees.get(r.id) || "").split(" · ")[0].trim() || null;
     const paid = r.tags.some((t) => t.includes("참가비"));
-    const ev = {
+    events.push({
       id: r.id,
       date: r.date,
       time: r.time || "",
@@ -289,19 +329,18 @@ async function main() {
       status: r.isFull ? "full" : "open",
       lottery: false,
       onsite: false,
-      bye: bye ? byeStore.id : null,
+      bye: bye && byeStore ? byeStore.id : null,
       note: null,
       registerUrl: null,
       registerType: "official",
       url: r.url,
-    };
-    events.push(ev);
+    });
   }
 
   // 스토어 예선은 공식 상세로 상태·접수 방식을 확인한다.
   const sq = events.filter((e) => e.kind === "store_qualifier" && e.date >= todayKst);
   console.log(`[sync-events] 스토어 예선 상세 확인 ${sq.length}건…`);
-  for (const ev of sq) {
+  await mapWithConcurrency(sq, DETAIL_CONCURRENCY, async (ev) => {
     try {
       const d = await fetchOfficialDetail(ev.id, ev.url);
       if (d.capacity) ev.capacity = d.capacity;
@@ -312,13 +351,13 @@ async function main() {
       ev.registerUrl = d.registerUrl;
       ev.registerType = d.registerType;
 
-      let status = d.status;
+      let status: EventStatus = d.status;
       // 공식 온라인 등록이 닫혀 있어도 매장 자체 접수(구글 폼·lolttak·현장)가 열려 있으면 그쪽으로 안내한다.
       if (status === "closed" && d.onsite) status = "onsite";
       else if (status === "closed" && d.registerUrl && d.lottery) status = "open";
       ev.status = status;
 
-      const notes = [];
+      const notes: string[] = [];
       if (d.rounds) notes.push(`${d.rounds}라운드`);
       if (d.lottery) notes.push("추첨");
       if (d.onsite) notes.push("현장 선착순 접수");
@@ -330,16 +369,21 @@ async function main() {
       ev.note = notes.length ? notes.join(" · ") : null;
       if (d.rounds) ev.rounds = d.rounds;
     } catch (e) {
-      console.warn(`  · 상세 확인 실패 ${ev.id}: ${e.message}`);
+      console.warn(`  · 상세 확인 실패 ${ev.id}: ${e instanceof Error ? e.message : String(e)}`);
     }
-  }
+  });
 
   // 오늘 이전은 넣지 않는다 (스냅샷은 앞으로의 일정만).
   const upcoming = events.filter((e) => e.date >= todayKst);
   upcoming.sort((a, b) => (a.startsAt < b.startsAt ? -1 : a.startsAt > b.startsAt ? 1 : a.store.localeCompare(b.store, "ko")));
 
   const byes = upcoming.filter((e) => e.bye);
-  const payload = {
+  const stat = (k: EventKind) => upcoming.filter((e) => e.kind === k && e.date >= todayKst).length;
+  console.log(
+    `[sync-events] 수집 ${upcoming.length}건 · 스토어 예선 ${stat("store_qualifier")} (부전승 대상 ${byes.length}) · 넥서스 나이트 ${stat("nexus_night")} · ${todayKst} 기준`,
+  );
+
+  return {
     updatedAt: now.toISOString(),
     updatedAtKst: new Intl.DateTimeFormat("ko-KR", {
       timeZone: TZ,
@@ -359,28 +403,5 @@ async function main() {
     },
     events: upcoming,
   };
-
-  // 갱신 시각만 달라지는 커밋을 줄이려고, 내용이 같으면 기존 파일을 유지한다.
-  let prev = null;
-  try {
-    prev = JSON.parse(readFileSync(OUT, "utf8"));
-  } catch {}
-  if (prev) {
-    const strip = (p) => JSON.stringify({ ...p, updatedAt: undefined, updatedAtKst: undefined });
-    if (strip(prev) === strip(payload)) {
-      console.log("[sync-events] 변경 없음 — 기존 data/events.json 유지");
-      return;
-    }
-    // 오늘 날짜가 바뀌어 지난 일정만 빠진 경우도 갱신 대상.
-  }
-  writeFileSync(OUT, JSON.stringify(payload, null, 1) + "\n");
-  const stat = (k) => upcoming.filter((e) => e.kind === k && e.date >= todayKst).length;
-  console.log(
-    `[sync-events] 저장 ${upcoming.length}건 · 스토어 예선 ${stat("store_qualifier")} (부전승 대상 ${byes.length}) · 넥서스 나이트 ${stat("nexus_night")} · ${todayKst} 기준`,
-  );
 }
 
-main().catch((e) => {
-  console.error("[sync-events] 실패:", e);
-  process.exit(1);
-});

@@ -1,11 +1,13 @@
 name: sync-events
 
-# /events 일정 스냅샷(data/events.json) — 라이엇 공식 이벤트 페이지 기준으로 1시간마다 갱신.
-# 외부 시크릿 없이 공개 페이지를 읽어 정적 JSON 만 다시 쓴다. 변경이 있으면 커밋 → Vercel 자동 배포.
+# /events 일정 스냅샷(data/events.json) — 폴백 스냅샷을 수동으로만 다시 쓴다.
+#
+# 정기 갱신(15분마다)은 Vercel Pro 크론이 /api/cron/sync-events 를 불러
+# Supabase event_sync_cache 에 바로 저장한다 — git 커밋·재배포 없음.
+# GitHub Actions 의 schedule 은 5~10시간씩 밀려서 2026-12-25 에 껐다.
+# 이 워크플로는 크론이 멈췄을 때 폴백(data/events.json)을 손으로 맞추는 용도다.
 
 on:
-  schedule:
-    - cron: "17 * * * *" # 매시 17분 (1시간마다, KST 기준 24회/일)
   workflow_dispatch: {} # 수동 실행 버튼
 
 permissions:
@@ -26,7 +28,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: node scripts/sync-events.mjs
+      - run: npx tsx scripts/sync-events.ts
       - name: data/events.json 변경 시 커밋
         run: |
           if ! git diff --quiet -- data/events.json; then
