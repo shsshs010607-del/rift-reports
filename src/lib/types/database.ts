@@ -476,7 +476,6 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["price_snapshots"]["Insert"]>;
         Relationships: [];
       };
-    };
       event_sync_cache: {
         Row: {
           id: string;
