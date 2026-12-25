@@ -1,6 +1,7 @@
-import raw from "../../data/events.json";
-
 export type EventKind = "store_qualifier" | "nexus_night" | "learn" | "skirmish" | "other";
+
+/** Supabase event_sync_cache 행 키 — /api/cron/sync-events 와 화면 읽기가 같이 쓴다. */
+export const EVENTS_CACHE_ID = "playriftbound";
 export type EventStatus = "open" | "full" | "closed" | "onsite";
 
 export type RiftEvent = {
@@ -51,8 +52,6 @@ export type EventsData = {
   };
   events: RiftEvent[];
 };
-
-export const EVENTS_DATA = raw as unknown as EventsData;
 
 /** 오늘 날짜를 KST 기준 YYYY-MM-DD 로. */
 export function kstToday(now = new Date()): string {
