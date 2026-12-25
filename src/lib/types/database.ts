@@ -477,6 +477,29 @@ export interface Database {
         Relationships: [];
       };
     };
+      event_sync_cache: {
+        Row: {
+          id: string;
+          payload: Json;
+          event_count: number;
+          store_qualifier_count: number;
+          bye_count: number;
+          source_updated_at: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
+          payload: Json;
+          event_count?: number;
+          store_qualifier_count?: number;
+          bye_count?: number;
+          source_updated_at?: string | null;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["event_sync_cache"]["Insert"]>;
+        Relationships: [];
+      };
+    };
     Views: { [_ in never]: never };
     Functions: {
       increment_view_count: {
@@ -517,3 +540,4 @@ export type PriceSnapshot = Database["public"]["Tables"]["price_snapshots"]["Row
 export type SavedDeck = Database["public"]["Tables"]["saved_decks"]["Row"];
 export type Shop = Database["public"]["Tables"]["shops"]["Row"];
 export type Notification = Database["public"]["Tables"]["notifications"]["Row"];
+export type EventSyncCache = Database["public"]["Tables"]["event_sync_cache"]["Row"];
