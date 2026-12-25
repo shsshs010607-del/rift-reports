@@ -26,8 +26,9 @@ export const config = {
     /*
      * 아래를 제외한 모든 경로에 적용:
      * _next/static, _next/image, favicon, 이미지 파일,
-     * 인증 불필요 + 캐시 가능한 공개 API(api/cards, api/card-image)
+     * 인증 불필요 + 캐시 가능한 공개 API(api/cards, api/card-image),
+     * Vercel 크론(api/cron — CRON_SECRET 으로 자체 인증, 세션 쿠키 무관)
      */
-    "/((?!_next/static|_next/image|favicon.ico|api/cards|api/card-image|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|api/cards|api/card-image|api/cron|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };
