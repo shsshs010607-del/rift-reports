@@ -51,12 +51,25 @@ const SET_STYLE: Record<string, { on: string; off: string }> = {
     on: "border-secondary bg-secondary/10 text-secondary ring-1 ring-secondary/50",
     off: "border-line bg-card text-ink hover:border-secondary/40",
   },
+  // 3~5탄(국내 미발매·영문) — 세트별 색은 기존 토큰(primary/secondary/tertiary)과 겹치지 않게 따로 고정.
+  UNL: {
+    on: "border-[#8b5cf6] bg-[#8b5cf6]/10 text-[#6d28d9] ring-1 ring-[#8b5cf6]/50 dark:text-[#c4b5fd]",
+    off: "border-line bg-card text-ink hover:border-[#8b5cf6]/40",
+  },
+  VEN: {
+    on: "border-[#f43f5e] bg-[#f43f5e]/10 text-[#be123c] ring-1 ring-[#f43f5e]/50 dark:text-[#fda4af]",
+    off: "border-line bg-card text-ink hover:border-[#f43f5e]/40",
+  },
+  RAD: {
+    on: "border-[#06b6d4] bg-[#06b6d4]/10 text-[#0e7490] ring-1 ring-[#06b6d4]/50 dark:text-[#67e8f9]",
+    off: "border-line bg-card text-ink hover:border-[#06b6d4]/40",
+  },
 };
 
 /**
  * 카드 검색 필터 — **확장팩 → 영역 → 코스트 → 유형** 순으로, 자주 쓰는 필터를 위에 크게.
  *
- *  · 확장팩(OGN·OGS·SFD)은 접히지 않는 상단 탭 — 모바일에서도 필터를 열지 않고 바로 고른다.
+ *  · 확장팩(OGN·OGS·SFD·UNL·VEN·RAD)은 접히지 않는 상단 탭 — 모바일에서도 필터를 열지 않고 바로 고른다.
  *  · 영역 색 스와치 / 코스트 곡선 / 유형은 그 아래에 그대로 노출.
  *  · 희귀도처럼 덜 쓰는 필터만 "보조 필터"로 접는다.
  *  · `facets` 로 각 옵션의 매칭 카드 수·코스트 분포를 보여줘 탐색 생산성을 높인다.

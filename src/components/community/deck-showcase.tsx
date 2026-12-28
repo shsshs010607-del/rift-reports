@@ -31,7 +31,8 @@ export function DeckShowcase({ code }: { code: string }) {
 
   useEffect(() => {
     let alive = true;
-    fetch("/api/cards?limit=500")
+    // /api/cards 최대치(2000) — 1~5탄 1,155장을 전부 받아야 짧은 덱 코드가 다 풀린다.
+    fetch("/api/cards?limit=2000")
       .then((r) => r.json())
       .then((d) => alive && setCards((d.cards as Card[]) ?? []))
       .catch(() => alive && setFailed(true));

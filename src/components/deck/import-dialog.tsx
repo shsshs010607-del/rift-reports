@@ -78,7 +78,7 @@ export function ImportDialog({
       text.match(/[?&]d=(rr1\.[^&\s]+)/)?.[1] ?? text.trim().match(/(rr1\.\S+)/)?.[1];
     if (shortMatch) {
       try {
-        const res = await fetch("/api/cards?limit=999");
+        const res = await fetch("/api/cards?limit=2000");
         const data = (await res.json()) as { cards: Card[] };
         const { idByRef } = buildDeckRefMaps(data.cards);
         const decoded = decodeDeckCode(shortMatch, idByRef);

@@ -106,7 +106,14 @@ export interface DeckRefMaps {
 export function buildDeckRefMaps(cards: RefCard[]): DeckRefMaps {
   const refById = new Map<string, string>();
   const idByRef = new Map<string, string>();
-  for (const c of cards) {
+  // 같은 ref(세트 글자+수집번호)를 두 카드가 쓰는 경우가 있다 — 4~5탄(VEN·RAD)은 기본 룬(RAD-R01…)과
+  // SP 카드(VEN-SP1…)가 수집번호 1~6을 일반 카드와 같이 쓴다.
+  // 입력 순서대로 "먼저 잡힌 쪽"을 쓰면 브라우저 캐시 순서와 /api/cards/data 순서가 달라
+  // 인코딩한 ref 가 디코딩에서 다른 카드로 풀릴 수 있으므로, id 사전순으로 먼저 오는 카드 하나만
+  // 그 ref 를 갖게 한다(양쪽 순서가 같아져 짧은 코드가 항상 같은 카드로 복원된다).
+  // ref 를 못 받은 카드는 짧은 코드를 만들지 않으므로(Null) 호출부가 기본(base64) 코드로 넘어간다.
+  const sorted = [...cards].sort((a, b) => a.id.localeCompare(b.id, "en"));
+  for (const c of sorted) {
     // 토큰은 덱에 넣을 수 없고, 같은 수집번호의 실제 카드와 ref 가 겹친다
     // (예: SFD-003 토큰 '골드' ↔ SFD-003 '광기의 피'). 먼저 잡히면 덱 코드가
     // 엉뚱한 카드로 풀리므로 맵에서 뺀다.
@@ -115,8 +122,9 @@ export function buildDeckRefMaps(cards: RefCard[]): DeckRefMaps {
     const letter = SET_LETTER.get(c.setCode);
     if (!num || !letter) continue;
     const ref = `${letter}${num}`;
+    if (idByRef.has(ref)) continue;
     refById.set(c.id, ref);
-    if (!idByRef.has(ref)) idByRef.set(ref, c.id);
+    idByRef.set(ref, c.id);
   }
   return { refById, idByRef };
 }

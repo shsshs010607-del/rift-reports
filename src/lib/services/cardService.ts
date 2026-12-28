@@ -150,8 +150,9 @@ function normalizeDomains(domains: string[] | undefined): CardDomain[] {
 //
 //  https://playriftbound.com/{locale}/card-gallery/  (Riot 공식 사이트, Next.js SSR)
 //   - 인증 불필요. 별도 REST API 없이 페이지 HTML의 `__NEXT_DATA__` 에 전체 카드가 내려온다
-//     (`prefetchAll:true`) — locale 당 GET 1회로 지원 세트(OGN·OGS·SFD) 전량 획득.
-//   - **`ko-kr` 로케일이 실제로 한글 카드명·룰텍스트·카드 이미지를 준다** (OGN·OGS·SFD 공식 한글화됨).
+//     (`prefetchAll:true`) — locale 당 GET 1회로 지원 세트(1~5탄: OGN·OGS·SFD·UNL·VEN·RAD) 전량 획득.
+//   - **`ko-kr` 로케일이 실제로 한글 카드명·룰텍스트·카드 이미지를 준다** (1~2탄 OGN·OGS·SFD 만 공식 한글화됨).
+//     3~5탄은 ko-kr 갤러리도 영문 그대로라 `HANGUL_RE` 로 걸러 ko 없이 영문으로 폴백한다.
 //     `en-us` 로 canonical 영문을 같은 id 로 함께 받아 매칭한다.
 //   - 이미지는 Riot 공식 CDN(cmsassets.rgpub.io) URL, 한글 로케일은 실제 한글 인쇄 이미지(고해상도).
 
@@ -208,7 +209,7 @@ interface PbSnapshot {
 
 /**
  * playriftbound 레전드 카드는 `name` 에 칭호(예: "Daughter of the Void")만 오고 챔피언 본명은
- * 안 준다 — 대신 `tags[0]` 에 챔피언 영문명이 있다(스타터 레전드도 동일, `superType`에 champion
+ * 안 준다 — 대신 `tags` 에 챔피언 영문명이 있다(스타터 레전드도 동일, `superType`에 champion
  * 이 섞여 있어도 마찬가지). 기존 Riftcodex 관례("챔피언 - 칭호", 스타터는 "(Starter)" 접미사)와
  * 맞춰 재구성해야 `tier-list.ts` 의 하드코딩된 `legendEn` 매칭이 깨지지 않는다.
  * 한글 챔피언명은 태그가 로케일 불문 영문 고정이라 별도로 챔피언 유닛 카드에서 찾아야 함
@@ -216,6 +217,30 @@ interface PbSnapshot {
  */
 function isLegendType(raw: PbRawCard): boolean {
   return (raw.cardType?.type ?? []).some((t) => t.id === "legend");
+}
+
+/** 챔피언 유닛 카드의 영문 이름 집합 — 레전드 태그에서 챔피언 본명을 고르는 데 쓴다. */
+function buildChampionNameSet(enCards: PbRawCard[]): Set<string> {
+  const names = new Set<string>();
+  for (const c of enCards) {
+    const isChampionUnit =
+      (c.cardType?.type ?? []).some((t) => t.id === "unit") &&
+      (c.cardType?.superType ?? []).some((t) => t.id === "champion");
+    const n = c.name?.trim();
+    if (isChampionUnit && n) names.add(n.toLowerCase());
+  }
+  return names;
+}
+
+/**
+ * 레전드 태그에서 챔피언 본명을 고른다.
+ * 1·2탄은 tags[0] 이 챔피언이었지만 3탄 이후는 종족·지역이 먼저 오는 카드가 있다
+ * (Kennen: ["Yordle","Kennen"], Ziggs: ["Yordle","Ziggs"], Nasus: ["Dog","Shurima","Nasus"]).
+ * 챔피언 유닛 이름과 일치하는 태그를 우선하고, 없으면 예전처럼 tags[0].
+ */
+function pickChampionTag(raw: PbRawCard, championNames: Set<string>): string | undefined {
+  const tags = raw.tags?.tags ?? [];
+  return tags.find((t) => championNames.has(String(t).trim().toLowerCase())) ?? tags[0];
 }
 
 /** 챔피언 영문 태그(예: "Kai'Sa") → 그 챔피언 유닛 카드의 한글명(예: "카이사"). */
@@ -243,11 +268,18 @@ function stripHtml(html: string | undefined | null): string {
   return html
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
+    // 3탄 이후 카드에 있는 목록(<ul><li>…</li></ul>) — 항목마다 줄을 바꿔 한 줄로 붙지 않게 한다.
+    .replace(/<li[^>]*>/gi, "\n• ")
+    .replace(/<\/li>/gi, "")
+    .replace(/<\/ul>\s*<p[^>]*>/gi, "\n\n")
     .replace(/<[^>]+>/g, "")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
+    // 3탄 이후 카드에 있는 "[Empowered][&gt;]" 같은 화살표 — 라이엇 공식 API 원문([Empowered][>])과 같은 모양으로.
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
     .trim();
 }
 
@@ -393,9 +425,10 @@ function mapPlayriftboundCard(
   koRaw: PbRawCard | undefined,
   setMax: number | undefined,
   championKoByEn: Map<string, string>,
+  championNames: Set<string>,
 ): Card {
   const legend = isLegendType(enRaw);
-  const championTag = enRaw.tags?.tags?.[0];
+  const championTag = legend ? pickChampionTag(enRaw, championNames) : enRaw.tags?.tags?.[0];
 
   let nameEn = enRaw.name?.trim() || enRaw.id;
   let subtitleEn = enRaw.subtitle;
@@ -415,7 +448,11 @@ function mapPlayriftboundCard(
     let nameKo = koRaw.name?.trim();
     let subtitleKo = koRaw.subtitle;
     const championKo = championTag ? championKoByEn.get(championTag) : undefined;
-    if (legend && championKo && nameKo) {
+    // 아직 한글화 안 된 세트(3~5탄)는 ko-kr 갤러리도 영문 그대로다. 챔피언 한글명은 1·2탄
+    // 카드에서 가져온 것이라 그대로 끼워 넣으면 "에코 - Boy Who Shattered Time" 처럼 섞인다.
+    // ko 이름·부제에 한글이 있을 때(한글화된 세트)만 챔피언 한글명으로 바꿔 준다.
+    const koLocalized = HANGUL_RE.test(`${nameKo ?? ""} ${subtitleKo ?? ""}`);
+    if (legend && championKo && nameKo && koLocalized) {
       subtitleKo = subtitleKo ? `${nameKo} (${subtitleKo})` : nameKo;
       nameKo = championKo;
     }
@@ -502,9 +539,13 @@ function groupCards(cards: Card[]): Card[] {
     }
 
     // 대표에 한글이 없으면 같은 카드의 다른 인쇄판 한글을 빌려 온다(제목·룰텍스트).
+    // 빌려 올 때는 표시용 대표 name·text 도 함께 바꿔야 한글 로케일에서 영문이 섞이지 않는다.
     const koSibling = base.localization.ko ? undefined : members.map((m) => m.localization.ko).find(Boolean);
+    const koUsed = base.localization.ko ?? koSibling;
     out.push({
       ...base,
+      name: koUsed?.name ?? base.name,
+      text: koUsed?.text ?? base.text,
       ...(koSibling ? { localization: { ...base.localization, ko: koSibling } } : {}),
       printings,
     });
@@ -590,12 +631,14 @@ export class OpenSourceCardService implements ICardService {
 
     const koById = new Map(koGallery.cards.map((c) => [c.id, c]));
     const championKo = buildChampionKoMap(en.cards, koById);
+    const championNames = buildChampionNameSet(en.cards);
     const mapped = en.cards.map((raw) =>
       mapPlayriftboundCard(
         raw,
         koById.get(raw.id),
         en.setMax[String(raw.set?.value?.id ?? "").toUpperCase()],
         championKo,
+        championNames,
       ),
     );
 
@@ -615,12 +658,14 @@ export class OpenSourceCardService implements ICardService {
       const koById = new Map((snapshot.ko ?? []).map((c) => [c.id, c]));
       const setMax = snapshot.setMax ?? {};
       const championKo = buildChampionKoMap(snapshot.en ?? [], koById);
+      const championNames = buildChampionNameSet(snapshot.en ?? []);
       const mapped = (snapshot.en ?? []).map((raw) =>
         mapPlayriftboundCard(
           raw,
           koById.get(raw.id),
           setMax[String(raw.set?.value?.id ?? "").toUpperCase()],
           championKo,
+          championNames,
         ),
       );
       return groupCards(mapped.filter((c) => SUPPORTED_SETS.has(c.setCode)));

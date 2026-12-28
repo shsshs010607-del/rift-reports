@@ -278,7 +278,8 @@ export const PRICE = {
    * 프로모/실드 제외. 신규 세트 나오면 여기 추가.
    */
   sets: [
-    // 카드 DB 스코프(OGN·OGS·SFD 스탠다드)와 동일하게 유지. 신규 세트 편입 시 여기 추가.
+    // 시세 동기화는 한국 발매 세트(OGN·OGS·SFD)만 — 국내에 풀린 적 없는 3~5탄은 가격이 없다.
+    // (카드 DB 스코프는 5탄까지다. 무료 플랜 월 1,000콜 제한 때문에도 세트를 더 늘리지 않는다.)
     "origins-riftbound-league-of-legends-trading-card-game",
     "origins-proving-grounds-riftbound-league-of-legends-trading-card-game",
     "spiritforged-riftbound-league-of-legends-trading-card-game",
@@ -345,18 +346,36 @@ export const CARD_TYPES = [
 /**
  * 지원 확장팩(세트) — playriftbound.com 공식 갤러리 set id 기준.
  *
- * 지금은 공식 한글판이 나온 **OGN(오리진스) + OGS(프루빙 그라운드) + SFD(스피릿포지드)** 를 취급한다.
+ * 리프트바운드 **1탄부터 5탄까지** 전부를 취급한다:
+ *   OGN(오리진) + OGS(증명의 전장) = 1탄, SFD(스피릿포지드) = 2탄,
+ *   UNL(언리쉬드) = 3탄, VEN(벤데타) = 4탄, RAD(레디언스) = 5탄.
  * 이 목록이 카드 DB 에 실제로 담기는 세트를 결정한다 — cardService 가 여기 없는
- * 세트의 카드를 걸러낸다. 새 세트 한글화가 끝나면 여기 추가 + `npm run sync:cards` 재실행.
+ * 세트의 카드를 걸러낸다. 새 세트가 나오면 여기 추가 + `npm run sync:cards` 재실행.
  *
- * 대기 중(미지원, 아직 공식 한글 없음): UNL 언리쉬드 · VEN 벤데타 · RAD 레디언스 · OPP/PR/JDG 프로모
+ * 3~5탄(UNL·VEN·RAD)은 아직 공식 한글이 없어서 영문 이름·효과 그대로 싣는다
+ * (cardService 가 한글 이름이 없는 카드는 영문을 대표 이름으로 쓴다).
+ *
+ * ⚠️ 순서를 바꾸지 말 것 — 짧은 덱 코드의 세트 글자(A=OGN, B=OGS, C=SFD, D=UNL, E=VEN, F=RAD)가
+ * 이 배열 순서로 정해진다(lib/deck/deck-code.ts).
+ *
+ * 미지원: LGC(Legacy · 아직 갤러리에 카드 없음) · OPP/PR/JDG 프로모
  */
 export const CARD_SETS = [
   // label 은 playriftbound 공식 한글 세트명(ko-kr 갤러리): "오리진 - 주 세트" / "오리진 - 증명의 전장".
   { code: "OGN", label: "오리진", name: "Origins" },
   { code: "OGS", label: "증명의 전장", name: "Origins: Proving Grounds" },
   { code: "SFD", label: "스피릿포지드", name: "Spiritforged" },
+  // 3~5탄 — 국내 미발매(공식 한글 없음), 영문 원문으로 수록.
+  { code: "UNL", label: "언리쉬드", name: "Unleashed" },
+  { code: "VEN", label: "벤데타", name: "Vendetta" },
+  { code: "RAD", label: "레디언스", name: "Radiance" },
 ] as const;
+
+/**
+ * 한국 스탠다드 매장 대회에서 쓰는 세트 — 한국어판이 발매된 세트만.
+ * 카드 DB 는 5탄까지 넓어졌지만, 국내 종이 대회는 아직 이 세 세트뿐이다.
+ */
+export const KO_STANDARD_SET_CODES = ["OGN", "OGS", "SFD"] as const;
 
 /**
  * 리프트바운드 덱 구성 규칙.
