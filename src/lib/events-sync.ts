@@ -43,6 +43,32 @@ const BYE_STORES: (ByeStore & { display: string })[] = [
   { id: "miniville-busan", name: "부산 미니빌", area: "부산 부산진구", storeId: "01a05c1d-82dd-7406-aca1-5a9c4c9713d4", display: "부산 미니빌" },
 ];
 
+/**
+ * kardrate/cardnaru 목록에서 일시 누락된 공식 이벤트 보강 목록.
+ * 여기 넣은 ID는 아래 공식 상세 확인 단계에서 정원·신청 인원·상태를 다시 채운다.
+ */
+const KNOWN_OFFICIAL_EVENTS: Array<{
+  id: string;
+  date: string;
+  time: string;
+  storeId: string;
+  area: string;
+  sido: string;
+  title: string;
+  officialType: string;
+}> = [
+  {
+    id: "117760846310569974",
+    date: "2027-01-03",
+    time: "11:30",
+    storeId: "01a0485d-6d9a-770e-9e7a-ac499f42e6e4", // 울산 던전다이스
+    area: "울산 남구",
+    sido: "울산",
+    title: "던전다이스 스피릿 포지드 스토어 예선 2회차",
+    officialType: "SUMMONER_SKIRMISH",
+  },
+];
+
 /** 공식 영문 매장명을 국내 표기로 바꿔 읽기 쉽게 한다 (id 기준). */
 const STORE_DISPLAY: Record<string, string> = Object.fromEntries([
   ...BYE_STORES.map((s) => [s.storeId, s.display]),
@@ -334,6 +360,42 @@ export async function buildEventsPayload(now = new Date()): Promise<EventsPayloa
       registerUrl: null,
       registerType: "official",
       url: r.url,
+    });
+  }
+
+  // 목록 출처에서 빠진 공식 이벤트는 공식 페이지 기준으로 직접 채워 넣는다.
+  // 스토어 예선이면 아래 상세 확인 단계에서 정원·신청 인원·접수 상태를 실제 값으로 덮어쓴다.
+  const seenIds = new Set(events.map((e) => e.id));
+  for (const extra of KNOWN_OFFICIAL_EVENTS) {
+    if (seenIds.has(extra.id) || extra.date < todayKst) continue;
+    const byeStore = byeByStore.get(extra.storeId) || null;
+    const kind = kindOf(extra.title, extra.officialType);
+    const store = STORE_DISPLAY[extra.storeId] || extra.storeId;
+    events.push({
+      id: extra.id,
+      date: extra.date,
+      time: extra.time,
+      startsAt: `${extra.date}T${extra.time}:00+09:00`,
+      store,
+      storeRaw: store,
+      storeId: extra.storeId,
+      area: extra.area,
+      sido: extra.sido,
+      region: regionOf(extra.sido),
+      title: extra.title,
+      kind,
+      officialType: extra.officialType,
+      capacity: 32,
+      registered: 0,
+      fee: "무료",
+      status: "open",
+      lottery: false,
+      onsite: false,
+      bye: byeStore && kind === "store_qualifier" ? byeStore.id : null,
+      note: null,
+      registerUrl: null,
+      registerType: "official",
+      url: `https://playriftbound.com/ko-KR/events/${extra.id}`,
     });
   }
 

@@ -134,6 +134,16 @@ export const REPORT_EN: Record<string, { title: string; excerpt?: string }> = {
     excerpt:
       "Riot Games announced on December 22 a pilot that gives a round-one bye at the next Korea Major to winners of store qualifiers at 10 designated stores. Each of those qualifiers can seat up to 64 players. Here is the store list, the schedules already posted, the Long Sword and Guardian Angel promos for Top 32 and Top 8, and the conditions players need to know.",
   },
+  "spiritforged-open-runes-guide": {
+    title: "Your opponent ended the turn with two runes open. What should you watch for?",
+    excerpt:
+      "The colours and number of open runes say more than the units on the battlefield. Built from the decks that showed up in 36 Spiritforged tournament lists, this guide covers the reactions, actions and sideboard cards to watch for in each domain, from Calm and Chaos to Fury, Body, Order and Mind.",
+  },
+  "spiritforged-store-qualifier-mistakes": {
+    title: "Five mistakes to avoid before a Spiritforged store qualifier",
+    excerpt:
+      "Plenty of store qualifier matches are lost before the first game even starts. This guide goes through the official tournament rules and Korea's ban list: how decklists are submitted and locked, the seven banned cards, resetting your deck and sideboard between rounds, when a moved unit cannot be taken back, and why sideboard notes have to go away once you draw your first hand.",
+  },
 };
 
 type Reportish = { slug: string; title: string; excerpt?: string | null; tag?: string | null };
