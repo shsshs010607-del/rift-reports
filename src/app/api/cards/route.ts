@@ -19,7 +19,7 @@ import {
  *   type    champion | unit | spell | gear | rune | battlefield | legend
  *   rarity  common | uncommon | rare | epic | overnumbered | promo | showcase
  *   cost    정수
- *   setCode 확장팩 코드 (OGN | OGS | SFD | UNL | VEN | OPP | PR | JDG)
+ *   setCode 확장팩 코드 (OGN | OGS | SFD | UNL | VEN | RAD)
  *   limit / offset  페이지네이션
  *
  * 데이터 소스는 NEXT_PUBLIC_DATA_SOURCE 로 결정된다(라우트 코드는 무관).

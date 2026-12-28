@@ -28,7 +28,10 @@ const TABS: { key: PoolTab; label: string; labelEn: string; apiType?: CardType }
 ];
 
 const MAIN_TYPES: CardType[] = ["champion", "unit", "spell", "gear"];
-const LIMIT = 90;
+// 카드 DB 가 1~5탄(1,155장)으로 늘어 타입별 최대 장수(유닛 399장)를 덮도록 올렸다.
+const LIMIT = 500;
+// 타입 필터가 없는 탭(전체·주 덱·사이드덱)은 전량을 받는다 — /api/cards 최대치.
+const ALL_LIMIT = 2000;
 const COSTS = ["0", "1", "2", "3", "4", "5", "6", "7"]; // "7" = 7 이상
 const TYPE_LABEL = Object.fromEntries(CARD_TYPES.map((t) => [t.slug, t.label])) as Record<string, string>;
 const RARITY_LABEL = Object.fromEntries(CARD_RARITIES.map((r) => [r.slug, r.label])) as Record<string, string>;
@@ -182,7 +185,7 @@ export function CardPool({
       try {
         // 타입 필터가 없는 탭(전체·주 덱)은 전량을 받아 클라에서 색 정체성으로 거른다.
         // (limit 90 이면 수집번호 앞쪽 카드만 와서 색 하나가 통째로 빠지는 버그)
-        const sp = new URLSearchParams({ limit: apiType ? String(LIMIT) : "500" });
+        const sp = new URLSearchParams({ limit: apiType ? String(LIMIT) : String(ALL_LIMIT) });
         // 영역·코스트·유형·희귀도는 다중 선택 + 패싯 개수 때문에 서버가 아니라 클라에서 거른다.
         if (q.trim()) sp.set("q", q.trim());
         if (setCode) sp.set("setCode", setCode);

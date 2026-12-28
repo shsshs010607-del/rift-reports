@@ -32,7 +32,8 @@ export function CollectionEditor({
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
-    fetch("/api/cards?limit=1000")
+    // /api/cards 최대치(2000) — 1~5탄 1,155장 전부를 받아야 뒤쪽 세트 카드도 검색된다.
+    fetch("/api/cards?limit=2000")
       .then((r) => (r.ok ? r.json() : { cards: [] }))
       .then((d: { cards: Card[] }) => setAll(d.cards ?? []))
       .catch(() => setAll([]));

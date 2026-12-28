@@ -3,7 +3,7 @@ import { Info } from "lucide-react";
 import { PageHeading } from "@/components/ui/page-heading";
 import { InfoGuide } from "@/components/seo/info-guide";
 import { PAGE_GUIDES } from "@/content/guides";
-import { CARD_SETS } from "@/lib/constants";
+import { CARD_SETS, KO_STANDARD_SET_CODES } from "@/lib/constants";
 import { getTournaments } from "@/lib/queries";
 import { TournamentsView } from "@/components/tournaments/tournaments-view";
 import { pick, type Lang } from "@/lib/i18n";
@@ -23,7 +23,9 @@ export async function TournamentListView({ lang }: { lang: Lang }) {
       />
       <p className="-mt-4 mb-4 text-body-sm text-ink-soft/80">
         {pick(lang, "현재 스탠다드 사용 세트:", "Sets in Standard:")}{" "}
-        {CARD_SETS.map((s) => `${s.code} ${lang === "en" ? s.name : s.label}`).join(" · ")}
+        {CARD_SETS.filter((s) => (KO_STANDARD_SET_CODES as readonly string[]).includes(s.code))
+          .map((s) => `${s.code} ${lang === "en" ? s.name : s.label}`)
+          .join(" · ")}
       </p>
 
       <p className="mb-6 flex items-start gap-2 rounded-2xl border border-line bg-subcanvas/50 p-4 text-body-sm text-ink-soft">

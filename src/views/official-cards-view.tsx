@@ -12,8 +12,8 @@ import type { RiotContentResult } from "@/lib/riot/normalize";
  * 공식 카드 원문 — 세트 목록.
  *
  * 데이터는 라이엇 공식 콘텐츠 API(`riftbound-content-v1`, locale=en)에서 온다.
- * 사이트의 한국어 카드 DB(/cards)는 playriftbound ko-kr 갤러리를 그대로 쓰고, 이 화면은
- * **공식 원문(영문)·미발매 세트 확인용**으로 따로 둔다. 두 데이터를 섞지 않는다.
+ * 사이트의 카드 DB(/cards)는 playriftbound 갤러리를 쓰고, 이 화면은
+ * **공식 API 원문(영문)**을 세트별로 보여주는 별도 화면이다.
  */
 export function OfficialCardsView({
   lang,
@@ -46,7 +46,7 @@ export function OfficialCardsView({
             className="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-sm font-medium text-on-surface transition hover:border-primary hover:text-primary-strong"
           >
             <Database className="h-4 w-4" />
-            {pick(lang, "한국어 카드 DB", "Korean card DB")}
+            {pick(lang, "카드 DB", "Card DB")}
           </Link>
         }
       />
@@ -183,8 +183,8 @@ export function Notice({ lang }: { lang: Lang }) {
       <p className="mt-1">
         {pick(
           lang,
-          "언리쉬드(UNL)·벤데타(VEN)·레디언스(RAD)는 아직 국내에 발매되지 않은 세트입니다. 영문 원문 프리뷰로만 열람하며, 국내 발매 세트의 한국어 DB와 섞지 않습니다.",
-          "Unleashed (UNL), Vendetta (VEN) and Radiance (RAD) have not launched in Korea; they are previews in English only and are kept separate from the Korean card DB.",
+          "언리쉬드(UNL)·벤데타(VEN)·레디언스(RAD)는 아직 국내에 발매되지 않은 세트입니다. 카드 DB(/cards)에도 3~5탄은 영문 이름·효과 그대로 실려 있고, 한국어 이름은 국내 발매 세트에만 붙습니다.",
+          "Unleashed (UNL), Vendetta (VEN) and Radiance (RAD) have not launched in Korea. They appear in the card database in English; only Korea-released sets carry Korean names.",
         )}
       </p>
     </div>
