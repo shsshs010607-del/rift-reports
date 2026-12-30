@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "sync:glossary": "tsx scripts/sync-glossary.ts",
     "sync:prices": "tsx scripts/sync-prices.ts",
+    "sync:kr-prices": "node scripts/sync-kr-prices.mjs",
     "sync:cards": "tsx scripts/sync-cards.ts",
     "sync:cards-ko": "tsx scripts/sync-cards-ko.ts",
     "sync:riot": "tsx scripts/sync-riot-content.ts",

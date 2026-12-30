@@ -5,6 +5,7 @@ import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { PRICE } from "@/lib/constants";
 import { deltaUsd } from "@/lib/money";
 import { koCardName } from "@/lib/card-names";
+import { printNumberKey } from "@/lib/cards/print-key";
 import { rethrowIfNextControlFlow } from "@/lib/next-dynamic-error";
 import type { CardPrint, PriceSnapshot } from "@/lib/types/database";
 
@@ -173,6 +174,39 @@ export function getPriceIndex() {
       if (isBaseByKey.get(key)) continue; // 이미 기본 인쇄판을 찾았으면 유지
       isBaseByKey.set(key, isBase);
       map.set(key, { usd: row.market_price, printId: print.id });
+    }
+    return map;
+  }, new Map());
+}
+
+/**
+ * 카드 인쇄판별 해외 시세 인덱스 — 인쇄판 키("SFD-227*", "OGN-007a") → TCGplayer 시세(USD).
+ * getPriceIndex(기본 번호 단위)와 달리 얼터아트·시그니처·오버넘버드 인쇄판을 번호 접미사까지
+ * 살려 각각 둔다(/cards 의 한글판·영문판 분리 보기에서 인쇄판마다 다른 값을 보여준다).
+ */
+export function getPrintPriceIndex() {
+  return safe<Map<string, { usd: number; capturedAt: string | null }>>(async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("price_snapshots")
+      .select("market_price, captured_at, print:card_prints(set_code, number)")
+      .eq("is_current", true)
+      .eq("is_headline", true)
+      .not("market_price", "is", null);
+    if (error) throw error;
+
+    const map = new Map<string, { usd: number; capturedAt: string | null }>();
+    const rows =
+      (data as unknown as {
+        market_price: number;
+        captured_at: string | null;
+        print: { set_code: string | null; number: string | null } | null;
+      }[]) ?? [];
+    for (const row of rows) {
+      const print = row.print;
+      const key = print?.set_code ? printNumberKey(print.set_code, print.number) : null;
+      if (!key || map.has(key)) continue;
+      map.set(key, { usd: Number(row.market_price), capturedAt: row.captured_at ?? null });
     }
     return map;
   }, new Map());

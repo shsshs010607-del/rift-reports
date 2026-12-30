@@ -11,9 +11,11 @@ import {
   applyCardQuery,
   cardViewHref,
   computeCardFacets,
+  defaultPriceMode,
   parseCardView,
   sortCards,
 } from "@/lib/cards/query";
+import { cardPriceValue, type OverseasPrices } from "@/lib/cards/prices";
 import { findGlossaryMatches } from "@/content/glossary";
 import { CardFilterBar } from "@/components/cards/card-filter-bar";
 import { CardSortBar } from "@/components/cards/card-sort-bar";
@@ -31,7 +33,7 @@ import { useLang } from "@/lib/i18n/use-lang";
  * 렌더 위치는 페이지 격자의 자식이다(필터=우측, 결과=좌측). 필터 URL 일 때 페이지가 미리 그려둔
  * 기본 목록([data-cards-base])은 globals.css 규칙이 숨긴다.
  */
-export function CardsQueryView({ priceByNumber }: { priceByNumber?: Record<string, number> }) {
+export function CardsQueryView({ overseas }: { overseas?: OverseasPrices }) {
   const params = useSearchParams();
   const lang = useLang();
   const en = lang === "en";
@@ -59,13 +61,18 @@ export function CardsQueryView({ priceByNumber }: { priceByNumber?: Record<strin
     };
   }, [active, all]);
 
+  // 가격 보기 모드 — ?price= 가 없으면 사이트 언어 기본값(한국어판은 한글판, /en 은 영문판).
+  const priceMode = view.price ?? defaultPriceMode(lang);
+
   if (!active) return null;
 
   const Q = view.query.q ?? "";
   const termHits = Q ? findGlossaryMatches(Q).slice(0, 4) : [];
   const facets = all ? computeCardFacets(all, view.query) : null;
   const matched = all ? applyCardQuery(all, view.query) : null;
-  const sorted = matched ? sortCards(matched, view.sort, view.dir) : null;
+  const sorted = matched
+    ? sortCards(matched, view.sort, view.dir, (card) => cardPriceValue(card, overseas, priceMode))
+    : null;
   const start = (view.page - 1) * CARDS_PER_PAGE;
   const pageItems = sorted ? sorted.slice(start, start + CARDS_PER_PAGE) : null;
 
@@ -102,7 +109,7 @@ export function CardsQueryView({ priceByNumber }: { priceByNumber?: Record<strin
           </div>
         )}
 
-        <CardSortBar search={search} />
+        <CardSortBar search={search} priceMode={priceMode} overseas={overseas} />
 
         {failed ? (
           <div className="rounded-2xl border border-error/30 bg-error/5 p-6 text-center text-body-sm text-ink-soft">
@@ -117,7 +124,8 @@ export function CardsQueryView({ priceByNumber }: { priceByNumber?: Record<strin
             page={view.page}
             perPage={CARDS_PER_PAGE}
             hrefFor={(page) => cardViewHref({ ...view, page }, lang)}
-            priceByNumber={priceByNumber}
+            overseas={overseas}
+            priceMode={priceMode}
             lang={lang}
           />
         ) : (

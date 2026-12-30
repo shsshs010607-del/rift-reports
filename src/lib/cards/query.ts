@@ -1,4 +1,5 @@
 import type { Card, CardSearchQuery } from "@/lib/types/card";
+import type { PriceMode } from "@/lib/cards/prices";
 import {
   CARD_DOMAIN_FILTER_SLUGS,
   CARD_DOMAIN_SLUGS,
@@ -148,9 +149,9 @@ export function computeCardFacets(all: Card[], query: CardSearchQuery): CardFace
 //  정렬
 // ════════════════════════════════════════════════════════════════════
 
-export type CardSortKey = "number" | "cost" | "name" | "power";
+export type CardSortKey = "number" | "cost" | "name" | "power" | "price";
 
-export const CARD_SORT_KEYS: readonly CardSortKey[] = ["number", "cost", "name", "power"];
+export const CARD_SORT_KEYS: readonly CardSortKey[] = ["number", "cost", "name", "power", "price"];
 
 const collator = new Intl.Collator("ko-KR", { numeric: true, sensitivity: "base" });
 
@@ -160,16 +161,36 @@ function numberKey(c: Card): number {
   return m ? Number(m[1]) : Number.MAX_SAFE_INTEGER;
 }
 
-/** 기본 정렬(코스트 → 수집번호)을 포함한 카드 정렬. */
-export function sortCards(cards: Card[], sort: CardSortKey, dir: "asc" | "desc"): Card[] {
+/**
+ * 기본 정렬(코스트 → 수집번호)을 포함한 카드 정렬.
+ * `sort === "price"` 일 때는 `priceOf`(카드 → 선택한 시세 모드의 가격, 없으면 null)를 쓴다.
+ * 가격이 없는 카드(미등록)는 오름·내림 상관없이 뒤로 보낸다.
+ */
+export function sortCards(
+  cards: Card[],
+  sort: CardSortKey,
+  dir: "asc" | "desc",
+  priceOf?: (card: Card) => number | null,
+): Card[] {
   const sign = dir === "asc" ? 1 : -1;
   const nullLast = (v: number | null) => (v == null ? Number.MAX_SAFE_INTEGER : v);
-  const cmp: Record<CardSortKey, (a: Card, b: Card) => number> = {
+  const cmp: Record<Exclude<CardSortKey, "price">, (a: Card, b: Card) => number> = {
     number: (a, b) => numberKey(a) - numberKey(b),
     cost: (a, b) => nullLast(a.cost) - nullLast(b.cost) || numberKey(a) - numberKey(b),
     power: (a, b) => nullLast(a.power) - nullLast(b.power) || numberKey(a) - numberKey(b),
     name: (a, b) => collator.compare(a.name, b.name),
   };
+  if (sort === "price") {
+    const priced: { card: Card; price: number }[] = [];
+    const unpriced: Card[] = [];
+    for (const card of cards) {
+      const price = priceOf?.(card) ?? null;
+      if (price != null && Number.isFinite(price)) priced.push({ card, price });
+      else unpriced.push(card);
+    }
+    priced.sort((a, b) => sign * (a.price - b.price) || numberKey(a.card) - numberKey(b.card));
+    return [...priced.map((x) => x.card), ...unpriced];
+  }
   return [...cards].sort((a, b) => sign * cmp[sort](a, b));
 }
 
@@ -185,6 +206,8 @@ export interface CardView {
   page: number;
   sort: CardSortKey;
   dir: "asc" | "desc";
+  /** 가격 보기 모드 — "kr" 한글판(국내 샵 시세) | "en" 영문판(TCGplayer 해외 시세). 없으면 사이트 언어 기본값. */
+  price?: PriceMode;
 }
 
 /** "a,b" 또는 ?k=a&k=b 형태의 값을 허용 목록으로 걸러 배열로. 비었으면 undefined. */
@@ -229,6 +252,8 @@ export function parseCardView(sp: URLSearchParams): CardView {
     ? (sortRaw as CardSortKey)
     : "cost";
   const dir = sp.get("dir") === "desc" ? "desc" : "asc";
+  const priceRaw = sp.get("price");
+  const price: PriceMode | undefined = priceRaw === "kr" || priceRaw === "en" ? priceRaw : undefined;
 
   return {
     query: {
@@ -242,13 +267,19 @@ export function parseCardView(sp: URLSearchParams): CardView {
     page,
     sort,
     dir,
+    ...(price ? { price } : {}),
   };
+}
+
+/** 그 사이트 언어의 기본 가격 보기 — 한국 사이트 기본은 한글판(국내 샵 시세), 영문판(/en)은 영문판(해외 시세). */
+export function defaultPriceMode(lang: "ko" | "en"): PriceMode {
+  return lang === "en" ? "en" : "kr";
 }
 
 /** 목록 상태 → `/cards?...` 주소 (기본값은 주소에서 생략). */
 export function cardViewHref(view: CardView, lang: "ko" | "en" = "ko"): string {
   const sp = new URLSearchParams();
-  const { query, page, sort, dir } = view;
+  const { query, page, sort, dir, price } = view;
   if (query.q) sp.set("q", query.q);
   for (const k of ["domain", "type", "rarity", "cost", "setCode"] as const) {
     const v = query[k];
@@ -256,6 +287,7 @@ export function cardViewHref(view: CardView, lang: "ko" | "en" = "ko"): string {
   }
   if (sort !== "cost") sp.set("sort", sort);
   if (dir !== "asc") sp.set("dir", dir);
+  if (price && price !== defaultPriceMode(lang)) sp.set("price", price);
   if (page > 1) sp.set("page", String(page));
   const qs = sp.toString();
   const base = lang === "en" ? "/en/cards" : "/cards";

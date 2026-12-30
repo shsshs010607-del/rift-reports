@@ -12,8 +12,10 @@ import { RelatedReportLinks } from "@/components/reports/related-report-links";
 import { CARDS_PAGE_REPORTS } from "@/lib/reports/related";
 import { CoupangInline } from "@/components/partner/coupang-pick";
 import { getCardService } from "@/lib/services/cardService";
-import { getPriceIndex } from "@/lib/prices";
+import { getPrintPriceIndex } from "@/lib/prices";
 import { getUsdKrw } from "@/lib/fx";
+import { fmtKstDate } from "@/lib/datetime";
+import { EMPTY_OVERSEAS, type OverseasPrices, type PriceMode } from "@/lib/cards/prices";
 import type { Card, CardSearchQuery } from "@/lib/types/card";
 import {
   CARDS_PER_PAGE,
@@ -34,15 +36,22 @@ import { localePath, pick, type Lang } from "@/lib/i18n";
 /** 기본(필터 없음) 목록 상태 — 첫 페이지, 코스트 정렬. */
 const BASE_VIEW: CardView = { query: {}, page: 1, sort: "cost", dir: "asc" };
 
-/** 카드 번호("OGN-039") → 원화 시세. 시세 조회가 실패해도 목록은 그대로 보여준다. */
-async function priceByNumberSafe(): Promise<Record<string, number>> {
+/**
+ * 영문판(해외) 시세 — 인쇄판 키("SFD-227*") → TCGplayer 시세(USD).
+ * 시세 조회가 실패해도 목록은 그대로 보여준다(그때는 해외 시세만 "미등록"으로 뜬다).
+ */
+async function overseasPricesSafe(): Promise<OverseasPrices> {
   try {
-    const [priceIndex, fx] = await Promise.all([getPriceIndex(), getUsdKrw(3600)]);
-    const out: Record<string, number> = {};
-    for (const [num, p] of priceIndex) out[num] = Math.round(p.usd * fx.usdKrw);
-    return out;
+    const [priceIndex, fx] = await Promise.all([getPrintPriceIndex(), getUsdKrw(3600)]);
+    const usd: Record<string, number> = {};
+    let latest: string | null = null;
+    for (const [key, row] of priceIndex) {
+      usd[key] = row.usd;
+      if (row.capturedAt && (!latest || row.capturedAt > latest)) latest = row.capturedAt;
+    }
+    return { usdKrw: fx.usdKrw, asOf: latest ? fmtKstDate(latest) : null, usd };
   } catch {
-    return {};
+    return EMPTY_OVERSEAS;
   }
 }
 
@@ -57,7 +66,9 @@ export async function CardsView({ lang }: { lang: Lang }) {
   const sorted = sortCards(all, BASE_VIEW.sort, BASE_VIEW.dir);
   const pageItems = sorted.slice(0, CARDS_PER_PAGE);
   const facets = all.length > 0 ? computeCardFacets(all, BASE_VIEW.query) : null;
-  const priceByNumber = await priceByNumberSafe();
+  const overseas = await overseasPricesSafe();
+  // 기본 목록은 한글판(국내 샵 시세)이 메인. 영어판(/en/cards)은 영문판(해외 시세)을 먼저 보여준다.
+  const priceMode: PriceMode = lang === "en" ? "en" : "kr";
 
   return (
     /* .cards-shell / [data-cards-base] / [data-cards-query] 는 globals.css 의 표시 전환 규칙과 짝이다. */
@@ -99,14 +110,15 @@ export async function CardsView({ lang }: { lang: Lang }) {
         </div>
 
         <div data-cards-base className="min-w-0 xl:order-1">
-          <CardSortBar search="" />
+          <CardSortBar search="" priceMode={priceMode} overseas={overseas} />
           <CardResultList
             cards={pageItems}
             total={all.length}
             page={BASE_VIEW.page}
             perPage={CARDS_PER_PAGE}
             hrefFor={(page) => cardViewHref({ ...BASE_VIEW, page }, lang)}
-            priceByNumber={priceByNumber}
+            overseas={overseas}
+            priceMode={priceMode}
             lang={lang}
           />
           <AdSenseUnit className="mt-8" />
@@ -115,7 +127,7 @@ export async function CardsView({ lang }: { lang: Lang }) {
         {/* ?q=·필터 URL 이면 위 기본 목록을 대신한다. useSearchParams 를 Suspense 로 격리해
             페이지 자체는 정적으로 유지된다(URL 이 없는 프리렌더에서는 null = 아무것도 안 그림). */}
         <Suspense fallback={null}>
-          <CardsQueryView priceByNumber={priceByNumber} />
+          <CardsQueryView overseas={overseas} />
         </Suspense>
       </div>
     </div>
