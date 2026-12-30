@@ -42,7 +42,7 @@ export const DECK_TOTAL_EN = {
   value: "56 cards",
   caption: "1 legend + 1 champion + 39 main + 12 runes + 3 battlefields",
   sideboard:
-    "In tournaments you register a sideboard of 0 to 10 cards. Some events set it at 8, so check the event information.",
+    "In tournaments you register a sideboard of 0 to 10 cards. The July 2026 tournament rules update raised the cap from 8 to 10.",
 };
 
 export const DECK_RULES_EN: string[] = [
