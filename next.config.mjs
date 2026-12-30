@@ -7,6 +7,8 @@ const nextConfig = {
     "/api/cards": ["./data/cards.json", "./data/cards-ko.json"],
     // /cards 를 정적(ISR)으로 돌리면서, 재생성 시점에 런타임이 카드 스냅샷을 다시 읽는다.
     "/api/cards/data": ["./data/cards.json", "./data/cards-ko.json"],
+    // /market 매물 등록(POST)이 카드 id 를 카드 DB에서 다시 찾을 때 스냅샷이 필요하다.
+    "/api/market": ["./data/cards.json", "./data/cards-ko.json"],
     "/sim/deck": ["./data/cards.json", "./data/cards-ko.json"],
     "/rules": ["./data/cards.json", "./data/cards-ko.json"],
     "/trading": ["./data/cards-ko.json"],
@@ -98,6 +100,8 @@ const nextConfig = {
       { source: "/sim/origins-en.html", destination: "/en/sim/origins", permanent: true },
       { source: "/sim/spiritforged-en.html", destination: "/en/sim/spiritforged", permanent: true },
       { source: "/sim/mbti.html", destination: "/sim/mbti", permanent: true },
+      // 영문판이 없는 한국어 전용 페이지(거래) — 상단 메뉴가 /en 에서도 같은 항목을 보여 주므로 안내만 돌린다.
+      { source: "/en/market", destination: "/market", permanent: false },
     ];
   },
   // 기본 보안 헤더. CSP 는 AdSense/폰트/OAuth 조합을 실제 배포에서 검증 없이

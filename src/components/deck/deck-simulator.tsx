@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, ClipboardList, Copy, Download, Eraser, ImageDown, Layers, Sparkles, Upload } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeftRight, Check, ClipboardList, Copy, Download, Eraser, ImageDown, Layers, Sparkles, Upload } from "lucide-react";
 
 import { cardNumber, resolveCardText, type Card } from "@/lib/types/card";
 import { EMPTY_DECK, type Deck } from "@/lib/types/deck";
@@ -432,6 +433,17 @@ export function DeckSimulator({
 
       {/* 룬·전장·사이드를 짜는 자리라 관련 리포트를 한 줄로만 붙인다. */}
       <RelatedReportLinks lang={lang} links={SIM_REPORTS} className="-mt-0.5 px-1" />
+
+      {/* 이 덱 전설 카드의 거래 매물 — /market 검색으로 넘기는 한 줄 링크. */}
+      {rd.legend && (
+        <Link
+          href={`/market?q=${encodeURIComponent(rd.legend.name.split(" - ")[0].trim())}`}
+          className="-mt-0.5 inline-flex items-center gap-1.5 self-start px-1 text-label-md font-semibold text-ink-soft transition hover:text-ink"
+        >
+          <ArrowLeftRight className="h-3.5 w-3.5" />
+          {en ? "See market listings for this deck's legend" : "이 덱 전설 카드 거래 매물 보기"}
+        </Link>
+      )}
 
       {/* 덱 작성 가이드 */}
       <DeckSteps counts={counts} activeTab={poolTab} valid={isComplete} onGoto={handleTabChange} />

@@ -265,7 +265,7 @@ export function Navbar() {
 }
 
 /** 영문판 페이지가 아직 없는 경로 — /en/... 404 대신 영문 홈으로 보낸다. */
-const NO_EN_PATH = /^\/(community|notifications|onboarding|admin)(\/|$)/;
+const NO_EN_PATH = /^\/(community|notifications|onboarding|admin|market)(\/|$)/;
 
 /** KR / EN 전환 — 현재 경로를 유지한 채 접두사만 바꾼다. */
 function LangToggle({ lang, path }: { lang: Lang; path: string }) {

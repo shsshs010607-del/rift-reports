@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { Tag, X, Printer, ChevronLeft, ChevronRight, Layers, Plus, Minus } from "lucide-react";
+import { Tag, X, Printer, ChevronLeft, ChevronRight, Layers, Plus, Minus, ArrowLeftRight } from "lucide-react";
 
 import type { Card } from "@/lib/types/card";
 import { resolveCardText, cardNumber } from "@/lib/types/card";
@@ -307,6 +307,16 @@ export function CardModal({
 
           {/* 이 카드가 다뤄진 글 — 스펙 표 아래 한 줄. */}
           <RelatedReportLinks lang={lang} links={relatedReports} className="rounded-lg bg-subcanvas/60 px-2.5 py-2" />
+
+          {/* 거래 게시판 — 이 카드의 매물을 /market 에서 찾는 링크 한 줄. */}
+          <Link
+            href={`/market?q=${encodeURIComponent(cardNumber(card) ?? t.name)}`}
+            onClick={onClose}
+            className="inline-flex items-center gap-1.5 self-start rounded-lg border border-line bg-card px-2.5 py-1.5 text-label-md font-bold text-ink-soft transition hover:border-amber/50 hover:text-ink"
+          >
+            <ArrowLeftRight className="h-3.5 w-3.5" />
+            {T("거래 매물 보기", "Market listings")}
+          </Link>
 
           {t.text && (
             <CardText

@@ -91,6 +91,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: (p === "" || p === "/trading" ? "daily" : "weekly") as "daily" | "weekly",
       }),
     ),
+    // 거래(/market)는 한국어 전용(영문판 없음)이라 /en 쌍 없이 하나만 싣는다.
+    { url: `${base}/market`, changeFrequency: "daily" as const },
     ...(await dynamicEntries(base)),
     // 공식 카드 원문 세트 페이지 — 공식 API 세트 목록(static 정보)으로 주소를 만든다.
     ...OFFICIAL_SET_INFO.flatMap((s) =>

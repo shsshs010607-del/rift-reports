@@ -13,6 +13,11 @@ export type TradeStatus = "open" | "reserved" | "closed";
 export type TournamentStatus = "upcoming" | "ongoing" | "finished";
 export type TournamentCategory = "official" | "shop" | "community";
 export type ReportStatus = "draft" | "published";
+export type MarketListingType = "sell" | "buy";
+export type MarketCardLanguage = "ko" | "en" | "other";
+export type MarketCondition = "M" | "NM" | "LP" | "MP" | "HP";
+export type MarketTradeMethod = "both" | "shipping" | "direct";
+export type MarketListingStatus = "active" | "reserved" | "sold" | "hidden";
 
 export interface Database {
   public: {
@@ -498,6 +503,68 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["event_sync_cache"]["Insert"]>;
         Relationships: [];
       };
+      market_listings: {
+        Row: {
+          id: string;
+          user_id: string;
+          author_name: string;
+          type: MarketListingType;
+          card_id: string;
+          card_name_ko: string;
+          card_name_en: string;
+          card_code: string;
+          card_image_url: string | null;
+          language: MarketCardLanguage;
+          is_foil: boolean;
+          condition: MarketCondition;
+          price_krw: number;
+          quantity: number;
+          trade_method: MarketTradeMethod;
+          region: string | null;
+          contact_link: string;
+          note: string | null;
+          status: MarketListingStatus;
+          report_count: number;
+          expires_at: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["market_listings"]["Row"],
+          | "id" | "status" | "report_count" | "expires_at" | "created_at" | "updated_at" | "card_name_en" | "card_code"
+        > & {
+          id?: string;
+          status?: MarketListingStatus;
+          report_count?: number;
+          expires_at?: string;
+          created_at?: string;
+          updated_at?: string;
+          card_name_en?: string;
+          card_code?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["market_listings"]["Insert"]>;
+        Relationships: [];
+      };
+      market_reports: {
+        Row: {
+          id: string;
+          listing_id: string;
+          reporter_key: string;
+          reporter_id: string | null;
+          reason: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          listing_id: string;
+          reporter_key: string;
+          reporter_id?: string | null;
+          reason?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["market_reports"]["Insert"]>;
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -508,6 +575,15 @@ export interface Database {
       username_available: {
         Args: { name: string };
         Returns: boolean;
+      };
+      report_market_listing: {
+        Args: {
+          p_listing_id: string;
+          p_reporter_key: string;
+          p_reporter_id?: string | null;
+          p_reason?: string | null;
+        };
+        Returns: Json;
       };
     };
     Enums: {
@@ -540,3 +616,5 @@ export type SavedDeck = Database["public"]["Tables"]["saved_decks"]["Row"];
 export type Shop = Database["public"]["Tables"]["shops"]["Row"];
 export type Notification = Database["public"]["Tables"]["notifications"]["Row"];
 export type EventSyncCache = Database["public"]["Tables"]["event_sync_cache"]["Row"];
+export type MarketListing = Database["public"]["Tables"]["market_listings"]["Row"];
+export type MarketReport = Database["public"]["Tables"]["market_reports"]["Row"];
