@@ -21,9 +21,9 @@ export const STATIC_SIM_PAGES: readonly string[] = [
 ];
 
 /**
- * 상단바 1열 — 드롭다운 없이 바로 보이는 핵심 메뉴 6개.
+ * 상단바 1열 — 드롭다운 없이 바로 보이는 핵심 메뉴 7개.
  * 매장 대회(스토어 예선·1R 부전승)를 보러 오는 사람이 많아 `대회 일정`을 1열로 올리고,
- * `2탄 언박싱`·`시세`는 `더보기`로 내려 1열을 6개로 정리했다.
+ * `2탄 언박싱`·`시세`는 `더보기`로 내려 1열을 정리했다. 맨 끝 `거래`는 개인 간 카드 거래 게시판(/market).
  */
 export const PRIMARY_NAV: readonly NavItem[] = [
   { href: "/tiers", label: "티어리스트", labelEn: "Tier list", desc: "레전드별 티어", descEn: "Tiers by legend" },
@@ -32,6 +32,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
   { href: "/events", label: "대회 일정", labelEn: "Event schedule", desc: "스토어 예선 · 넥서스 나이트", descEn: "Store qualifiers & Nexus Nights" },
   { href: "/sim/deck", label: "덱 시뮬레이터", labelEn: "Deck builder", desc: "덱 구성 · 샘플 핸드", descEn: "Build & sample hand" },
   { href: "/reports", label: "리포트", labelEn: "Reports", desc: "메타 분석 · 대회 후기", descEn: "Meta analysis & recaps" },
+  { href: "/market", label: "거래", labelEn: "Market", desc: "개인 간 카드 거래", descEn: "P2P card market" },
 ];
 
 /**
