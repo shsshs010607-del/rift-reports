@@ -2,11 +2,22 @@ import "server-only";
 
 import { z } from "zod";
 
-import { MARKET_REPORT_REASONS, MARKET_STATUSES, normalizeContactLink, sanitizeMarketQuery, type MarketListingItem } from "@/lib/market";
+import {
+  MARKET_CONDITIONS,
+  MARKET_GRADES,
+  MARKET_REPORT_CATEGORIES,
+  MARKET_REPORT_REASONS,
+  MARKET_STATUSES,
+  normalizeContactLink,
+  sanitizeMarketQuery,
+  type MarketListingItem,
+} from "@/lib/market";
 import type {
   Database,
   MarketCardLanguage,
   MarketCondition,
+  MarketGeneralReportCategory,
+  MarketGrade,
   MarketListingStatus,
   MarketListingType,
   MarketTradeMethod,
@@ -30,8 +41,22 @@ const tradeMethod = z.enum(["both", "shipping", "direct"], {
   errorMap: () => ({ message: "거래 방식이 올바르지 않습니다." }),
 });
 const editableStatus = z.enum(["active", "reserved", "sold"], {
-  errorMap: () => ({ message: "상태는 거래가능, 예약중, 판매완료 중 하나만 고를 수 있습니다." }),
+  errorMap: () => ({ message: "상태는 거래가능, 예약중, 거래완료 중 하나만 고를 수 있습니다." }),
 });
+/**
+ * 감정 슬랩 등급(선택). null·빈 값은 "감정 없음"으로 보고 DB 에는 null 로 넣는다.
+ * DB CHECK(market_listings_grade_check)와 같은 화이트리스트다.
+ */
+const gradeField = z
+  .union([
+    z.enum(MARKET_GRADES, {
+      errorMap: () => ({ message: "감정 등급 값이 올바르지 않습니다." }),
+    }),
+    z.literal(""),
+    z.null(),
+  ])
+  .optional()
+  .transform((v) => (v === "" ? null : v));
 
 const priceKrw = z
   .number({ invalid_type_error: "가격은 숫자로 입력해 주세요." })
@@ -73,6 +98,7 @@ export const marketCreateSchema = z.object({
   language: cardLanguage,
   isFoil: z.boolean().optional().default(false),
   condition,
+  grade: gradeField,
   priceKrw,
   quantity,
   tradeMethod,
@@ -87,6 +113,7 @@ export const marketUpdateSchema = z
     language: cardLanguage.optional(),
     isFoil: z.boolean().optional(),
     condition: condition.optional(),
+    grade: gradeField,
     priceKrw: priceKrw.optional(),
     quantity: quantity.optional(),
     tradeMethod: tradeMethod.optional(),
@@ -103,6 +130,43 @@ export const marketReportSchema = z.object({
       errorMap: () => ({ message: "신고 사유가 올바르지 않습니다." }),
     })
     .optional(),
+});
+
+const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+const stripControlChars = (v: string) => v.replace(CONTROL_CHARS, "");
+
+const REPORT_CATEGORY_VALUES = MARKET_REPORT_CATEGORIES.map((c) => c.value) as [
+  MarketGeneralReportCategory,
+  ...MarketGeneralReportCategory[],
+];
+
+/**
+ * 신고 탭의 일반 신고 접수 — 매물 ID 없이도 접수한다(관리자 확인용, 비공개).
+ * 유형은 고정 목록만, 대상·내용은 길이를 제한하고 제어문자를 지운 순수 텍스트로만 받는다.
+ */
+export const marketGeneralReportSchema = z.object({
+  category: z.enum(REPORT_CATEGORY_VALUES, {
+    errorMap: () => ({ message: "신고 유형을 선택해 주세요." }),
+  }),
+  targetRef: z.preprocess(
+    (v) => (typeof v === "string" ? stripControlChars(v) : v),
+    z
+      .string()
+      .trim()
+      .max(200, "대상은 200자까지 쓸 수 있습니다.")
+      .optional()
+      .nullable(),
+  ),
+  detail: z.preprocess(
+    (v) => (typeof v === "string" ? stripControlChars(v) : v),
+    z
+      .string({ invalid_type_error: "신고 내용을 적어 주세요." })
+      .trim()
+      .min(10, "신고 내용은 10자 이상 적어 주세요.")
+      .max(1000, "신고 내용은 1000자까지 쓸 수 있습니다."),
+  ),
+  /** 봇 차단용 허니팟 — 사람은 비워 둔다. 값이 있으면 조용히 버린다. */
+  website: z.string().max(200).optional().default(""),
 });
 
 /** DB BEFORE INSERT 트리거가 올려 보내는 30개 상한 초과 오류. */
@@ -125,7 +189,9 @@ export function isMissingMarketTable(error: unknown): boolean {
   if (!error) return false;
   const e = error as { code?: string; message?: string };
   if (e.code === "42P01" || e.code === "PGRST205") return true;
-  return /market_(listings|reports).*(does not exist|schema cache)|Could not find the table/i.test(e.message ?? "");
+  return /market_(listings|reports|general_reports).*(does not exist|schema cache)|Could not find the table/i.test(
+    e.message ?? "",
+  );
 }
 
 export type MarketSort = "latest" | "price_asc" | "price_desc";
@@ -135,6 +201,8 @@ export type MarketListParams = {
   q: string;
   language?: MarketCardLanguage;
   foil?: boolean;
+  condition?: MarketCondition;
+  grade?: MarketGrade;
   status: MarketListingStatus | "all";
   sort: MarketSort;
   page: number;
@@ -159,6 +227,10 @@ export function parseMarketListParams(sp: URLSearchParams): MarketListParams {
   const foilRaw = get("foil").toLowerCase();
   const foil = foilRaw === "1" || foilRaw === "true" ? true : foilRaw === "0" || foilRaw === "false" ? false : undefined;
 
+  // 등급 필터 — 값은 고정 화이트리스트만 허용한다(그 밖의 값은 무시).
+  const condition = MARKET_CONDITIONS.find((c) => c.value === get("condition"))?.value;
+  const grade = MARKET_GRADES.find((g) => g === get("grade"));
+
   const statusRaw = get("status");
   let status: MarketListingStatus | "all" = "active";
   if (statusRaw === "all") status = "all";
@@ -180,6 +252,8 @@ export function parseMarketListParams(sp: URLSearchParams): MarketListParams {
     q: sanitizeMarketQuery(sp.get("q")),
     language,
     foil,
+    condition,
+    grade,
     status,
     sort,
     page,

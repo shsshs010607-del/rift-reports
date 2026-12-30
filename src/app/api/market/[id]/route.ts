@@ -9,8 +9,8 @@ import type { Database } from "@/lib/types/database";
 /**
  * /api/market/[id] — 매물 단건 조회·수정·삭제.
  *
- * GET    : 공개 매물(거래가능·예약중·판매완료) 조회. 숨김 매물은 작성자 본인에게만 보인다.
- * PATCH  : 작성자 본인만. 상태 전환(거래가능·예약중·판매완료)과 표시 필드 수정.
+ * GET    : 공개 매물(거래가능·예약중·거래완료) 조회. 숨김 매물은 작성자 본인에게만 보인다.
+ * PATCH  : 작성자 본인만. 상태 전환(거래가능·예약중·거래완료)과 표시 필드 수정.
  * DELETE : 작성자 본인만.
  *
  * 로그인 확인은 쿠키 세션(auth.getUser)으로 하고, DB 쓰기는 service_role 로 하되
@@ -77,6 +77,7 @@ export async function PATCH(req: Request, ctx: RouteContext) {
   if (input.language !== undefined) update.language = input.language;
   if (input.isFoil !== undefined) update.is_foil = input.isFoil;
   if (input.condition !== undefined) update.condition = input.condition;
+  if (input.grade !== undefined) update.grade = input.grade;
   if (input.priceKrw !== undefined) update.price_krw = input.priceKrw;
   if (input.quantity !== undefined) update.quantity = input.quantity;
   if (input.tradeMethod !== undefined) update.trade_method = input.tradeMethod;

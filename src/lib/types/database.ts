@@ -18,6 +18,18 @@ export type MarketCardLanguage = "ko" | "en" | "other";
 export type MarketCondition = "M" | "NM" | "LP" | "MP" | "HP";
 export type MarketTradeMethod = "both" | "shipping" | "direct";
 export type MarketListingStatus = "active" | "reserved" | "sold" | "hidden";
+export type MarketGrade =
+  | "PSA 10"
+  | "PSA 9"
+  | "PSA 8"
+  | "BGS 10"
+  | "BGS 9.5"
+  | "BGS 9"
+  | "CGC 10"
+  | "CGC 9.5"
+  | "SGC 10"
+  | "SGC 9.5";
+export type MarketGeneralReportCategory = "fraud" | "fake" | "impersonation" | "other";
 
 export interface Database {
   public: {
@@ -523,6 +535,7 @@ export interface Database {
           region: string | null;
           contact_link: string;
           note: string | null;
+          grade: MarketGrade | null;
           status: MarketListingStatus;
           report_count: number;
           expires_at: string;
@@ -531,7 +544,7 @@ export interface Database {
         };
         Insert: Omit<
           Database["public"]["Tables"]["market_listings"]["Row"],
-          | "id" | "status" | "report_count" | "expires_at" | "created_at" | "updated_at" | "card_name_en" | "card_code"
+          | "id" | "status" | "report_count" | "expires_at" | "created_at" | "updated_at" | "card_name_en" | "card_code" | "grade"
         > & {
           id?: string;
           status?: MarketListingStatus;
@@ -541,6 +554,7 @@ export interface Database {
           updated_at?: string;
           card_name_en?: string;
           card_code?: string;
+          grade?: MarketGrade | null;
         };
         Update: Partial<Database["public"]["Tables"]["market_listings"]["Insert"]>;
         Relationships: [];
@@ -565,6 +579,34 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["market_reports"]["Insert"]>;
         Relationships: [];
       };
+      market_general_reports: {
+        Row: {
+          id: string;
+          user_id: string | null;
+          reporter_key: string;
+          ip_hash: string;
+          dedupe_key: string;
+          category: MarketGeneralReportCategory;
+          target_ref: string | null;
+          detail: string;
+          status: "new" | "reviewing" | "closed";
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string | null;
+          reporter_key: string;
+          ip_hash: string;
+          dedupe_key: string;
+          category: MarketGeneralReportCategory;
+          target_ref?: string | null;
+          detail: string;
+          status?: "new" | "reviewing" | "closed";
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["market_general_reports"]["Insert"]>;
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -582,6 +624,18 @@ export interface Database {
           p_reporter_key: string;
           p_reporter_id?: string | null;
           p_reason?: string | null;
+        };
+        Returns: Json;
+      };
+      submit_market_general_report: {
+        Args: {
+          p_user_id: string | null;
+          p_reporter_key: string;
+          p_ip_hash: string;
+          p_dedupe_key: string;
+          p_category: string;
+          p_target_ref: string | null;
+          p_detail: string;
         };
         Returns: Json;
       };
