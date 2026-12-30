@@ -7,13 +7,20 @@ import { Info, Search, X } from "lucide-react";
 import {
   MARKET_CONDITIONS,
   MARKET_DISCLAIMER,
+  MARKET_GRADES,
   MARKET_LANGUAGES,
   MARKET_TRADE_METHODS,
   marketCardCode,
   normalizeContactLink,
   type MarketListingItem,
 } from "@/lib/market";
-import type { MarketCardLanguage, MarketCondition, MarketListingType, MarketTradeMethod } from "@/lib/types/database";
+import type {
+  MarketCardLanguage,
+  MarketCondition,
+  MarketGrade,
+  MarketListingType,
+  MarketTradeMethod,
+} from "@/lib/types/database";
 import { cn } from "@/lib/utils";
 
 type CardOption = {
@@ -100,6 +107,7 @@ export function ListingFormModal({
   const [language, setLanguage] = useState<MarketCardLanguage>("ko");
   const [isFoil, setIsFoil] = useState(false);
   const [condition, setCondition] = useState<MarketCondition>("NM");
+  const [grade, setGrade] = useState<"" | MarketGrade>("");
   const [priceStr, setPriceStr] = useState("");
   const [quantityStr, setQuantityStr] = useState("1");
   const [tradeMethod, setTradeMethod] = useState<MarketTradeMethod>("both");
@@ -119,6 +127,7 @@ export function ListingFormModal({
     setLanguage("ko");
     setIsFoil(false);
     setCondition("NM");
+    setGrade("");
     setPriceStr("");
     setQuantityStr("1");
     setTradeMethod("both");
@@ -221,6 +230,7 @@ export function ListingFormModal({
           language,
           isFoil,
           condition,
+          grade: grade || null,
           priceKrw: price,
           quantity,
           tradeMethod,
@@ -381,7 +391,7 @@ export function ListingFormModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div>
               <label htmlFor="market-language" className={labelCls}>
                 언어
@@ -412,6 +422,24 @@ export function ListingFormModal({
                 {MARKET_CONDITIONS.map((c) => (
                   <option key={c.value} value={c.value}>
                     {c.label} · {c.desc}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="col-span-2 sm:col-span-1">
+              <label htmlFor="market-grade" className={labelCls}>
+                감정 등급 (선택)
+              </label>
+              <select
+                id="market-grade"
+                value={grade}
+                onChange={(e) => setGrade(e.target.value as "" | MarketGrade)}
+                className={inputCls}
+              >
+                <option value="">없음 (일반 카드)</option>
+                {MARKET_GRADES.map((g) => (
+                  <option key={g} value={g}>
+                    {g}
                   </option>
                 ))}
               </select>

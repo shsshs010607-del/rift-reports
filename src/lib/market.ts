@@ -1,6 +1,7 @@
 import type {
   MarketCardLanguage,
   MarketCondition,
+  MarketGrade,
   MarketListingStatus,
   MarketListingType,
   MarketTradeMethod,
@@ -12,7 +13,35 @@ import type {
  */
 
 export const MARKET_DISCLAIMER =
-  "riba.gg는 결제·배송·에스크로를 중개하지 않으며, 모든 거래 책임은 당사자에게 있습니다.";
+  "riba.gg는 결제·배송·에스크로를 중개하지 않으며, 모든 거래·분쟁 책임은 당사자에게 있습니다.";
+
+/** 감정 슬랩 등급 — DB CHECK(market_listings_grade_check)·zod enum 과 같은 목록. */
+export const MARKET_GRADES = [
+  "PSA 10",
+  "PSA 9",
+  "PSA 8",
+  "BGS 10",
+  "BGS 9.5",
+  "BGS 9",
+  "CGC 10",
+  "CGC 9.5",
+  "SGC 10",
+  "SGC 9.5",
+] as const satisfies readonly MarketGrade[];
+
+/** 신고 탭의 신고 유형 — 관리자 확인용 분류. */
+export const MARKET_REPORT_CATEGORIES: readonly {
+  value: "fraud" | "fake" | "impersonation" | "other";
+  label: string;
+}[] = [
+  { value: "fraud", label: "사기 의심" },
+  { value: "fake", label: "허위 매물" },
+  { value: "impersonation", label: "사칭·피싱 링크" },
+  { value: "other", label: "기타" },
+];
+
+/** 신고 탭 상단에 남기는 짧은 경고 문구. */
+export const MARKET_REPORT_NOTICE = "신고 내용은 관리자 확인용이며 공개되지 않습니다.";
 
 /** 30만원 이상 고가 매물에 붙이는 짧은 주의 한 줄. */
 export const MARKET_HIGH_PRICE_KRW = 300_000;
@@ -51,7 +80,7 @@ export const MARKET_TRADE_METHODS: readonly { value: MarketTradeMethod; label: s
 export const MARKET_STATUSES: readonly { value: MarketListingStatus; label: string }[] = [
   { value: "active", label: "거래가능" },
   { value: "reserved", label: "예약중" },
-  { value: "sold", label: "판매완료" },
+  { value: "sold", label: "거래완료" },
   { value: "hidden", label: "숨김" },
 ];
 
@@ -168,6 +197,7 @@ export type MarketListingItem = {
   region: string | null;
   contact_link: string;
   note: string | null;
+  grade: MarketGrade | null;
   status: MarketListingStatus;
   is_owner: boolean;
   expires_at: string;

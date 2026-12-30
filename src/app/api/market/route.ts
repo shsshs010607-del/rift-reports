@@ -61,6 +61,8 @@ export async function GET(req: NextRequest) {
     if (params.type) query = query.eq("type", params.type);
     if (params.language) query = query.eq("language", params.language);
     if (params.foil !== undefined) query = query.eq("is_foil", params.foil);
+    if (params.condition) query = query.eq("condition", params.condition);
+    if (params.grade) query = query.eq("grade", params.grade);
 
     if (params.q) {
       const q = params.q;
@@ -227,6 +229,7 @@ export async function POST(req: Request) {
         language: input.language,
         is_foil: input.isFoil,
         condition: input.condition,
+        grade: input.grade,
         price_krw: input.priceKrw,
         quantity: input.quantity,
         trade_method: input.tradeMethod,

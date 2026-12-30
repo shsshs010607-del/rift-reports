@@ -3,7 +3,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Flag, ImageOff, Info, MessageCircle, Plus, Search, X } from "lucide-react";
+import {
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  Flag,
+  ImageOff,
+  MessageCircle,
+  Plus,
+  Search,
+  X,
+} from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 
 import { fmtKstDate } from "@/lib/datetime";
@@ -11,7 +21,9 @@ import { createClient } from "@/lib/supabase/client";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { cn } from "@/lib/utils";
 import {
+  MARKET_CONDITIONS,
   MARKET_DISCLAIMER,
+  MARKET_GRADES,
   MARKET_HIGH_PRICE_KRW,
   MARKET_REPORT_REASONS,
   MARKET_TYPES,
@@ -19,20 +31,22 @@ import {
   marketConditionLabel,
   marketConditionShort,
   marketLanguageLabel,
-  marketStatusLabel,
   marketTradeLabel,
   type MarketListingItem,
   type MarketListResponse,
 } from "@/lib/market";
 import { ListingFormModal } from "@/components/market/listing-form-modal";
-import type { MarketListingStatus } from "@/lib/types/database";
+import { ReportTab } from "@/components/market/report-tab";
+import type { MarketCondition, MarketGrade, MarketListingStatus } from "@/lib/types/database";
 
 export type MarketInitialQuery = {
-  type: "sell" | "buy";
+  tab: "sell" | "buy" | "report";
   status: MarketListingStatus | "all";
   q: string;
   language: "" | "ko" | "en" | "other";
   foil: "" | "true" | "false";
+  condition: "" | MarketCondition;
+  grade: "" | MarketGrade;
   sort: "latest" | "price_asc" | "price_desc";
   openNew: boolean;
 };
@@ -40,26 +54,73 @@ export type MarketInitialQuery = {
 /** 인기 카드 바로 검색 — 카드 DB(한글명)에 있는 이름만. */
 const POPULAR_CARDS = ["야스오", "이렐리아", "럭스", "징크스", "티모", "아리", "리 신", "세트"];
 
+const TAB_ITEMS: { value: "sell" | "buy" | "report"; label: string }[] = [
+  { value: "sell", label: "팝니다" },
+  { value: "buy", label: "삽니다" },
+  { value: "report", label: "신고" },
+];
+
 const STATUS_TABS: { value: MarketListingStatus | "all"; label: string }[] = [
   { value: "active", label: "거래가능" },
   { value: "reserved", label: "예약중" },
-  { value: "sold", label: "완료" },
+  { value: "sold", label: "거래완료" },
   { value: "all", label: "전체" },
 ];
 
+const OWNER_STATUSES: {
+  value: "active" | "reserved" | "sold";
+  label: string;
+  activeCls: string;
+  hoverCls: string;
+}[] = [
+  {
+    value: "active",
+    label: "거래가능",
+    activeCls: "border-primary/60 bg-primary/10 text-primary-strong",
+    hoverCls: "hover:border-primary/50 hover:text-ink",
+  },
+  {
+    value: "reserved",
+    label: "예약중",
+    activeCls: "border-amber/60 bg-amber/15 text-amber",
+    hoverCls: "hover:border-amber/60 hover:text-ink",
+  },
+  {
+    value: "sold",
+    label: "거래완료",
+    activeCls: "border-emerald/60 bg-emerald/15 text-emerald",
+    hoverCls: "hover:border-emerald/60 hover:text-ink",
+  },
+];
+
+/** 등급 필터 드롭다운에 쓰는 짧은 상태 이름. */
+const CONDITION_FILTER_LABEL: Record<MarketCondition, string> = {
+  M: "민트",
+  NM: "거의 새것",
+  LP: "약간 사용감",
+  MP: "사용감 있음",
+  HP: "많이 사용됨",
+};
+
 const PAGE_SIZE = 24;
 
+const selectCls =
+  "h-9 w-full rounded-md border border-line bg-card px-2 text-body-sm text-ink focus:border-primary focus:outline-none lg:w-auto";
+
 /**
- * /market 거래 탭 — 필터·목록·매물 등록 모달·신고·작성자 상태 전환.
+ * /market 거래 탭 — 팝니다·삽니다·신고 탭, 등급(상태·감정) 필터, 매물 등록 모달,
+ * 신고, 작성자 상태 전환(거래가능·예약중·거래완료).
  * 목록은 /api/market 에서 받고, 필터가 바뀌면 주소(?type=...&q=...)도 같이 바꿔 공유할 수 있게 둔다.
  */
 export function MarketView({ initial }: { initial: MarketInitialQuery }) {
-  const [type, setType] = useState<"sell" | "buy">(initial.type);
+  const [tab, setTab] = useState<"sell" | "buy" | "report">(initial.tab);
   const [status, setStatus] = useState<MarketListingStatus | "all">(initial.status);
   const [qInput, setQInput] = useState(initial.q);
   const [q, setQ] = useState(initial.q);
   const [language, setLanguage] = useState<"" | "ko" | "en" | "other">(initial.language);
   const [foil, setFoil] = useState<"" | "true" | "false">(initial.foil);
+  const [condition, setCondition] = useState<"" | MarketCondition>(initial.condition);
+  const [grade, setGrade] = useState<"" | MarketGrade>(initial.grade);
   const [sort, setSort] = useState<"latest" | "price_asc" | "price_desc">(initial.sort);
   const [page, setPage] = useState(1);
   const [reloadKey, setReloadKey] = useState(0);
@@ -131,18 +192,24 @@ export function MarketView({ initial }: { initial: MarketInitialQuery }) {
     return () => clearTimeout(t);
   }, [qInput]);
 
-  // 목록 불러오기
+  // 목록 불러오기 (신고 탭에서는 부르지 않는다)
   useEffect(() => {
+    if (tab === "report") {
+      setLoading(false);
+      return;
+    }
     const ac = new AbortController();
     setLoading(true);
     setError(null);
 
     const params = new URLSearchParams();
-    params.set("type", type);
+    params.set("type", tab === "buy" ? "buy" : "sell");
     params.set("status", status);
     if (q) params.set("q", q);
     if (language) params.set("language", language);
     if (foil) params.set("foil", foil);
+    if (condition) params.set("condition", condition);
+    if (grade) params.set("grade", grade);
     params.set("sort", sort);
     params.set("page", String(page));
     params.set("limit", String(PAGE_SIZE));
@@ -165,20 +232,26 @@ export function MarketView({ initial }: { initial: MarketInitialQuery }) {
       });
 
     return () => ac.abort();
-  }, [type, status, q, language, foil, sort, page, reloadKey]);
+  }, [tab, status, q, language, foil, condition, grade, sort, page, reloadKey]);
 
   // 주소 동기화 (공유·뒤로가기용)
   useEffect(() => {
     const params = new URLSearchParams();
-    if (type !== "sell") params.set("type", type);
-    if (status !== "active") params.set("status", status);
-    if (q) params.set("q", q);
-    if (language) params.set("language", language);
-    if (foil) params.set("foil", foil);
-    if (sort !== "latest") params.set("sort", sort);
+    if (tab === "report") {
+      params.set("tab", "report");
+    } else {
+      if (tab !== "sell") params.set("type", tab);
+      if (status !== "active") params.set("status", status);
+      if (q) params.set("q", q);
+      if (language) params.set("language", language);
+      if (foil) params.set("foil", foil);
+      if (condition) params.set("condition", condition);
+      if (grade) params.set("grade", grade);
+      if (sort !== "latest") params.set("sort", sort);
+    }
     const qs = params.toString();
     window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
-  }, [type, status, q, language, foil, sort]);
+  }, [tab, status, q, language, foil, condition, grade, sort]);
 
   function applyQuickSearch(name: string) {
     setQInput(name);
@@ -187,12 +260,14 @@ export function MarketView({ initial }: { initial: MarketInitialQuery }) {
   }
 
   function resetFilters() {
-    setType("sell");
+    setTab("sell");
     setStatus("active");
     setQInput("");
     setQ("");
     setLanguage("");
     setFoil("");
+    setCondition("");
+    setGrade("");
     setSort("latest");
     setPage(1);
   }
@@ -201,12 +276,14 @@ export function MarketView({ initial }: { initial: MarketInitialQuery }) {
     setFormOpen(false);
     notify("매물을 등록했습니다.");
     // 방금 올린 매물이 보이도록 필터를 맞춘다.
-    setType(item.type);
+    setTab(item.type);
     setStatus("active");
     setQInput("");
     setQ("");
     setLanguage("");
     setFoil("");
+    setCondition("");
+    setGrade("");
     setSort("latest");
     setPage(1);
     setReloadKey((k) => k + 1);
@@ -230,7 +307,13 @@ export function MarketView({ initial }: { initial: MarketInitialQuery }) {
         return prev.map((it) => (it.id === item.id ? updated : it));
       });
       if (!visible) setTotal((t) => Math.max(0, t - 1));
-      notify(next === "reserved" ? "예약중으로 바꿨습니다." : next === "sold" ? "판매완료로 바꿨습니다." : "거래가능으로 되돌렸습니다.");
+      notify(
+        next === "reserved"
+          ? "예약중으로 바꿨습니다."
+          : next === "sold"
+            ? "거래완료로 바꿨습니다."
+            : "거래가능으로 되돌렸습니다.",
+      );
     } catch (e) {
       notify(e instanceof Error ? e.message : "상태를 바꾸지 못했습니다.");
     } finally {
@@ -297,17 +380,13 @@ export function MarketView({ initial }: { initial: MarketInitialQuery }) {
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const loginHref = `/login?next=${encodeURIComponent("/market?new=1")}`;
+  const filterActive = Boolean(q || language || foil || condition || grade || status !== "active");
 
   return (
     <div className="flex flex-col gap-4">
       {/* 헤더 */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-headline-md font-bold text-ink">카드 거래</h1>
-          <p className="mt-0.5 text-body-md text-ink-soft">
-            리프트바운드 카드를 사고파는 개인 간 직거래 게시판입니다. 매물을 찾고 연락 링크로 바로 대화하세요.
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-headline-md font-bold text-ink">카드 거래</h1>
         {user ? (
           <button
             type="button"
@@ -328,31 +407,34 @@ export function MarketView({ initial }: { initial: MarketInitialQuery }) {
         )}
       </div>
 
-      {/* 면책 문구 */}
+      {/* 상단 경고 한 줄 */}
       <p className="flex items-start gap-1.5 rounded-md border border-amber/30 bg-amber/[0.06] px-3 py-2 text-body-sm text-ink-soft">
-        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber" />
-        <span>
-          {MARKET_DISCLAIMER} 30만원 이상 고가 카드는 직거래로 상태를 확인하고 거래하세요.
-        </span>
+        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber" />
+        <span>{MARKET_DISCLAIMER}</span>
       </p>
 
-      {/* 필터 */}
-      <section className="rounded-lg border border-line bg-card" aria-label="매물 필터">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 pt-2">
-          <div className="flex items-center gap-1" role="tablist" aria-label="거래 종류">
-            {MARKET_TYPES.map((t) => (
+      {/* 탭 + 필터 */}
+      <section className="rounded-lg border border-line bg-card" aria-label="거래 게시판">
+        <div
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3 pt-1.5",
+            tab !== "report" && "border-b border-line",
+          )}
+        >
+          <div className="flex items-center gap-1" role="tablist" aria-label="거래 탭">
+            {TAB_ITEMS.map((t) => (
               <button
                 key={t.value}
                 type="button"
                 role="tab"
-                aria-selected={type === t.value}
+                aria-selected={tab === t.value}
                 onClick={() => {
-                  setType(t.value);
+                  setTab(t.value);
                   setPage(1);
                 }}
                 className={cn(
                   "-mb-px border-b-2 px-3 py-2 text-title-md transition",
-                  type === t.value
+                  tab === t.value
                     ? "border-[#f59e0b] font-bold text-ink"
                     : "border-transparent font-semibold text-ink-soft hover:text-ink",
                 )}
@@ -361,235 +443,292 @@ export function MarketView({ initial }: { initial: MarketInitialQuery }) {
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-1 pb-2">
-            {STATUS_TABS.map((s) => (
+          {tab !== "report" && (
+            <div className="flex flex-wrap items-center gap-1 pb-2" role="group" aria-label="거래 상태 필터">
+              {STATUS_TABS.map((s) => (
+                <button
+                  key={s.value}
+                  type="button"
+                  aria-pressed={status === s.value}
+                  onClick={() => {
+                    setStatus(s.value);
+                    setPage(1);
+                  }}
+                  className={cn(
+                    "rounded-full border px-2.5 py-1 text-label-md transition",
+                    status === s.value
+                      ? "border-primary bg-primary/10 font-bold text-primary-strong"
+                      : "border-line font-semibold text-ink-soft hover:border-primary/40 hover:text-ink",
+                  )}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {tab !== "report" && (
+          <div className="grid grid-cols-2 gap-2 p-3 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] lg:items-center">
+            <form
+              className="relative col-span-2 lg:col-span-1"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setQ(qInput.trim().slice(0, 40));
+                setPage(1);
+              }}
+              role="search"
+            >
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
+              <input
+                type="search"
+                value={qInput}
+                onChange={(e) => setQInput(e.target.value)}
+                placeholder="카드 이름 또는 코드 검색 (예: 야스오, OGN-001)"
+                aria-label="카드 이름 또는 코드 검색"
+                className="h-9 w-full rounded-md border border-line bg-card pl-9 pr-3 text-body-md text-ink placeholder:text-ink-soft/70 focus:border-primary focus:outline-none"
+              />
+            </form>
+
+            <select
+              value={condition ? `c:${condition}` : grade ? `g:${grade}` : ""}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v.startsWith("c:")) {
+                  setCondition(v.slice(2) as MarketCondition);
+                  setGrade("");
+                } else if (v.startsWith("g:")) {
+                  setGrade(v.slice(2) as MarketGrade);
+                  setCondition("");
+                } else {
+                  setCondition("");
+                  setGrade("");
+                }
+                setPage(1);
+              }}
+              aria-label="등급"
+              className={selectCls}
+            >
+              <option value="">등급 전체</option>
+              <optgroup label="상태 등급">
+                {MARKET_CONDITIONS.map((c) => (
+                  <option key={c.value} value={`c:${c.value}`}>
+                    {c.value} · {CONDITION_FILTER_LABEL[c.value]}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="감정 등급">
+                {MARKET_GRADES.map((g) => (
+                  <option key={g} value={`g:${g}`}>
+                    {g}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+
+            <select
+              value={language}
+              onChange={(e) => {
+                setLanguage(e.target.value as MarketInitialQuery["language"]);
+                setPage(1);
+              }}
+              aria-label="언어"
+              className={selectCls}
+            >
+              <option value="">언어 전체</option>
+              <option value="ko">한글판</option>
+              <option value="en">영문판</option>
+            </select>
+
+            <select
+              value={foil}
+              onChange={(e) => {
+                setFoil(e.target.value as MarketInitialQuery["foil"]);
+                setPage(1);
+              }}
+              aria-label="포일 여부"
+              className={selectCls}
+            >
+              <option value="">포일 전체</option>
+              <option value="true">포일만</option>
+              <option value="false">일반만</option>
+            </select>
+
+            <select
+              value={sort}
+              onChange={(e) => {
+                setSort(e.target.value as MarketInitialQuery["sort"]);
+                setPage(1);
+              }}
+              aria-label="정렬"
+              className={selectCls}
+            >
+              <option value="latest">최신순</option>
+              <option value="price_asc">낮은 가격순</option>
+              <option value="price_desc">높은 가격순</option>
+            </select>
+          </div>
+        )}
+      </section>
+
+      {tab === "report" ? (
+        <ReportTab />
+      ) : (
+        <>
+          {/* 인기 카드 바로 검색 */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-label-md font-bold text-ink-soft">인기 카드</span>
+            {POPULAR_CARDS.map((name) => (
               <button
-                key={s.value}
+                key={name}
                 type="button"
-                aria-pressed={status === s.value}
-                onClick={() => {
-                  setStatus(s.value);
-                  setPage(1);
-                }}
+                onClick={() => applyQuickSearch(name)}
                 className={cn(
-                  "rounded-full border px-2.5 py-1 text-label-md transition",
-                  status === s.value
+                  "rounded-full border px-2.5 py-1 text-label-md font-semibold transition",
+                  q === name
                     ? "border-primary bg-primary/10 font-bold text-primary-strong"
-                    : "border-line font-semibold text-ink-soft hover:border-primary/40 hover:text-ink",
+                    : "border-line bg-card text-ink-soft hover:border-primary/40 hover:text-ink",
                 )}
               >
-                {s.label}
+                {name}
               </button>
             ))}
           </div>
-        </div>
 
-        <div className="grid gap-2 p-3 sm:grid-cols-2 lg:flex lg:items-center">
-          <form
-            className="relative sm:col-span-2 lg:flex-1"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setQ(qInput.trim().slice(0, 40));
-              setPage(1);
-            }}
-            role="search"
-          >
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
-            <input
-              type="search"
-              value={qInput}
-              onChange={(e) => setQInput(e.target.value)}
-              placeholder="카드 이름 또는 코드 검색 (예: 야스오, OGN-001)"
-              aria-label="카드 이름 또는 코드 검색"
-              className="w-full rounded-md border border-line bg-card py-1.5 pl-9 pr-3 text-body-md text-ink placeholder:text-ink-soft/70 focus:border-primary focus:outline-none"
-            />
-          </form>
-          <select
-            value={language}
-            onChange={(e) => {
-              setLanguage(e.target.value as MarketInitialQuery["language"]);
-              setPage(1);
-            }}
-            aria-label="언어"
-            className="rounded-md border border-line bg-card px-2 py-1.5 text-body-sm text-ink focus:border-primary focus:outline-none"
-          >
-            <option value="">언어 전체</option>
-            <option value="ko">한글판</option>
-            <option value="en">영문판</option>
-          </select>
-          <select
-            value={foil}
-            onChange={(e) => {
-              setFoil(e.target.value as MarketInitialQuery["foil"]);
-              setPage(1);
-            }}
-            aria-label="포일 여부"
-            className="rounded-md border border-line bg-card px-2 py-1.5 text-body-sm text-ink focus:border-primary focus:outline-none"
-          >
-            <option value="">포일 전체</option>
-            <option value="true">포일만</option>
-            <option value="false">일반만</option>
-          </select>
-          <select
-            value={sort}
-            onChange={(e) => {
-              setSort(e.target.value as MarketInitialQuery["sort"]);
-              setPage(1);
-            }}
-            aria-label="정렬"
-            className="rounded-md border border-line bg-card px-2 py-1.5 text-body-sm text-ink focus:border-primary focus:outline-none"
-          >
-            <option value="latest">최신순</option>
-            <option value="price_asc">낮은 가격순</option>
-            <option value="price_desc">높은 가격순</option>
-          </select>
-        </div>
-      </section>
-
-      {/* 인기 카드 바로 검색 */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-label-md font-bold text-ink-soft">인기 카드 바로 검색</span>
-        {POPULAR_CARDS.map((name) => (
-          <button
-            key={name}
-            type="button"
-            onClick={() => applyQuickSearch(name)}
-            className={cn(
-              "rounded-full border px-2.5 py-1 text-label-md font-semibold transition",
-              q === name
-                ? "border-primary bg-primary/10 font-bold text-primary-strong"
-                : "border-line bg-card text-ink-soft hover:border-primary/40 hover:text-ink",
-            )}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-
-      {/* 결과 요약 */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm text-ink-soft">
-        <p>
-          {loading ? (
-            "매물을 불러오는 중…"
-          ) : (
-            <>
-              <strong className="font-bold text-ink">{total.toLocaleString("ko-KR")}</strong>개 매물
-              {q ? ` · 「${q}」 검색` : ""}
-            </>
-          )}
-        </p>
-        {user && (
-          <p className="text-label-sm text-ink-soft">
-            내가 올린 매물은 카드 아래에서 예약중·판매완료·삭제로 바꿀 수 있습니다. 매물은 30일 뒤 자동으로 내려갑니다.
-          </p>
-        )}
-      </div>
-
-      {/* 목록 */}
-      {error ? (
-        <div className="rounded-lg border border-error/30 bg-error-container px-4 py-6 text-center">
-          <p className="text-body-md font-semibold text-on-error-container">{error}</p>
-          <button
-            type="button"
-            onClick={() => setReloadKey((k) => k + 1)}
-            className="mt-3 rounded-md border border-line bg-card px-3 py-1.5 text-label-md font-bold text-ink hover:border-primary/40"
-          >
-            다시 불러오기
-          </button>
-        </div>
-      ) : !ready ? (
-        <div className="rounded-lg border border-line bg-card px-6 py-12 text-center">
-          <p className="text-title-md font-bold text-ink">거래 게시판을 준비 중입니다</p>
-          <p className="mt-1 text-body-sm text-ink-soft">잠시 후 다시 확인해 주세요.</p>
-        </div>
-      ) : loading && items.length === 0 ? (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-[150px] animate-pulse rounded-lg border border-line bg-card" />
-          ))}
-        </div>
-      ) : items.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-line bg-card px-6 py-12 text-center">
-          <p className="text-title-md font-bold text-ink">
-            {q ? "검색 조건에 맞는 매물이 없습니다" : "아직 등록된 매물이 없습니다"}
-          </p>
-          <p className="mt-1 text-body-sm text-ink-soft">
-            {q
-              ? `「${q}」 검색 결과가 없습니다. 다른 카드 이름이나 카드 코드로 찾아보거나, 첫 매물을 올려 보세요.`
-              : "첫 매물을 올리거나 위의 인기 카드로 원하는 카드를 찾아보세요."}
-          </p>
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            {q && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="rounded-md border border-line px-3 py-1.5 text-label-md font-bold text-ink-soft transition hover:border-primary/40 hover:text-ink"
-              >
-                필터 초기화
-              </button>
-            )}
-            {user ? (
-              <button
-                type="button"
-                onClick={() => setFormOpen(true)}
-                className="rounded-md bg-[#f59e0b] px-3 py-1.5 text-label-md font-bold text-[#1a1205] transition hover:bg-[#fbbf24]"
-              >
-                매물 등록
-              </button>
+          {/* 결과 요약 */}
+          <p className="text-body-sm text-ink-soft">
+            {loading ? (
+              "매물을 불러오는 중…"
             ) : (
-              <Link
-                href={loginHref}
-                className="rounded-md bg-[#f59e0b] px-3 py-1.5 text-label-md font-bold text-[#1a1205] transition hover:bg-[#fbbf24]"
-              >
-                Google 로그인하고 매물 등록
-              </Link>
+              <>
+                <strong className="font-bold text-ink">{total.toLocaleString("ko-KR")}</strong>개 매물
+                {q ? ` · 「${q}」 검색` : ""}
+              </>
             )}
-          </div>
-        </div>
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {items.map((item) => (
-            <ListingCard
-              key={item.id}
-              item={item}
-              isOwner={item.is_owner}
-              busy={busyId === item.id}
-              onPatch={patchStatus}
-              onDelete={deleteListing}
-              onReport={openReport}
-            />
-          ))}
-        </div>
+          </p>
+
+          {/* 목록 */}
+          {error ? (
+            <div className="rounded-lg border border-error/30 bg-error-container px-4 py-6 text-center">
+              <p className="text-body-md font-semibold text-on-error-container">{error}</p>
+              <button
+                type="button"
+                onClick={() => setReloadKey((k) => k + 1)}
+                className="mt-3 rounded-md border border-line bg-card px-3 py-1.5 text-label-md font-bold text-ink hover:border-primary/40"
+              >
+                다시 불러오기
+              </button>
+            </div>
+          ) : !ready ? (
+            <div className="rounded-lg border border-line bg-card px-6 py-12 text-center">
+              <p className="text-title-md font-bold text-ink">거래 게시판을 준비 중입니다</p>
+              <p className="mt-1 text-body-sm text-ink-soft">잠시 후 다시 확인해 주세요.</p>
+            </div>
+          ) : loading && items.length === 0 ? (
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="h-[164px] animate-pulse rounded-lg border border-line bg-card" />
+              ))}
+            </div>
+          ) : items.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-line bg-card px-6 py-14 text-center">
+              <p className="text-title-md font-bold text-ink">
+                {filterActive ? "조건에 맞는 매물이 없습니다" : "아직 등록된 매물이 없습니다"}
+              </p>
+              <p className="mt-1 text-body-sm text-ink-soft">
+                {q
+                  ? `「${q}」 검색 결과가 없습니다.`
+                  : filterActive
+                    ? "필터를 바꾸거나 검색어를 지워 보세요."
+                    : "첫 매물을 올려 보세요."}
+              </p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                {filterActive && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="rounded-md border border-line px-3 py-1.5 text-label-md font-bold text-ink-soft transition hover:border-primary/40 hover:text-ink"
+                  >
+                    필터 초기화
+                  </button>
+                )}
+                {user ? (
+                  <button
+                    type="button"
+                    onClick={() => setFormOpen(true)}
+                    className="rounded-md bg-[#f59e0b] px-3 py-1.5 text-label-md font-bold text-[#1a1205] transition hover:bg-[#fbbf24]"
+                  >
+                    매물 등록
+                  </button>
+                ) : (
+                  <Link
+                    href={loginHref}
+                    className="rounded-md bg-[#f59e0b] px-3 py-1.5 text-label-md font-bold text-[#1a1205] transition hover:bg-[#fbbf24]"
+                  >
+                    Google 로그인하고 매물 등록
+                  </Link>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {items.map((item) => (
+                <ListingCard
+                  key={item.id}
+                  item={item}
+                  isOwner={item.is_owner}
+                  busy={busyId === item.id}
+                  onPatch={patchStatus}
+                  onDelete={deleteListing}
+                  onReport={openReport}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* 페이지네이션 */}
+          {!error && ready && total > PAGE_SIZE && (
+            <div className="flex items-center justify-center gap-2">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                aria-label="이전 페이지"
+                className="inline-flex items-center gap-1 rounded-md border border-line bg-card px-3 py-1.5 text-label-md font-bold text-ink-soft transition hover:border-primary/40 hover:text-ink disabled:opacity-40"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                이전
+              </button>
+              <span className="text-label-md font-bold text-ink-soft">
+                {page} / {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={!hasMore}
+                onClick={() => setPage((p) => p + 1)}
+                aria-label="다음 페이지"
+                className="inline-flex items-center gap-1 rounded-md border border-line bg-card px-3 py-1.5 text-label-md font-bold text-ink-soft transition hover:border-primary/40 hover:text-ink disabled:opacity-40"
+              >
+                다음
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+        </>
       )}
 
-      {/* 페이지네이션 */}
-      {!error && ready && total > PAGE_SIZE && (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            type="button"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            aria-label="이전 페이지"
-            className="inline-flex items-center gap-1 rounded-md border border-line bg-card px-3 py-1.5 text-label-md font-bold text-ink-soft transition hover:border-primary/40 hover:text-ink disabled:opacity-40"
-          >
-            <ChevronLeft className="h-4 w-4" />
-            이전
-          </button>
-          <span className="text-label-md font-bold text-ink-soft">
-            {page} / {totalPages}
-          </span>
-          <button
-            type="button"
-            disabled={!hasMore}
-            onClick={() => setPage((p) => p + 1)}
-            aria-label="다음 페이지"
-            className="inline-flex items-center gap-1 rounded-md border border-line bg-card px-3 py-1.5 text-label-md font-bold text-ink-soft transition hover:border-primary/40 hover:text-ink disabled:opacity-40"
-          >
-            다음
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
-      )}
+      {/* 거래 주의사항 — 짧게 유지 */}
+      <section aria-labelledby="market-cautions" className="rounded-lg border border-line bg-card px-4 py-3.5">
+        <h2 id="market-cautions" className="text-label-lg font-bold text-ink">
+          거래 주의사항
+        </h2>
+        <ul className="mt-2 list-disc space-y-1 pl-4 text-body-sm leading-relaxed text-ink-soft marker:text-ink-soft/50">
+          <li>riba.gg는 결제·배송·에스크로를 중개하지 않으며, 사기·분쟁 등 모든 거래 책임은 당사자에게 있습니다.</li>
+          <li>시세보다 지나치게 싼 매물, 선입금 재촉, 외부 피싱 링크에 주의하세요. 고가 카드는 직거래를 권장합니다.</li>
+          <li>주민등록번호·인증번호·계좌 비밀번호 등 민감정보는 절대 공유하지 마세요.</li>
+          <li>허위·사기 의심 매물은 신고해 주세요. (서로 다른 3명 신고 시 자동 숨김)</li>
+        </ul>
+      </section>
 
       {/* 토스트 */}
       {flash && (
@@ -598,7 +737,7 @@ export function MarketView({ initial }: { initial: MarketInitialQuery }) {
         </div>
       )}
 
-      {/* 신고 모달 */}
+      {/* 매물 신고 모달 (매물 카드 안의 신고 버튼) */}
       {reportTarget && (
         <div
           className="fixed inset-0 z-[85] flex items-start justify-center overflow-y-auto bg-scrim/60 p-4 backdrop-blur-sm"
@@ -631,7 +770,10 @@ export function MarketView({ initial }: { initial: MarketInitialQuery }) {
               </p>
               <div className="flex flex-col gap-1.5">
                 {MARKET_REPORT_REASONS.map((r) => (
-                  <label key={r} className="flex items-center gap-2 rounded-md border border-line px-3 py-2 text-body-sm text-ink">
+                  <label
+                    key={r}
+                    className="flex items-center gap-2 rounded-md border border-line px-3 py-2 text-body-sm text-ink"
+                  >
                     <input
                       type="radio"
                       name="market-report-reason"
@@ -670,7 +812,7 @@ export function MarketView({ initial }: { initial: MarketInitialQuery }) {
       {/* 매물 등록 모달 */}
       <ListingFormModal
         open={formOpen}
-        defaultType={type}
+        defaultType={tab === "buy" ? "buy" : "sell"}
         onClose={() => setFormOpen(false)}
         onCreated={handleCreated}
       />
@@ -726,7 +868,7 @@ function ListingCard({
           <div className="flex flex-wrap items-center gap-1">
             <span
               className={cn(
-                "rounded px-1.5 py-0.5 text-label-sm",
+                "rounded px-1.5 py-0.5 text-label-sm font-semibold",
                 isSell ? "bg-primary/10 text-primary-strong" : "bg-amber/15 text-amber",
               )}
             >
@@ -738,20 +880,30 @@ function ListingCard({
             {item.is_foil && (
               <span className="rounded bg-amber/15 px-1.5 py-0.5 text-label-sm text-amber">포일</span>
             )}
-            <span
-              className="rounded bg-subcanvas px-1.5 py-0.5 text-label-sm text-ink-soft"
-              title={marketConditionLabel(item.condition)}
-            >
-              {marketConditionShort(item.condition)}
-            </span>
+            {item.grade ? (
+              <span className="rounded bg-emerald/10 px-1.5 py-0.5 text-label-sm font-semibold text-emerald">
+                {item.grade}
+              </span>
+            ) : (
+              <span
+                className="rounded bg-subcanvas px-1.5 py-0.5 text-label-sm text-ink-soft"
+                title={marketConditionLabel(item.condition)}
+              >
+                {marketConditionShort(item.condition)}
+              </span>
+            )}
             {item.status === "reserved" && (
-              <span className="rounded bg-amber/15 px-1.5 py-0.5 text-label-sm text-amber">예약중</span>
+              <span className="rounded bg-amber/15 px-1.5 py-0.5 text-label-sm font-semibold text-amber">
+                예약중
+              </span>
             )}
             {item.status === "sold" && (
-              <span className="rounded bg-subcanvas px-1.5 py-0.5 text-label-sm text-ink-soft">판매완료</span>
+              <span className="rounded bg-subcanvas px-1.5 py-0.5 text-label-sm text-ink-soft">거래완료</span>
             )}
             {isOwner && (
-              <span className="rounded bg-emerald/10 px-1.5 py-0.5 text-label-sm text-emerald">내 매물</span>
+              <span className="rounded bg-emerald/10 px-1.5 py-0.5 text-label-sm font-semibold text-emerald">
+                내 매물
+              </span>
             )}
           </div>
 
@@ -771,6 +923,7 @@ function ListingCard({
           <p className="text-body-sm text-ink-soft">
             {marketTradeLabel(item.trade_method)}
             {item.region ? ` · ${item.region}` : ""}
+            {item.grade ? ` · ${marketConditionShort(item.condition)}` : ""}
           </p>
         </div>
       </div>
@@ -794,74 +947,66 @@ function ListingCard({
       </div>
 
       {/* 버튼 */}
-      <div className="mt-auto flex flex-wrap items-center gap-1.5 border-t border-line/70 pt-2.5">
+      <div className="mt-auto border-t border-line/70 pt-2.5">
         {isOwner ? (
-          <>
-            {item.status !== "active" && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => onPatch(item, "active")}
-                className="rounded-md border border-line px-2 py-1 text-label-md font-bold text-ink-soft transition hover:border-primary/40 hover:text-ink disabled:opacity-50"
-              >
-                거래가능으로
-              </button>
-            )}
-            {item.status !== "reserved" && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => onPatch(item, "reserved")}
-                className="rounded-md border border-line px-2 py-1 text-label-md font-bold text-ink-soft transition hover:border-amber/50 hover:text-ink disabled:opacity-50"
-              >
-                예약중
-              </button>
-            )}
-            {item.status !== "sold" && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => onPatch(item, "sold")}
-                className="rounded-md border border-line px-2 py-1 text-label-md font-bold text-ink-soft transition hover:border-emerald/50 hover:text-ink disabled:opacity-50"
-              >
-                판매완료
-              </button>
-            )}
+          <div className="flex items-center gap-1.5">
+            <div className="grid flex-1 grid-cols-3 gap-1" role="group" aria-label="거래 상태 변경">
+              {OWNER_STATUSES.map((s) => {
+                const current = item.status === s.value;
+                return (
+                  <button
+                    key={s.value}
+                    type="button"
+                    disabled={busy || current}
+                    aria-pressed={current}
+                    onClick={() => {
+                      if (!current) onPatch(item, s.value);
+                    }}
+                    className={cn(
+                      "h-9 rounded-md border text-label-md font-bold transition disabled:cursor-default",
+                      current ? s.activeCls : cn("border-line text-ink-soft disabled:opacity-60", s.hoverCls),
+                    )}
+                  >
+                    {s.label}
+                  </button>
+                );
+              })}
+            </div>
             <button
               type="button"
               disabled={busy}
               onClick={() => onDelete(item)}
-              className="ml-auto rounded-md px-2 py-1 text-label-md font-bold text-coral transition hover:bg-error-container disabled:opacity-50"
+              className="h-9 shrink-0 rounded-md px-2 text-label-md font-bold text-coral transition hover:bg-error-container disabled:opacity-50"
             >
               삭제
             </button>
-          </>
+          </div>
         ) : (
-          <>
+          <div className="flex items-center gap-1.5">
             {item.status !== "sold" ? (
               <a
                 href={item.contact_link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-md bg-primary px-2.5 py-1.5 text-label-md font-bold text-white transition hover:bg-primary-container"
+                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md bg-primary px-3 text-label-lg font-bold text-white transition hover:bg-primary-container"
               >
-                <MessageCircle className="h-3.5 w-3.5" />
+                <MessageCircle className="h-4 w-4" />
                 연락하기
               </a>
             ) : (
-              <span className="rounded-md bg-subcanvas px-2.5 py-1.5 text-label-md font-bold text-ink-soft">
+              <span className="inline-flex h-9 flex-1 items-center justify-center rounded-md bg-subcanvas px-3 text-label-md font-bold text-ink-soft">
                 거래완료된 매물
               </span>
             )}
             <button
               type="button"
               onClick={() => onReport(item)}
-              className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-label-sm font-semibold text-ink-soft transition hover:text-coral"
+              className="inline-flex h-9 shrink-0 items-center gap-1 rounded-md border border-line px-2.5 text-label-md font-semibold text-ink-soft transition hover:border-coral/40 hover:text-coral"
             >
-              <Flag className="h-3 w-3" />
+              <Flag className="h-3.5 w-3.5" />
               신고
             </button>
-          </>
+          </div>
         )}
       </div>
     </article>
