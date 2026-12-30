@@ -116,7 +116,7 @@ export const DECK_PARTS: DeckPart[] = [
 export const DECK_TOTAL = {
   value: "56장",
   caption: "전설 1 + 챔피언 1 + 주 덱 39 + 룬 12 + 전장 3",
-  sideboard: "대회에서는 사이드보드를 0~10장 따로 등록합니다. 대회 공지에 따라 8장으로 정해지는 경우도 있으니 참가 안내를 확인하세요.",
+  sideboard: "대회에서는 사이드보드를 0~10장 따로 등록합니다. 2026년 7월 대회 규칙 개정으로 상한이 8장에서 10장으로 늘었습니다.",
 };
 
 export const DECK_RULES: string[] = [
