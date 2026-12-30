@@ -6,9 +6,9 @@ import { pageMeta } from "@/lib/seo/meta";
 export const metadata: Metadata = pageMeta({
   path: "/decks",
   lang: "en",
-  title: "Riftbound meta decks · Korean Standard decklists",
+  title: "Riftbound decks · Tournament decklists and community decks",
   description:
-    "Riftbound tournament decklists for the Korean Standard card pool (OGN · OGS · SFD). Expand a list or open it in the deck builder.",
+    "Riftbound tournament decklists for the Korean Standard card pool (OGN · OGS · SFD) and decks posted by players. Expand a list or open it in the deck builder.",
 });
 
 export const revalidate = 1800;

@@ -9,6 +9,11 @@ const nextConfig = {
     "/api/cards/data": ["./data/cards.json", "./data/cards-ko.json"],
     // /market 매물 등록(POST)이 카드 id 를 카드 DB에서 다시 찾을 때 스냅샷이 필요하다.
     "/api/market": ["./data/cards.json", "./data/cards-ko.json"],
+    // /decks 유저 덱 업로드·목록이 덱 코드를 카드 DB로 검증·해석할 때 스냅샷이 필요하다.
+    "/api/community-decks": ["./data/cards.json", "./data/cards-ko.json"],
+    "/api/community-decks/[id]": ["./data/cards.json", "./data/cards-ko.json"],
+    "/decks": ["./data/cards.json", "./data/cards-ko.json"],
+    "/en/decks": ["./data/cards.json", "./data/cards-ko.json"],
     "/sim/deck": ["./data/cards.json", "./data/cards-ko.json"],
     "/rules": ["./data/cards.json", "./data/cards-ko.json"],
     "/trading": ["./data/cards-ko.json"],

@@ -30,6 +30,7 @@ export type MarketGrade =
   | "SGC 10"
   | "SGC 9.5";
 export type MarketGeneralReportCategory = "fraud" | "fake" | "impersonation" | "other";
+export type CommunityDeckStatus = "active" | "hidden";
 
 export interface Database {
   public: {
@@ -607,6 +608,80 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["market_general_reports"]["Insert"]>;
         Relationships: [];
       };
+      community_decks: {
+        Row: {
+          id: string;
+          user_id: string;
+          author_name: string;
+          title: string;
+          description: string | null;
+          deck_code: string;
+          legend_code: string;
+          domains: string[];
+          main_count: number;
+          side_count: number;
+          has_banned: boolean;
+          like_count: number;
+          report_count: number;
+          status: CommunityDeckStatus;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          author_name?: string;
+          title: string;
+          description?: string | null;
+          deck_code: string;
+          legend_code: string;
+          domains?: string[];
+          main_count?: number;
+          side_count?: number;
+          has_banned?: boolean;
+          like_count?: number;
+          report_count?: number;
+          status?: CommunityDeckStatus;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["community_decks"]["Insert"]>;
+        Relationships: [];
+      };
+      community_deck_likes: {
+        Row: {
+          deck_id: string;
+          user_id: string;
+          created_at: string;
+        };
+        Insert: {
+          deck_id: string;
+          user_id: string;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["community_deck_likes"]["Insert"]>;
+        Relationships: [];
+      };
+      community_deck_reports: {
+        Row: {
+          id: string;
+          deck_id: string;
+          reporter_key: string;
+          reporter_id: string | null;
+          reason: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          deck_id: string;
+          reporter_key: string;
+          reporter_id?: string | null;
+          reason?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["community_deck_reports"]["Insert"]>;
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -636,6 +711,22 @@ export interface Database {
           p_category: string;
           p_target_ref: string | null;
           p_detail: string;
+        };
+        Returns: Json;
+      };
+      toggle_community_deck_like: {
+        Args: {
+          p_deck_id: string;
+          p_user_id: string;
+        };
+        Returns: Json;
+      };
+      report_community_deck: {
+        Args: {
+          p_deck_id: string;
+          p_reporter_key: string;
+          p_reporter_id?: string | null;
+          p_reason?: string | null;
         };
         Returns: Json;
       };
@@ -672,3 +763,4 @@ export type Notification = Database["public"]["Tables"]["notifications"]["Row"];
 export type EventSyncCache = Database["public"]["Tables"]["event_sync_cache"]["Row"];
 export type MarketListing = Database["public"]["Tables"]["market_listings"]["Row"];
 export type MarketReport = Database["public"]["Tables"]["market_reports"]["Row"];
+export type CommunityDeckRow = Database["public"]["Tables"]["community_decks"]["Row"];
