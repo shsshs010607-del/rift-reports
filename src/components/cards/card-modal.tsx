@@ -6,7 +6,7 @@ import { Tag, X, Printer, ChevronLeft, ChevronRight, Layers, Plus, Minus, ArrowL
 
 import type { Card } from "@/lib/types/card";
 import { resolveCardText, cardNumber } from "@/lib/types/card";
-import { CARD_DOMAINS, CARD_SETS, CARD_TREATMENTS, CARD_TYPES } from "@/lib/constants";
+import { CARD_DOMAINS, CARD_SETS, CARD_TREATMENTS, CARD_TREATMENTS_EN, CARD_TYPES } from "@/lib/constants";
 import { domainGradient, domainWash, rarityStyle } from "@/lib/card-style";
 import { BAN_TAG } from "@/lib/cards/banned";
 import { cardReportLinks } from "@/lib/reports/related";
@@ -15,6 +15,18 @@ import { renderProxyImage, proxyFileName } from "@/lib/cards/proxy-image";
 import { setCollectionQty } from "@/app/me/collection-actions";
 import { LocalizedCard } from "@/components/cards/localized-card";
 import { CardText } from "@/components/cards/card-text";
+import { fmtKrw, fmtUsd, fmtWon } from "@/lib/money";
+import { printingKey } from "@/lib/cards/print-key";
+import {
+  KR_FINISH_LABELS,
+  KR_FINISH_LABELS_EN,
+  KR_PRICE_AS_OF,
+  KR_SHOP_NAME,
+  OVERSEAS_SOURCE_NAME,
+  krPricesFor,
+  usdPriceFor,
+  type OverseasPrices,
+} from "@/lib/cards/prices";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/lib/i18n/use-lang";
 
@@ -35,6 +47,7 @@ export function CardModal({
   ownedQty = 0,
   onOwnedChange,
   initialLocale = "ko",
+  overseas,
 }: {
   card: Card;
   onClose: () => void;
@@ -46,6 +59,8 @@ export function CardModal({
   onOwnedChange?: (cardId: string, qty: number) => void;
   /** 처음 열 때 보여줄 언어 — 영어판(/en)에서는 영문 카드로 연다. */
   initialLocale?: "ko" | "en";
+  /** 영문판(해외 TCGplayer) 시세 — 인쇄판 키 → USD. 한글판(국내 샵) 시세는 카드 모듈이 직접 읽는다. */
+  overseas?: OverseasPrices;
 }) {
   const [printingId, setPrintingId] = useState(
     () => (card.printings.find((p) => p.isBase) ?? card.printings[0])?.id,
@@ -72,6 +87,14 @@ export function CardModal({
   const hasKo = Boolean(card.localization.ko);
   const activePrinting = card.printings.find((p) => p.id === printingId) ?? card.printings[0];
   const isBase = activePrinting?.isBase ?? true;
+  // 시세는 지금 고른 인쇄판(기본·얼터아트·시그니처 등) 기준이다.
+  const priceKey = activePrinting ? printingKey(card.setCode, activePrinting.id) : null;
+  const krPrices = krPricesFor(priceKey);
+  const usd = usdPriceFor(overseas, priceKey);
+  const usdKrw = overseas?.usdKrw ?? 0;
+  const treatmentLabel = activePrinting
+    ? T(CARD_TREATMENTS[activePrinting.treatment], CARD_TREATMENTS_EN[activePrinting.treatment])
+    : null;
   const t = locale === "ko" && hasKo && isBase ? resolveCardText(card, "ko") : card.localization.en;
   const wash = domainWash(card.domains);
   const rarity = rarityStyle(card.rarity);
@@ -251,6 +274,90 @@ export function CardModal({
               ))}
             </div>
           )}
+
+          {/* 시세 — 한글판(국내 샵)과 영문판(해외 TCGplayer)을 두 줄로 나눠 비교한다 */}
+          <div className="rounded-xl border border-line bg-subcanvas/50 px-3 py-2.5">
+            <div className="mb-1.5 flex items-baseline justify-between gap-2">
+              <span className="text-label-md font-bold text-ink">{T("시세", "Price")}</span>
+              {treatmentLabel && (
+                <span className="text-[11px] text-ink-soft/80">
+                  {treatmentLabel} {T("인쇄판 기준", "print")}
+                </span>
+              )}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              {/* 한글판 — 국내 샵(킨들샵) 한글판 판매가·재고 */}
+              <div className="flex items-start gap-2">
+                <span className="mt-px inline-flex w-[3.8rem] shrink-0 justify-center rounded bg-primary/10 px-1 py-px text-[11px] font-bold text-primary-strong">
+                  {T("한글판", "Korean")}
+                </span>
+                <div className="min-w-0 flex-1">
+                  {krPrices ? (
+                    <>
+                      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-body-sm">
+                        {(["normal", "foil", "special"] as const).map((k) => {
+                          const item = krPrices[k];
+                          if (!item) return null;
+                          return (
+                            <span key={k} className="whitespace-nowrap">
+                              <span className="text-label-sm text-ink-soft">
+                                {en ? KR_FINISH_LABELS_EN[k] : KR_FINISH_LABELS[k]}
+                              </span>{" "}
+                              <span className="font-bold tabular-nums text-ink">{fmtWon(item[0])}</span>{" "}
+                              <span
+                                className={cn(
+                                  "text-[11px]",
+                                  item[1] > 0 ? "text-ink-soft" : "font-semibold text-error",
+                                )}
+                              >
+                                {item[1] > 0
+                                  ? T(`재고 ${item[1]}`, `${item[1]} in stock`)
+                                  : T("품절", "Sold out")}
+                              </span>
+                            </span>
+                          );
+                        })}
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-ink-soft/70">
+                        {T(`국내 샵 ${KR_SHOP_NAME} 판매가`, `${KR_SHOP_NAME} (KR shop) sale price`)}
+                        {KR_PRICE_AS_OF ? ` · ${KR_PRICE_AS_OF}` : ""}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-body-sm text-ink-soft">
+                      {T("미등록 — 국내 샵 판매 정보가 없습니다", "Not listed — no Korean shop price")}
+                    </p>
+                  )}
+                </div>
+              </div>
+              {/* 영문판 — 해외 TCGplayer 시세(USD) + 참고 환산 원화 */}
+              <div className="flex items-start gap-2">
+                <span className="mt-px inline-flex w-[3.8rem] shrink-0 justify-center rounded bg-amber/10 px-1 py-px text-[11px] font-bold text-amber">
+                  {T("영문판", "English")}
+                </span>
+                <div className="min-w-0 flex-1">
+                  {usd != null ? (
+                    <>
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <span className="text-label-lg font-bold tabular-nums text-ink">{fmtUsd(usd)}</span>
+                        {usdKrw > 0 && (
+                          <span className="text-label-sm tabular-nums text-ink-soft">≈ {fmtKrw(usd, usdKrw)}</span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-ink-soft/70">
+                        {T(`해외 ${OVERSEAS_SOURCE_NAME} 시세`, `${OVERSEAS_SOURCE_NAME} market price`)}
+                        {overseas?.asOf ? ` · ${overseas.asOf}` : ""}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-body-sm text-ink-soft">
+                      {T("미등록 — 해외 시세 정보가 없습니다", "Not listed — no overseas price")}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
 
           <dl className="grid grid-cols-[4.5rem_1fr] gap-x-3 gap-y-2 text-body-sm">
             <Row label={T("확장팩", "Set")}>

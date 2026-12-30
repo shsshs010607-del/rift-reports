@@ -7,7 +7,15 @@ import { resolveCardText, cardNumber } from "@/lib/types/card";
 import { CARD_DOMAINS, CARD_TYPES } from "@/lib/constants";
 import { domainGradient, rarityStyle } from "@/lib/card-style";
 import { BAN_TAG } from "@/lib/cards/banned";
-import { fmtWon } from "@/lib/money";
+import { fmtKrw, fmtUsd, fmtWon } from "@/lib/money";
+import { printingKey } from "@/lib/cards/print-key";
+import {
+  krPricesFor,
+  primaryKrPrice,
+  usdPriceFor,
+  type OverseasPrices,
+  type PriceMode,
+} from "@/lib/cards/prices";
 import { CardModal } from "@/components/cards/card-modal";
 import { LocalizedCard } from "@/components/cards/localized-card";
 import { useLang } from "@/lib/i18n/use-lang";
@@ -20,15 +28,21 @@ const TYPE_LABEL_EN = new Map(CARD_TYPES.map((t) => [t.slug, t.en]));
 /**
  * 카드 그리드 (클라이언트). 카드를 누르면 페이지 이동 없이 비교 모달을 연다.
  * 변형 인쇄판(얼터아트·프로모 등)은 별도 타일이 아니라 기본 카드 모달 안에서 비교한다.
+ *
+ * 타일 가격은 `priceMode` 에 따라 한글판(국내 샵 판매가 · 원) 또는 영문판(해외 TCGplayer 시세 · USD)이다.
+ * 그 모드에 시세가 없는 카드는 금액을 지어내지 않고 "미등록"으로 적는다.
  */
 export function CardGrid({
   cards,
-  priceByNumber,
+  overseas,
+  priceMode = "kr",
   lang = "ko",
 }: {
   cards: Card[];
-  /** "OGN-039" 형식 카드 번호 → 원화 시세. 없으면 가격 배지 생략. */
-  priceByNumber?: Record<string, number>;
+  /** 영문판(해외 TCGplayer) 시세 — 인쇄판 키 → USD. 한글판(국내 샵) 시세는 카드 모듈이 직접 읽는다. */
+  overseas?: OverseasPrices;
+  /** 지금 보여줄 가격 — "kr" 한글판(국내) | "en" 영문판(해외) */
+  priceMode?: PriceMode;
   lang?: "ko" | "en";
 }) {
   const [index, setIndex] = useState<number | null>(null);
@@ -51,7 +65,8 @@ export function CardGrid({
             <CardTile
               card={card}
               onOpen={() => setIndex(i)}
-              priceByNumber={priceByNumber}
+              overseas={overseas}
+              priceMode={priceMode}
               priority={i < 4}
               lang={lang}
             />
@@ -67,6 +82,7 @@ export function CardGrid({
           position={`${index + 1} / ${cards.length}`}
           ownedQty={collection[selected.id] ?? 0}
           initialLocale={lang}
+          overseas={overseas}
           onOwnedChange={(cardId, qty) =>
             setCollection((prev) => ({ ...prev, [cardId]: qty }))
           }
@@ -79,13 +95,15 @@ export function CardGrid({
 function CardTile({
   card,
   onOpen,
-  priceByNumber,
+  overseas,
+  priceMode,
   priority,
   lang,
 }: {
   card: Card;
   onOpen: () => void;
-  priceByNumber?: Record<string, number>;
+  overseas?: OverseasPrices;
+  priceMode: PriceMode;
   /** 화면 맨 위 첫 줄 카드 — lazy 대신 즉시 로드해 빈 칸이 안 보이게 */
   priority?: boolean;
   lang: "ko" | "en";
@@ -96,7 +114,13 @@ function CardTile({
   const accent = domainGradient(card.domains);
   const rarity = rarityStyle(card.rarity);
   const num = cardNumber(card);
-  const price = num && priceByNumber && num in priceByNumber ? priceByNumber[num] : null;
+
+  // 타일 가격 = 대표(기본) 인쇄판 기준
+  const base = card.printings.find((p) => p.isBase) ?? card.printings[0];
+  const key = base ? printingKey(card.setCode, base.id) : null;
+  const kr = priceMode === "kr" ? primaryKrPrice(krPricesFor(key)) : null;
+  const usd = priceMode === "en" ? usdPriceFor(overseas, key) : null;
+  const rate = overseas?.usdKrw ?? 0;
 
   return (
     <button
@@ -174,9 +198,17 @@ function CardTile({
             <span className="truncate text-label-md font-bold text-ink transition group-hover:text-primary-strong">
               {text.name}
             </span>
-            {price != null && (
-              <span className="ml-auto shrink-0 text-label-sm font-bold text-primary-strong">
-                {fmtWon(price)}
+            {kr != null && (
+              <span className="ml-auto flex shrink-0 items-baseline gap-1">
+                <span className="text-label-sm font-bold tabular-nums text-primary-strong">{fmtWon(kr[0])}</span>
+                {kr[1] <= 0 && (
+                  <span className="text-[10px] font-semibold text-ink-soft/70">{en ? "Out" : "품절"}</span>
+                )}
+              </span>
+            )}
+            {usd != null && (
+              <span className="ml-auto shrink-0 text-label-sm font-bold tabular-nums text-amber">
+                {fmtUsd(usd)}
               </span>
             )}
           </span>
@@ -189,6 +221,22 @@ function CardTile({
               {(en ? TYPE_LABEL_EN : TYPE_LABEL).get(card.type) ?? card.type}
               {typeof card.power === "number" && ` · ⚔ ${card.power}`}
             </span>
+            {/* 영문판 선택 시: 달러 옆에 참고 환산 원화를 작게 병기 / 시세가 없는 카드는 미등록을 솔직히 적는다 */}
+            {priceMode === "en" && usd != null && rate > 0 && (
+              <span className="ml-auto shrink-0 tabular-nums text-[11px] text-ink-soft/80">
+                ≈ {fmtKrw(usd, rate)}
+              </span>
+            )}
+            {priceMode === "kr" && kr == null && (
+              <span className="ml-auto shrink-0 text-[11px] font-medium text-ink-soft/60">
+                {en ? "No KR price" : "국내 미등록"}
+              </span>
+            )}
+            {priceMode === "en" && usd == null && (
+              <span className="ml-auto shrink-0 text-[11px] font-medium text-ink-soft/60">
+                {en ? "No US price" : "해외 미등록"}
+              </span>
+            )}
           </span>
         </span>
       </div>

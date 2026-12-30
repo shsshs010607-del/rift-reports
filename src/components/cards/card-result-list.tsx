@@ -2,6 +2,7 @@ import type { Card } from "@/lib/types/card";
 
 import { Pagination } from "@/components/community/pagination";
 import { CardGrid } from "@/components/cards/card-grid";
+import type { OverseasPrices, PriceMode } from "@/lib/cards/prices";
 
 /**
  * 카드 목록 결과(개수 · 그리드 · 페이지네이션) — 표시 전용.
@@ -15,7 +16,8 @@ export function CardResultList({
   page,
   perPage,
   hrefFor,
-  priceByNumber,
+  overseas,
+  priceMode = "kr",
   lang = "ko",
 }: {
   /** 현재 페이지에 그릴 카드 */
@@ -25,8 +27,10 @@ export function CardResultList({
   page: number;
   perPage: number;
   hrefFor: (page: number) => string;
-  /** "OGN-039" 형식 카드 번호 → 원화 시세. 없으면 가격 배지 생략. */
-  priceByNumber?: Record<string, number>;
+  /** 영문판(해외 TCGplayer) 시세 — 인쇄판 키 → USD. 한글판(국내 샵) 시세는 카드 모듈이 직접 읽는다. */
+  overseas?: OverseasPrices;
+  /** 지금 보여줄 가격 — "kr" 한글판(국내) | "en" 영문판(해외) */
+  priceMode?: PriceMode;
   lang?: "ko" | "en";
 }) {
   const en = lang === "en";
@@ -51,7 +55,7 @@ export function CardResultList({
         {en ? `${total.toLocaleString("en-US")} cards` : `총 ${total.toLocaleString("ko-KR")}장`}
         {pages > 1 && (en ? ` · page ${page}/${pages}` : ` · ${page}/${pages} 페이지`)}
       </p>
-      <CardGrid cards={cards} priceByNumber={priceByNumber} lang={lang} />
+      <CardGrid cards={cards} overseas={overseas} priceMode={priceMode} lang={lang} />
       <Pagination page={page} total={total} perPage={perPage} hrefFor={hrefFor} />
     </>
   );
