@@ -1,31 +1,46 @@
 import { PageHeading } from "@/components/ui/page-heading";
-import { MetaDeckBrowser, type DeckCardIndex } from "@/components/decks/meta-deck-browser";
+import { DecksHub } from "@/components/decks/decks-hub";
+import type { DeckCardIndex } from "@/components/decks/meta-deck-browser";
 import { CoupangPick } from "@/components/partner/coupang-pick";
 import { getMetaDecks, type MetaDeckView } from "@/lib/meta-decks";
 import { getCardService } from "@/lib/services/cardService";
 import { buildDeckRefMaps, parseDeckCodeRefs } from "@/lib/deck/deck-code";
 import { resolveCardText } from "@/lib/types/card";
 import { pick, type Lang } from "@/lib/i18n";
+import type { CommunityLegendInfo } from "@/lib/community-decks";
 
-type DeckCardData = {
+type DecksPageData = {
   /** legend_ref(A299) → 레전드 아트 URL */
   images: Record<string, string>;
   /** 카드 ref(A299) → 덱 미리보기·텍스트 복사용 이름(표시명·영문명·한글명)·타입 */
   index: DeckCardIndex;
+  /** 전설 ref → 이름·아트·영역 (유저 덱 탭의 필터 칩·카드 아트용) */
+  legends: Record<string, CommunityLegendInfo>;
 };
 
-/** 카드 서비스에서 한 번만 받아 덱 아트와 덱 구성 미리보기용 인덱스를 함께 만든다. */
-async function deckCardData(decks: MetaDeckView[], lang: Lang): Promise<DeckCardData> {
+/** 카드 서비스에서 한 번만 받아 덱 아트·덱 구성 인덱스·전설 색인을 함께 만든다. */
+async function decksPageData(decks: MetaDeckView[], lang: Lang): Promise<DecksPageData> {
   try {
     const cards = await getCardService().getAllCards();
     const { refById } = buildDeckRefMaps(cards);
+
     const images: Record<string, string> = {};
+    const legends: Record<string, CommunityLegendInfo> = {};
     for (const c of cards) {
       if (c.type !== "legend") continue;
       const ref = refById.get(c.id);
+      if (!ref) continue;
       const img = c.imageUrl ?? c.localization.en.imageUrl;
-      if (!ref || !img || images[ref]) continue;
-      images[ref] = img;
+      if (img && !images[ref]) images[ref] = img;
+      if (!legends[ref]) {
+        legends[ref] = {
+          n: resolveCardText(c, "ko").name,
+          en: c.localization.en.name,
+          ko: c.localization.ko?.name ?? c.name,
+          img: img ?? null,
+          domains: c.domains,
+        };
+      }
     }
 
     // 덱 코드에 실제로 등장하는 ref 만 남긴다(전체 카드맵을 클라이언트로 보내지 않는다).
@@ -51,36 +66,28 @@ async function deckCardData(decks: MetaDeckView[], lang: Lang): Promise<DeckCard
         t: c.type,
       };
     }
-    return { images, index };
+    return { images, index, legends };
   } catch {
-    return { images: {}, index: {} };
+    return { images: {}, index: {}, legends: {} };
   }
 }
 
 export async function DecksView({ lang }: { lang: Lang }) {
   const decks = await getMetaDecks();
-  const { images, index } = decks.length ? await deckCardData(decks, lang) : { images: {}, index: {} };
+  const { images, index, legends } = await decksPageData(decks, lang);
 
   return (
     <div>
       <PageHeading
-        title={pick(lang, "메타 덱", "Meta decks")}
+        title={pick(lang, "덱", "Decks")}
         description={pick(
           lang,
-          "한국 스탠다드(OGN·OGS·SFD) 카드풀에 맞는 대회 덱리스트. 덱 구성을 펼쳐 보고 시뮬레이터로 바로 열 수 있습니다.",
-          "Tournament decklists for the Korean Standard card pool (OGN · OGS · SFD). Expand a list or open it straight in the deck builder.",
+          "한국 스탠다드(OGN·OGS·SFD) 대회 덱리스트와 유저가 올린 덱 레시피. 덱 구성을 펼쳐 보고 시뮬레이터로 바로 열 수 있습니다.",
+          "Tournament decklists for the Korean Standard card pool (OGN · OGS · SFD) and decks posted by players. Expand a list or open it straight in the deck builder.",
         )}
       />
 
-      {decks.length === 0 ? (
-        <div className="note-card mt-4 grid place-items-center px-6 py-16 text-center">
-          <p className="text-body-md text-ink-soft">
-            {pick(lang, "아직 등록된 메타 덱이 없습니다. 곧 채워집니다.", "No meta decks yet — they are on the way.")}
-          </p>
-        </div>
-      ) : (
-        <MetaDeckBrowser decks={decks} images={images} cardIndex={index} />
-      )}
+      <DecksHub lang={lang} metaDecks={decks} images={images} cardIndex={index} legends={legends} />
 
       <CoupangPick className="mt-10" />
     </div>

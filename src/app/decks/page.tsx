@@ -5,9 +5,9 @@ import { pageMeta } from "@/lib/seo/meta";
 
 export const metadata: Metadata = pageMeta({
   path: "/decks",
-  title: "리프트바운드 메타 덱 · 대회 덱리스트 모음",
+  title: "리프트바운드 덱 · 대회 덱리스트와 유저 덱 레시피",
   description:
-    "리프트바운드 한국 스탠다드(OGN·OGS·SFD) 카드풀 대회 덱리스트 모음. 덱 시뮬레이터로 바로 열어볼 수 있습니다.",
+    "리프트바운드 한국 스탠다드(OGN·OGS·SFD) 카드풀 대회 덱리스트와 유저가 올린 덱 레시피. 덱 시뮬레이터로 바로 열어볼 수 있습니다.",
 });
 
 // 2026-12-08 개편: force-dynamic 제거.

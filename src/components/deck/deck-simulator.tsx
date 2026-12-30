@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeftRight, Check, ClipboardList, Copy, Download, Eraser, ImageDown, Layers, Sparkles, Upload } from "lucide-react";
+import { ArrowLeftRight, Check, ClipboardList, Copy, Download, Eraser, ImageDown, Layers, Sparkles, Upload, Users } from "lucide-react";
 
 import { cardNumber, resolveCardText, type Card } from "@/lib/types/card";
 import { EMPTY_DECK, type Deck } from "@/lib/types/deck";
@@ -264,6 +264,20 @@ export function DeckSimulator({
     counts.main >= 39 &&
     counts.main <= 59;
 
+  // 유저 덱 공개 올리기 주소 — 완성된 덱이면 /decks?tab=community&new=1&d=<코드>&name=<제목>
+  // 으로 넘겨 모달을 바로 연다(로그인 안 돼 있으면 /decks 에서 로그인 안내).
+  const communityHref = useMemo(() => {
+    if (!isComplete || !shareCode) return null;
+    const qs = new URLSearchParams();
+    qs.set("tab", "community");
+    qs.set("new", "1");
+    qs.set(isDeckCode(shareCode) ? "d" : "deck", shareCode);
+    // 기본 이름("새 덱")은 제목으로 넘기지 않는다 — 사용자가 직접 짓게 비워 둔다.
+    const title = deck.name.trim();
+    if (title && title !== EMPTY_DECK.name) qs.set("name", title.slice(0, 60));
+    return `${en ? "/en" : ""}/decks?${qs.toString()}`;
+  }, [isComplete, shareCode, deck.name, en]);
+
   // 풀에서 카드 클릭 — 슬롯/존 배치 + 가이드 흐름(전설→챔피언→주 덱까지만 자동 이동)
   const handlePick = useCallback(
     (card: Card) => {
@@ -511,6 +525,26 @@ export function DeckSimulator({
                       ? "Save deck image (PNG)"
                       : "덱 이미지 저장 (PNG)"}
                 </button>
+
+                {communityHref ? (
+                  <Link
+                    href={communityHref}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-[#f59e0b]/50 bg-[#f59e0b]/10 px-4 py-2 text-label-md font-bold text-ink transition hover:bg-[#f59e0b]/20"
+                  >
+                    <Users className="h-4 w-4" />
+                    {en ? "Post this deck to community" : "유저 덱에 공개 올리기"}
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    title={en ? "Complete the deck to post it." : "덱을 완성하면 공개로 올릴 수 있습니다."}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-line px-4 py-2 text-label-md font-bold text-ink-soft opacity-50"
+                  >
+                    <Users className="h-4 w-4" />
+                    {en ? "Post this deck to community" : "유저 덱에 공개 올리기"}
+                  </button>
+                )}
 
                 <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                   <ActionButton onClick={() => setImportOpen(true)} icon={<Upload className="h-4 w-4" />}>
