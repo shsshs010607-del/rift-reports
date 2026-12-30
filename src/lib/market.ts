@@ -132,20 +132,26 @@ export function isOpenKakaoLink(url: string): boolean {
   }
 }
 
-/** 자유 검색어 정리: PostgREST or() 필터를 깨뜨리는 문자를 지우고 길이를 자른다. */
+/**
+ * 자유 검색어 정리: 카드 이름·코드에 쓸 수 있는 글자(유니코드 글자·숫자·공백·.·-)만 남긴다.
+ * PostgREST or() 필터를 깨뜨리는 문자(쉼표·괄호·따옴표·%·\)와
+ * Supabase 앞단 WAF 가 SQL 인젝션 패턴으로 막는 문자(' = 등)를 같이 없앤다.
+ */
 export function sanitizeMarketQuery(raw: string | null | undefined): string {
   if (!raw) return "";
   return raw
-    .replace(/[(),%\\*"'`;]/g, " ")
+    .replace(/[^\p{L}\p{N}\s.\-]/gu, " ")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 40);
 }
 
-/** 목록 응답의 한 매물. API 와 화면이 같은 모양을 쓴다. */
+/**
+ * 목록 응답의 한 매물. API 와 화면이 같은 모양을 쓴다.
+ * 내부 필드(user_id·report_count)는 응답에 넣지 않고, 보는 사람이 작성자인지만 is_owner 로 내려준다.
+ */
 export type MarketListingItem = {
   id: string;
-  user_id: string;
   author_name: string;
   type: MarketListingType;
   card_id: string;
@@ -163,7 +169,7 @@ export type MarketListingItem = {
   contact_link: string;
   note: string | null;
   status: MarketListingStatus;
-  report_count: number;
+  is_owner: boolean;
   expires_at: string;
   created_at: string;
   updated_at: string;

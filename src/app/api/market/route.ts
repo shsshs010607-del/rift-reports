@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { getCardService } from "@/lib/services/cardService";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createPublicClient } from "@/lib/supabase/public";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -8,9 +9,11 @@ import { cardNumber } from "@/lib/types/card";
 import { MARKET_MAX_ACTIVE_PER_USER, normalizeContactLink, type MarketListResponse } from "@/lib/market";
 import {
   firstZodMessage,
+  isMarketLimitError,
   isMissingMarketTable,
   marketCreateSchema,
   parseMarketListParams,
+  toMarketItem,
 } from "@/lib/market-server";
 
 /**
@@ -82,6 +85,10 @@ export async function GET(req: NextRequest) {
         console.warn("[api/market] market_listings table missing:", error.message);
         return NextResponse.json<MarketListResponse>({ ...empty, ready: false }, { headers: NO_STORE });
       }
+      // 페이지 번호가 목록 끝을 넘으면 빈 페이지로 답한다(PostgREST 416 상당).
+      if ((error as { code?: string }).code === "PGRST103") {
+        return NextResponse.json<MarketListResponse>({ ...empty, hasMore: false }, { headers: NO_STORE });
+      }
       console.error("[api/market] GET", error);
       return NextResponse.json(
         { error: "매물 목록을 불러오지 못했습니다." },
@@ -89,7 +96,8 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const items = data ?? [];
+    const viewerId = await currentUserId();
+    const items = (data ?? []).map((row) => toMarketItem(row, viewerId));
     const total = count ?? items.length;
     return NextResponse.json<MarketListResponse>(
       {
@@ -111,17 +119,27 @@ export async function GET(req: NextRequest) {
   }
 }
 
-function authorNameOf(
-  user: { email?: string | null; user_metadata?: Record<string, unknown> },
-  profileName?: string | null,
-): string {
-  const meta = user.user_metadata ?? {};
-  const pick = [profileName, meta.name, meta.full_name, meta.nickname]
-    .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
-    .map((v) => v.trim());
-  const raw = pick[0] ?? (user.email ? user.email.split("@")[0] : "") ?? "거래자";
-  return raw.slice(0, 24) || "거래자";
+/** 쿠키 세션의 로그인 사용자 id(비로그인이면 null). is_owner 계산에만 쓴다. */
+async function currentUserId(): Promise<string | null> {
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getUser();
+    return data.user?.id ?? null;
+  } catch {
+    return null;
+  }
 }
+
+/**
+ * 화면에 보여 줄 작성자 이름 — 프로필 닉네임만 쓴다.
+ * 이메일 앞부분이나 Google 계정 이름은 공개 글에 쓰지 않는다.
+ */
+function authorNameOf(profileName?: string | null): string {
+  const name = typeof profileName === "string" ? profileName.trim().slice(0, 24) : "";
+  return name || "거래자";
+}
+
+const LIMIT_MESSAGE = `매물이 너무 많습니다. 유효기간(30일) 안에 최대 ${MARKET_MAX_ACTIVE_PER_USER}개까지 올릴 수 있습니다.`;
 
 export async function POST(req: Request) {
   let body: unknown;
@@ -146,8 +164,9 @@ export async function POST(req: Request) {
   }
 
   try {
-    const supabase = await createClient();
-    const { data: auth } = await supabase.auth.getUser();
+    // 로그인 확인은 쿠키 세션(auth.getUser)으로 한다 — 요청 본문의 id 를 믿지 않는다.
+    const session = await createClient();
+    const { data: auth } = await session.auth.getUser();
     const user = auth.user;
     if (!user) {
       return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
@@ -162,12 +181,16 @@ export async function POST(req: Request) {
       );
     }
 
+    // 쓰기는 service_role 로 한다(로그인 사용자의 직접 INSERT/UPDATE grant 는 없음).
+    // 모든 조건은 여기서 user.id 로만 거른다.
+    const admin = createAdminClient();
+
     const nowIso = new Date().toISOString();
-    const { count, error: countError } = await supabase
+    const { count, error: countError } = await admin
       .from("market_listings")
       .select("id", { count: "exact", head: true })
       .eq("user_id", user.id)
-      .in("status", ["active", "reserved"])
+      .in("status", ["active", "reserved", "sold"])
       .gt("expires_at", nowIso);
 
     if (countError) {
@@ -178,13 +201,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "매물을 등록하지 못했습니다." }, { status: 500 });
     }
     if ((count ?? 0) >= MARKET_MAX_ACTIVE_PER_USER) {
-      return NextResponse.json(
-        { error: `거래 중인 매물이 너무 많습니다. 최대 ${MARKET_MAX_ACTIVE_PER_USER}개까지 올릴 수 있습니다.` },
-        { status: 429 },
-      );
+      return NextResponse.json({ error: LIMIT_MESSAGE }, { status: 429 });
     }
 
-    const { data: profile } = await supabase
+    const { data: profile } = await admin
       .from("profiles")
       .select("username")
       .eq("id", user.id)
@@ -193,11 +213,11 @@ export async function POST(req: Request) {
     const regionText = input.region?.trim() ? input.region.trim().slice(0, 40) : null;
     const noteText = input.note?.trim() ? input.note.trim().slice(0, 120) : null;
 
-    const { data: row, error } = await supabase
+    const { data: row, error } = await admin
       .from("market_listings")
       .insert({
         user_id: user.id,
-        author_name: authorNameOf(user, profile?.username),
+        author_name: authorNameOf(profile?.username),
         type: input.type,
         card_id: card.id,
         card_name_ko: card.localization.ko?.name ?? card.localization.en.name,
@@ -222,11 +242,14 @@ export async function POST(req: Request) {
       if (isMissingMarketTable(error)) {
         return NextResponse.json({ error: NOT_READY_MESSAGE }, { status: 503 });
       }
+      if (isMarketLimitError(error)) {
+        return NextResponse.json({ error: LIMIT_MESSAGE }, { status: 429 });
+      }
       console.error("[api/market] POST", error);
       return NextResponse.json({ error: "매물을 등록하지 못했습니다. 입력값을 확인해 주세요." }, { status: 400 });
     }
 
-    return NextResponse.json({ ok: true, item: row }, { status: 201 });
+    return NextResponse.json({ ok: true, item: toMarketItem(row, user.id) }, { status: 201 });
   } catch (err) {
     console.error("[api/market] POST", err);
     return NextResponse.json({ error: "매물을 등록하지 못했습니다." }, { status: 500 });

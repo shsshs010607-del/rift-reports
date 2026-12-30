@@ -552,7 +552,7 @@ export function MarketView({ initial }: { initial: MarketInitialQuery }) {
             <ListingCard
               key={item.id}
               item={item}
-              isOwner={Boolean(user && item.user_id === user.id)}
+              isOwner={item.is_owner}
               busy={busyId === item.id}
               onPatch={patchStatus}
               onDelete={deleteListing}

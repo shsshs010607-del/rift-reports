@@ -2,8 +2,9 @@ import "server-only";
 
 import { z } from "zod";
 
-import { MARKET_STATUSES, normalizeContactLink, sanitizeMarketQuery } from "@/lib/market";
+import { MARKET_REPORT_REASONS, MARKET_STATUSES, normalizeContactLink, sanitizeMarketQuery, type MarketListingItem } from "@/lib/market";
 import type {
+  Database,
   MarketCardLanguage,
   MarketCondition,
   MarketListingStatus,
@@ -95,6 +96,22 @@ export const marketUpdateSchema = z
   })
   .refine((v) => Object.keys(v).length > 0, { message: "변경할 내용이 없습니다." });
 
+/** 신고 사유 — 화면의 고정 목록만 받는다. */
+export const marketReportSchema = z.object({
+  reason: z
+    .enum(MARKET_REPORT_REASONS, {
+      errorMap: () => ({ message: "신고 사유가 올바르지 않습니다." }),
+    })
+    .optional(),
+});
+
+/** DB BEFORE INSERT 트리거가 올려 보내는 30개 상한 초과 오류. */
+export function isMarketLimitError(error: unknown): boolean {
+  if (!error) return false;
+  const e = error as { code?: string; message?: string };
+  return /market_listings_limit_reached/i.test(e.message ?? "");
+}
+
 export type MarketCreateInput = z.infer<typeof marketCreateSchema>;
 export type MarketUpdateInput = z.infer<typeof marketUpdateSchema>;
 
@@ -172,3 +189,15 @@ export function parseMarketListParams(sp: URLSearchParams): MarketListParams {
 
 export type MarketConditionValue = MarketCondition;
 export type MarketTradeMethodValue = MarketTradeMethod;
+
+export type MarketListingRow = Database["public"]["Tables"]["market_listings"]["Row"];
+
+/**
+ * DB 행을 API 응답·화면용 매물로 바꾼다.
+ * 내부 필드(user_id·report_count)는 밖으로 내보내지 않고, 보는 사람의 id 와 비교한 is_owner 만 남긴다.
+ */
+export function toMarketItem(row: MarketListingRow, viewerId: string | null): MarketListingItem {
+  const { user_id, report_count: _reportCount, ...rest } = row;
+  void _reportCount;
+  return { ...rest, is_owner: viewerId !== null && user_id === viewerId };
+}
