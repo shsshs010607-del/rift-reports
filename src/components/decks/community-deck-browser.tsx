@@ -50,6 +50,9 @@ const DOMAIN = Object.fromEntries(CARD_DOMAINS.map((d) => [d.slug, d]));
 const shortLegend = (name: string | null) => (name ?? "").split(/[,–-]/)[0].trim() || "레전드";
 const PAGE_SIZE = 12;
 
+const SELECT_CLS =
+  "h-8 rounded-md border border-line bg-card px-2 text-body-sm text-ink focus:border-primary focus:outline-none";
+
 /**
  * 유저 덱 탭 — 공개 목록·필터(전설·영역·검색·정렬), 덱 펼쳐 보기, 덱 코드 복사,
  * 시뮬레이터에서 열기, 추천(좋아요) 토글, 작성자 삭제, 타인 신고(3명 자동 숨김).
@@ -287,117 +290,91 @@ export function CommunityDeckBrowser({
 
   return (
     <div className="mt-4">
-      {/* 필터 바 */}
-      <div className="flex flex-col gap-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <form
-            className="relative min-w-0 flex-1 basis-56"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setQ(sanitizeCommunityQuery(qInput));
+      {/* 필터 바 — 한 줄 툴바 */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <form
+          className="relative min-w-[170px] flex-1 basis-56"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setQ(sanitizeCommunityQuery(qInput));
+            setPage(1);
+          }}
+          role="search"
+        >
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-soft" />
+          <input
+            type="search"
+            value={qInput}
+            onChange={(e) => setQInput(e.target.value)}
+            placeholder={T("제목·작성자·메모 검색", "Search title, author, note")}
+            aria-label={T("제목·작성자·메모 검색", "Search title, author, note")}
+            className="h-8 w-full rounded-md border border-line bg-card pl-8 pr-2 text-body-sm text-ink placeholder:text-ink-soft/60 focus:border-primary focus:outline-none"
+          />
+        </form>
+        {legendFacets.length > 0 && (
+          <select
+            value={legend}
+            onChange={(e) => {
+              setLegend(e.target.value);
               setPage(1);
             }}
-            role="search"
+            aria-label={T("전설", "Legend")}
+            className={SELECT_CLS}
           >
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-soft" />
-            <input
-              type="search"
-              value={qInput}
-              onChange={(e) => setQInput(e.target.value)}
-              placeholder={T("제목·작성자·메모 검색", "Search title, author, note")}
-              aria-label={T("제목·작성자·메모 검색", "Search title, author, note")}
-              className="h-9 w-full rounded-full border border-line bg-card pl-9 pr-3 text-label-md text-ink placeholder:text-ink-soft/70 focus:border-primary focus:outline-none"
-            />
-          </form>
-          <div className="flex items-center gap-1.5" role="group" aria-label={T("정렬", "Sort")}>
-            <LegendChip
-              on={sort === "latest"}
-              onClick={() => {
-                setSort("latest");
-                setPage(1);
-              }}
-            >
-              {T("최신순", "Latest")}
-            </LegendChip>
-            <LegendChip
-              on={sort === "likes"}
-              onClick={() => {
-                setSort("likes");
-                setPage(1);
-              }}
-            >
-              {T("추천순", "Most liked")}
-            </LegendChip>
-          </div>
-        </div>
-
-        {legendFacets.length > 0 && (
-          <FilterRow label={T("전설", "Legend")}>
-            <LegendChip
-              on={legend === ""}
-              onClick={() => {
-                setLegend("");
-                setPage(1);
-              }}
-            >
-              {T("전체", "All")} {facetTotal}
-            </LegendChip>
+            <option value="">
+              {T("전설 전체", "All legends")} ({facetTotal})
+            </option>
             {legendFacets.map((f) => {
               const info = legends[f.code];
               const label = info ? shortLegend(en ? info.en : (info.ko ?? info.n)) : f.code;
               return (
-                <LegendChip
-                  key={f.code}
-                  on={legend === f.code}
-                  onClick={() => {
-                    setLegend(legend === f.code ? "" : f.code);
-                    setPage(1);
-                  }}
-                >
-                  {label} {f.count}
-                </LegendChip>
+                <option key={f.code} value={f.code}>
+                  {label} ({f.count})
+                </option>
               );
             })}
-          </FilterRow>
+          </select>
         )}
-
-        <FilterRow label={T("영역", "Domain")}>
-          <LegendChip
-            on={domain === ""}
-            onClick={() => {
-              setDomain("");
-              setPage(1);
-            }}
-          >
-            {T("전체", "All")}
-          </LegendChip>
+        <select
+          value={domain}
+          onChange={(e) => {
+            setDomain(e.target.value as "" | CardDomain);
+            setPage(1);
+          }}
+          aria-label={T("영역", "Domain")}
+          className={SELECT_CLS}
+        >
+          <option value="">{T("영역 전체", "All domains")}</option>
           {CARD_DOMAINS.map((d) => (
-            <LegendChip
-              key={d.slug}
-              on={domain === d.slug}
-              onClick={() => {
-                setDomain(domain === d.slug ? "" : d.slug);
-                setPage(1);
-              }}
-            >
-              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: d.color }} />
+            <option key={d.slug} value={d.slug}>
               {en ? d.en : d.label}
-            </LegendChip>
+            </option>
           ))}
-        </FilterRow>
-
-        <span className="text-label-sm text-ink-soft">
+        </select>
+        <select
+          value={sort}
+          onChange={(e) => {
+            setSort(e.target.value as CommunityDeckSort);
+            setPage(1);
+          }}
+          aria-label={T("정렬", "Sort")}
+          className={SELECT_CLS}
+        >
+          <option value="latest">{T("최신순", "Latest")}</option>
+          <option value="likes">{T("추천순", "Most liked")}</option>
+        </select>
+        <span className="ml-auto text-[11.5px] text-ink-soft">
           {firstLoading ? (
             T("불러오는 중…", "Loading…")
           ) : (
             <>
               {en ? (
                 <>
-                  <b className="text-ink">{total}</b> decks{q ? ` · “${q}”` : ""}
+                  <b className="font-semibold tabular-nums text-ink">{total}</b> decks{q ? ` · “${q}”` : ""}
                 </>
               ) : (
                 <>
-                  총 <b className="text-ink">{total}</b>덱{q ? ` · 「${q}」` : ""}
+                  총 <b className="font-semibold tabular-nums text-ink">{total}</b>덱{q ? ` · 「${q}」` : ""}
                 </>
               )}
             </>
@@ -598,45 +575,6 @@ export function CommunityDeckBrowser({
         </div>
       )}
     </div>
-  );
-}
-
-function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-start gap-2">
-      <span className="shrink-0 pt-1.5 text-label-sm font-bold text-ink-soft">{label}</span>
-      <div className="relative min-w-0 flex-1">
-        <div className="flex flex-wrap gap-1.5 sm:flex-nowrap sm:overflow-x-auto sm:pb-1 sm:[scrollbar-width:none] sm:[mask-image:linear-gradient(to_right,transparent,black_10px,black_calc(100%-18px),transparent)] sm:[&::-webkit-scrollbar]:hidden">
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function LegendChip({
-  on,
-  onClick,
-  children,
-}: {
-  on: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={on}
-      className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-label-sm font-bold transition",
-        on
-          ? "border-primary bg-primary text-white"
-          : "border-line bg-card text-ink-soft hover:border-primary/40 hover:text-ink",
-      )}
-    >
-      {children}
-    </button>
   );
 }
 

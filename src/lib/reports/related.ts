@@ -26,11 +26,11 @@ export const REPORT_LINK = {
     ko: "전장 3칸 고르기",
     en: "Battlefield picks",
   },
-  /** 2탄 사이드 8칸 */
+  /** 2탄 사이드보드 (구 규정 8장 기준) */
   sideboardEight: {
     slug: "atlanta-rq-sideboard",
-    ko: "사이드 8칸 짜기",
-    en: "Filling the sideboard",
+    ko: "2탄 사이드보드",
+    en: "Spiritforged sideboard",
   },
   /** 2탄 낱장 시세 */
   prices: {

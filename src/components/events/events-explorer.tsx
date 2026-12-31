@@ -294,7 +294,7 @@ export function EventsExplorer({
   const pendingByeStores = data.byeNotice.stores.filter((s) => !scheduledByeStores.has(s.id));
 
   const tabs: { key: Tab; label: string; count: number }[] = [
-    { key: "store", label: `🏆 ${T("스토어 예선", "Store Qualifiers")}`, count: sq.length },
+    { key: "store", label: T("스토어 예선", "Store Qualifiers"), count: sq.length },
     { key: "nexus", label: T("넥서스 나이트", "Nexus Night"), count: nexus.length },
     { key: "all", label: T("전체", "All"), count: upcoming.length },
   ];
@@ -340,26 +340,35 @@ export function EventsExplorer({
       </div>
 
       {/* 지역 필터 */}
-      <div className="mb-5 mt-3 flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-[11.5px] font-bold text-ink-soft">{T("지역", "Region")}</span>
-        {REGIONS.map((r) => {
-          const on = region === r.key;
-          const n = regionCount(r.key);
-          return (
-            <button
-              key={r.key}
-              type="button"
-              onClick={() => setRegion(r.key)}
-              className={cn(
-                "inline-flex items-center gap-1 rounded-full px-3 py-1 text-label-sm font-bold transition",
-                on ? "bg-primary text-white" : "bg-subcanvas text-ink-soft hover:text-ink",
-              )}
-            >
-              {r[lang]}
-              <span className={cn("tabular-nums", on ? "text-white/80" : "text-ink-soft/70")}>{n}</span>
-            </button>
-          );
-        })}
+      <div className="mb-5 mt-3 flex flex-wrap items-center gap-2">
+        <span className="text-[11.5px] font-semibold text-ink-soft">{T("지역", "Region")}</span>
+        <div
+          role="group"
+          aria-label={T("지역", "Region")}
+          className="inline-flex flex-wrap items-center rounded-md border border-line bg-card p-0.5"
+        >
+          {REGIONS.map((r) => {
+            const on = region === r.key;
+            const n = regionCount(r.key);
+            return (
+              <button
+                key={r.key}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setRegion(r.key)}
+                className={cn(
+                  "rounded-[3px] px-2.5 py-1 text-[12px] transition",
+                  on
+                    ? "bg-surface-container-high font-bold text-ink"
+                    : "font-semibold text-ink-soft hover:text-ink",
+                )}
+              >
+                {r[lang]}
+                <span className={cn("ml-1 tabular-nums", on ? "text-ink-soft" : "text-ink-soft/60")}>{n}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {tab === "store" && (

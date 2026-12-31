@@ -27,8 +27,9 @@ export type ReportCard = {
  * /reports 목록 (클라이언트).
  *
  * 페이지는 정적(ISR)이고 태그 필터만 브라우저에서 처리한다. 표지 이미지가 없는 글이
- * 대부분이라 첫 글만 크게, 나머지는 글 중심 목록으로 둔다. /en 에서는 slug 별 영문
- * 제목·요약을 붙여 한국어 제목이 새지 않게 한다.
+ * 대부분이라 첫 글만 크게, 나머지는 한 줄씩 훑을 수 있는 목록으로 둔다 — 한 행에
+ * [카테고리][제목][한 줄 요약] 과 날짜·조회수만. /en 에서는 slug 별 영문 제목·요약을
+ * 붙여 한국어 제목이 새지 않게 한다.
  */
 export function ReportsBrowser({ reports }: { reports: ReportCard[] }) {
   const lang = useLang();
@@ -70,13 +71,13 @@ export function ReportsBrowser({ reports }: { reports: ReportCard[] }) {
   return (
     <div className="flex flex-col gap-3">
       {tags.length > 1 && (
-        <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <Chip on={tag === null} onClick={() => pick(null)}>
-            {en ? "All" : "전체"} {reports.length}
+            {en ? "All" : "전체"} <ChipCount on>{reports.length}</ChipCount>
           </Chip>
           {tags.map(([name, n]) => (
             <Chip key={name} on={tag === name} onClick={() => pick(tag === name ? null : name)}>
-              {reportTag(name, lang)} {n}
+              {reportTag(name, lang)} <ChipCount on={tag === name}>{n}</ChipCount>
             </Chip>
           ))}
         </div>
@@ -88,7 +89,7 @@ export function ReportsBrowser({ reports }: { reports: ReportCard[] }) {
         </p>
       ) : (
         <>
-          {/* 최신 글 — 큰 카드. 표지 이미지가 있을 때만 이미지를 쓴다. */}
+          {/* 최신 글 — 대표 카드. 표지 이미지가 있을 때만 이미지를 쓴다. */}
           <Link
             href={`${en ? "/en" : ""}/reports/${lead.slug}`}
             className="group grid overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest transition hover:border-primary/40 sm:grid-cols-[minmax(0,1fr)_240px]"
@@ -106,7 +107,7 @@ export function ReportsBrowser({ reports }: { reports: ReportCard[] }) {
                 {reportTitle(lead, lang)}
               </h2>
               {reportExcerpt(lead, lang) && (
-                <p className="line-clamp-3 text-body-md leading-relaxed text-on-surface-variant">
+                <p className="line-clamp-2 text-body-md leading-relaxed text-on-surface-variant">
                   {reportExcerpt(lead, lang)}
                 </p>
               )}
@@ -140,49 +141,55 @@ export function ReportsBrowser({ reports }: { reports: ReportCard[] }) {
 
           {rest.length > 0 && (
             <ul className="divide-y divide-outline-variant/70 overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest">
-              {rest.map((r) => (
-                <li key={r.id}>
-                  <Link
-                    href={`${en ? "/en" : ""}/reports/${r.slug}`}
-                    className="group flex items-start gap-3 px-4 py-2.5 transition hover:bg-surface-container-low"
-                  >
-                    {r.cover_image_url && (
-                      <span className="relative hidden h-[48px] w-[78px] shrink-0 overflow-hidden rounded-[4px] bg-surface-container sm:block">
-                        <Image src={r.cover_image_url} alt="" fill sizes="78px" className="object-cover" />
-                      </span>
-                    )}
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        {reportTag(r.tag, lang) && (
-                          <span className="rounded-[3px] bg-surface-container px-1.5 py-0.5 text-[10px] font-semibold text-on-surface-variant">
-                            {reportTag(r.tag, lang)}
-                          </span>
-                        )}
-                        {r.published_at && (
-                          <time className="text-[11px] tabular-nums text-outline" dateTime={r.published_at}>
-                            {fmtKstDate(r.published_at)}
-                          </time>
-                        )}
-                      </span>
-                      <span className="mt-1 block text-[14px] font-semibold leading-snug text-on-surface group-hover:text-primary">
-                        {reportTitle(r, lang)}
-                      </span>
-                      {reportExcerpt(r, lang) && (
-                        <span className="mt-0.5 line-clamp-1 block text-[12px] leading-relaxed text-on-surface-variant">
-                          {reportExcerpt(r, lang)}
+              {rest.map((r) => {
+                const t = reportTag(r.tag, lang);
+                const excerpt = reportExcerpt(r, lang);
+                return (
+                  <li key={r.id}>
+                    <Link
+                      href={`${en ? "/en" : ""}/reports/${r.slug}`}
+                      className="group flex items-center gap-3 px-4 py-2.5 transition hover:bg-surface-container-low"
+                    >
+                      {r.cover_image_url && (
+                        <span className="relative hidden h-[46px] w-[74px] shrink-0 overflow-hidden rounded bg-surface-container sm:block">
+                          <Image src={r.cover_image_url} alt="" fill sizes="74px" className="object-cover" />
                         </span>
                       )}
-                    </span>
-                    <span className="hidden shrink-0 items-center gap-1 self-center text-[11px] text-outline sm:flex">
-                      {shouldShowViewCount(r.view_count) && (
-                        <>
-                          <Eye className="h-3 w-3" /> {r.view_count}
-                        </>
-                      )}
-                    </span>
-                  </Link>
-                </li>
-              ))}
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-start gap-2 sm:items-center">
+                          {t && (
+                            <span className="mt-px inline-flex shrink-0 items-center rounded bg-surface-container px-1.5 py-[3px] text-[10.5px] font-semibold leading-none text-ink-soft sm:mt-0">
+                              {t}
+                            </span>
+                          )}
+                          <span className="min-w-0 flex-1 text-[14.5px] font-semibold leading-snug text-ink line-clamp-2 group-hover:text-primary-strong sm:line-clamp-1">
+                            {reportTitle(r, lang)}
+                          </span>
+                        </span>
+                        {excerpt && (
+                          <span className="mt-1 block truncate text-[12px] leading-[18px] text-on-surface-variant">
+                            {excerpt}
+                          </span>
+                        )}
+                        <span className="mt-1 block text-[11px] tabular-nums text-outline sm:hidden">
+                          {r.published_at ? fmtKstDate(r.published_at) : ""}
+                          {shouldShowViewCount(r.view_count) ? ` · 조회 ${r.view_count}` : ""}
+                        </span>
+                      </span>
+                      <span className="hidden w-[62px] shrink-0 flex-col items-end gap-0.5 text-[11px] tabular-nums text-outline sm:flex">
+                        {r.published_at && (
+                          <time dateTime={r.published_at}>{fmtKstDate(r.published_at)}</time>
+                        )}
+                        {shouldShowViewCount(r.view_count) && (
+                          <span className="inline-flex items-center gap-1">
+                            <Eye className="h-3 w-3" /> {r.view_count}
+                          </span>
+                        )}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </>
@@ -196,14 +203,19 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={on}
       className={cn(
-        "shrink-0 rounded-md border px-2.5 py-1 text-[12px] font-semibold transition",
+        "shrink-0 rounded border px-2 py-1 text-[12px] transition",
         on
-          ? "border-primary bg-primary text-white"
-          : "border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-primary/40 hover:text-on-surface",
+          ? "border-primary bg-primary font-semibold text-white"
+          : "border-outline-variant bg-surface-container-lowest font-medium text-on-surface-variant hover:border-ink/30 hover:text-on-surface",
       )}
     >
       {children}
     </button>
   );
+}
+
+function ChipCount({ on, children }: { on: boolean; children: React.ReactNode }) {
+  return <span className={cn("ml-0.5 tabular-nums", on ? "text-white/80" : "text-ink-soft/60")}>{children}</span>;
 }
