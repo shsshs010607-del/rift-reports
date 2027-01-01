@@ -682,6 +682,78 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["community_deck_reports"]["Insert"]>;
         Relationships: [];
       };
+      event_alert_subscriptions: {
+        Row: {
+          id: string;
+          user_id: string;
+          kind: "event" | "filter";
+          event_id: string | null;
+          event_date: string | null;
+          event_snap: Json | null;
+          reminder_key: string | null;
+          removed_notified: boolean;
+          filter: Json | null;
+          baseline_ids: string[];
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          kind: "event" | "filter";
+          event_id?: string | null;
+          event_date?: string | null;
+          event_snap?: Json | null;
+          reminder_key?: string | null;
+          removed_notified?: boolean;
+          filter?: Json | null;
+          baseline_ids?: string[];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["event_alert_subscriptions"]["Insert"]>;
+        Relationships: [];
+      };
+      event_alert_deliveries: {
+        Row: {
+          id: string;
+          subscription_id: string;
+          user_id: string;
+          event_id: string;
+          alert_type: "new_event" | "event_changed" | "event_reminder" | "event_removed";
+          dedupe_key: string;
+          notification_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          subscription_id: string;
+          user_id: string;
+          event_id: string;
+          alert_type: "new_event" | "event_changed" | "event_reminder" | "event_removed";
+          dedupe_key?: string;
+          notification_id?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["event_alert_deliveries"]["Insert"]>;
+        Relationships: [];
+      };
+      event_alert_audit: {
+        Row: {
+          id: number;
+          user_id: string;
+          action: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          user_id: string;
+          action: string;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["event_alert_audit"]["Insert"]>;
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -730,6 +802,26 @@ export interface Database {
         };
         Returns: Json;
       };
+      event_alert_hit_rate: {
+        Args: { p_user_id: string; p_action: string };
+        Returns: boolean;
+      };
+      event_alert_watch_event: {
+        Args: { p_user_id: string; p_event: Json };
+        Returns: Json;
+      };
+      event_alert_unwatch_event: {
+        Args: { p_user_id: string; p_event_id: string };
+        Returns: Json;
+      };
+      event_alert_subscribe_filter: {
+        Args: { p_user_id: string; p_filter: Json; p_baseline: string[] };
+        Returns: Json;
+      };
+      event_alert_unsubscribe: {
+        Args: { p_user_id: string; p_id: string };
+        Returns: Json;
+      };
     };
     Enums: {
       tier: Tier;
@@ -764,3 +856,4 @@ export type EventSyncCache = Database["public"]["Tables"]["event_sync_cache"]["R
 export type MarketListing = Database["public"]["Tables"]["market_listings"]["Row"];
 export type MarketReport = Database["public"]["Tables"]["market_reports"]["Row"];
 export type CommunityDeckRow = Database["public"]["Tables"]["community_decks"]["Row"];
+export type EventAlertSubscriptionRow = Database["public"]["Tables"]["event_alert_subscriptions"]["Row"];
