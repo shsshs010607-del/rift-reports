@@ -40,7 +40,7 @@ export const PAGE_GUIDES: Record<
         {
           heading: "저장과 공유",
           paragraphs: [
-            "덱은 덱 코드와 주소로 공유됩니다. 공유 버튼을 누르면 짧은 링크가 만들어지고, 받은 사람은 링크를 열어 같은 덱을 그대로 불러옵니다. 로그인하지 않아도 링크는 동작합니다.",
+            "덱은 공유 버튼으로 링크를 만들어 공유합니다. 받은 사람은 링크를 열어 같은 덱을 그대로 불러오고, 로그인하지 않아도 링크는 동작합니다.",
             "로그인하면 내 덱으로 저장해 두고 나중에 이어서 고칠 수 있습니다. 덱 이미지 저장 버튼을 누르면 덱 리스트가 PNG로 내려가서 커뮤니티나 카페에 올리기 편합니다. 다른 곳에서 짠 덱은 텍스트를 붙여넣어 가져올 수 있습니다.",
           ],
         },
@@ -49,7 +49,7 @@ export const PAGE_GUIDES: Record<
           bullets: [
             "카드가 목록에 안 보여요: 전설을 아직 고르지 않았거나, 고른 전설의 영역 밖 카드일 수 있습니다. 탭을 전체로 바꾸면 모든 카드가 나옵니다.",
             "2탄 카드가 안 보여요: 세트 필터가 걸려 있는지 확인하세요. 카드 DB는 오리진, 증명의 전장, 스피릿포지드 세 세트를 다룹니다.",
-            "덱이 저장되지 않아요: 로그인 상태를 확인하세요. 로그인하지 않아도 공유 링크와 덱 코드는 만들 수 있습니다.",
+            "덱이 저장되지 않아요: 로그인 상태를 확인하세요. 로그인하지 않아도 공유 링크는 만들 수 있습니다.",
             "인쇄하고 싶어요: 카드 정보의 프록시 출력에서 덱 코드나 공유 링크를 붙여넣으면 덱의 모든 카드를 불러옵니다.",
           ],
         },
@@ -84,7 +84,7 @@ export const PAGE_GUIDES: Record<
         {
           heading: "Saving and sharing",
           paragraphs: [
-            "Decks travel as a deck code or a link. The share button makes a short link that opens the same deck for anyone, signed in or not.",
+            "The share button makes a link that opens the same deck for anyone, signed in or not.",
             "Signed-in users can save a deck and edit it later. The save image button downloads the deck list as a PNG for community posts. Decks built elsewhere can be pasted in through the import dialog.",
           ],
         },
@@ -93,7 +93,7 @@ export const PAGE_GUIDES: Record<
           bullets: [
             "A card is missing from the pool: you may not have picked a legend yet, or the card falls outside its domains. Switch the tab to All to see every card.",
             "I can't find set two cards: check the set filter. The card database covers Origins, Proving Grounds and Spiritforged.",
-            "My deck won't save: check that you are signed in. Share links and deck codes work without an account.",
+            "My deck won't save: check that you are signed in. Share links work without an account.",
             "I want to print proxies: the proxy printer on the card pages accepts a deck code or share link and pulls in every card.",
           ],
         },
@@ -519,7 +519,7 @@ export const PAGE_GUIDES: Record<
           heading: "사용법",
           paragraphs: [
             "위 검색창에서 카드명·효과·번호로 카드를 찾고, 영역·유형·코스트·확장팩으로 좁힐 수 있습니다. 카드를 누르면 한 장씩 담기고, 오른쪽 담은 카드 목록에서 수량을 늘리거나 줄입니다.",
-            "덱 불러오기를 열어 덱 시뮬레이터의 덱 코드(rr1.…)나 공유 링크를 붙여 넣으면 덱의 전설·챔피언·주 덱·전장·룬이 한 번에 담깁니다. 필요 없는 카드는 목록에서 빼면 됩니다.",
+            "덱 불러오기를 열어 덱 시뮬레이터의 공유 링크를 붙여 넣으면 덱의 전설·챔피언·주 덱·전장·룬이 한 번에 담깁니다. 필요 없는 카드는 목록에서 빼면 됩니다.",
             "담은 카드가 준비되면 인쇄 시트 저장(PNG)을 누릅니다. 한 장을 넘으면 페이지 수만큼 PNG가 차례로 저장됩니다.",
           ],
         },
@@ -562,7 +562,7 @@ export const PAGE_GUIDES: Record<
           heading: "Using the builder",
           paragraphs: [
             "Search by card name, rules text or collector number, or narrow the list by domain, type, cost and set. Tap a card to add one copy, then change the count in the list on the right.",
-            "Open Load deck and paste a deck code (rr1.…) or a share link from the deck builder to add the whole deck at once: legend, champion, main deck, battlefields and runes. Remove anything you do not need.",
+            "Open Load deck and paste a share link from the deck builder to add the whole deck at once: legend, champion, main deck, battlefields and runes. Remove anything you do not need.",
             "Press Save print sheet (PNG) when the list is ready. If the list runs past one page, one PNG is saved for each page.",
           ],
         },

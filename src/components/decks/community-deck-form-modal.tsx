@@ -17,7 +17,7 @@ const labelCls = "mb-1 block text-label-md font-bold text-ink-soft";
 /**
  * 덱 올리기 모달.
  * ① 시뮬레이터에서 넘어온 덱 코드(initialCode)가 자동으로 채워지거나,
- * ② 덱 코드(rr1.…·공유 링크·구형 base64) 또는 텍스트 덱리스트를 붙여넣는다.
+ * ② 공유 링크(시뮬레이터) 또는 텍스트 덱리스트를 붙여넣는다. (기존 rr1·base64 코드도 서버가 계속 읽는다)
  * 전설·영역·장수·규칙·금지 카드 여부는 서버가 카드 DB로 다시 계산한다 — 여기서는 보내기만 한다.
  */
 export function CommunityDeckFormModal({
@@ -61,7 +61,7 @@ export function CommunityDeckFormModal({
     }
     const input = deckInput.trim();
     if (!input) {
-      setError("덱 코드나 덱리스트를 붙여넣어 주세요.");
+      setError("공유 링크나 덱리스트를 붙여넣어 주세요.");
       return;
     }
     setSubmitting(true);
@@ -154,7 +154,7 @@ export function CommunityDeckFormModal({
 
           <div>
             <label htmlFor="community-deck-code" className={labelCls}>
-              덱 코드 또는 덱리스트 <span className="text-coral">*</span>
+              공유 링크 또는 덱리스트 <span className="text-coral">*</span>
             </label>
             <textarea
               id="community-deck-code"
@@ -162,7 +162,7 @@ export function CommunityDeckFormModal({
               value={deckInput}
               onChange={(e) => setDeckInput(e.target.value)}
               spellCheck={false}
-              placeholder={"rr1.A299... 또는 시뮬레이터 공유 링크\n또는\n전설: ...\n챔피언: ...\n주 덱:\n3 ..."}
+              placeholder={"시뮬레이터 공유 링크\n또는\n전설: ...\n챔피언: ...\n주 덱:\n3 ..."}
               className={cn(inputCls, "resize-y font-mono text-label-md")}
             />
             <p className="mt-1 text-label-sm leading-relaxed text-ink-soft">

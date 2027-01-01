@@ -6,11 +6,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
-  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Copy,
   Flag,
   Heart,
   Layers,
@@ -23,6 +21,8 @@ import {
 
 import { CARD_DOMAINS } from "@/lib/constants";
 import { parseDeckCodeRefs } from "@/lib/deck/deck-code";
+import { decklistName, formatDecklistImport } from "@/lib/deck/deck-text";
+import { DecklistCopyButtons } from "@/components/deck/decklist-copy-buttons";
 import { fmtKstDate } from "@/lib/datetime";
 import {
   COMMUNITY_DECK_HIDE_THRESHOLD,
@@ -51,7 +51,7 @@ const shortLegend = (name: string | null) => (name ?? "").split(/[,–-]/)[0].tr
 const PAGE_SIZE = 12;
 
 /**
- * 유저 덱 탭 — 공개 목록·필터(전설·영역·검색·정렬), 덱 펼쳐 보기, 덱 코드 복사,
+ * 유저 덱 탭 — 공개 목록·필터(전설·영역·검색·정렬), 덱 펼쳐 보기, 덱리스트(한글/영문) 복사,
  * 시뮬레이터에서 열기, 추천(좋아요) 토글, 작성자 삭제, 타인 신고(3명 자동 숨김).
  * 목록은 /api/community-decks 에서 받고, 필터는 주소(?tab=community&…)에 반영해 공유할 수 있게 둔다.
  */
@@ -96,7 +96,6 @@ export function CommunityDeckBrowser({
   const [error, setError] = useState<string | null>(null);
 
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const [reportTarget, setReportTarget] = useState<CommunityDeckItem | null>(null);
   const [reportReason, setReportReason] = useState<string>(COMMUNITY_REPORT_REASONS[0]);
@@ -182,16 +181,6 @@ export function CommunityDeckBrowser({
     setQInput("");
     setSort("latest");
     setPage(1);
-  }
-
-  async function copyCode(item: CommunityDeckItem) {
-    try {
-      await navigator.clipboard.writeText(item.deck_code);
-      setCopiedId(item.id);
-      setTimeout(() => setCopiedId((cur) => (cur === item.id ? null : cur)), 1600);
-    } catch {
-      notify(T("덱 코드를 복사하지 못했습니다.", "Could not copy the deck code."));
-    }
   }
 
   async function toggleLike(item: CommunityDeckItem) {
@@ -477,8 +466,6 @@ export function CommunityDeckBrowser({
               en={en}
               base={base}
               busy={busyId === d.id}
-              copied={copiedId === d.id}
-              onCopy={() => copyCode(d)}
               onLike={() => toggleLike(d)}
               onDelete={() => deleteDeck(d)}
               onReport={() => openReport(d)}
@@ -648,8 +635,6 @@ function CommunityDeckCard({
   en,
   base,
   busy,
-  copied,
-  onCopy,
   onLike,
   onDelete,
   onReport,
@@ -661,8 +646,6 @@ function CommunityDeckCard({
   en: boolean;
   base: string;
   busy: boolean;
-  copied: boolean;
-  onCopy: () => void;
   onLike: () => void;
   onDelete: () => void;
   onReport: () => void;
@@ -684,6 +667,30 @@ function CommunityDeckCard({
   const sideEntries = parsed?.side ?? [];
   const mainCount = parsed ? mainEntries.reduce((n, e) => n + e.qty, 0) : deck.main_count;
   const sideCount = parsed ? sideEntries.reduce((n, e) => n + e.qty, 0) : deck.side_count;
+
+  // 덱 코드 → 리프트아틀라스와 이 사이트 임포터가 같이 읽는 텍스트 덱리스트(한글/영문).
+  const decklists = useMemo(() => {
+    if (!parsed) return null;
+    const build = (which: "en" | "ko") => {
+      const nameAt = (ref: string) => {
+        const c = cards[ref];
+        const display = c ? ((which === "en" ? c.en : c.ko) ?? c.n) : ref;
+        return decklistName(display, which);
+      };
+      const rows = (list: { ref: string; qty: number }[]) =>
+        list.map((e) => ({ name: nameAt(e.ref), qty: e.qty }));
+      const zoneOf = (ref: string) => cards[ref]?.t;
+      return formatDecklistImport({
+        legend: parsed.legendRef ? nameAt(parsed.legendRef) : null,
+        champion: parsed.championRef ? nameAt(parsed.championRef) : null,
+        main: rows(mainEntries.filter((e) => zoneOf(e.ref) !== "rune" && zoneOf(e.ref) !== "battlefield")),
+        battlefields: rows(mainEntries.filter((e) => zoneOf(e.ref) === "battlefield")),
+        runes: rows(mainEntries.filter((e) => zoneOf(e.ref) === "rune")),
+        side: rows(sideEntries),
+      });
+    };
+    return { ko: build("ko"), en: build("en") };
+  }, [parsed, cards, mainEntries, sideEntries]);
 
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-line/70 bg-card">
@@ -832,21 +839,9 @@ function CommunityDeckCard({
           >
             {T("시뮬레이터에서 열기", "Open in builder")} <ArrowRight className="h-3.5 w-3.5" />
           </Link>
-          <button
-            type="button"
-            onClick={onCopy}
-            title={T("덱 코드 복사", "Copy deck code")}
-            className={cn(
-              "inline-flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg border px-2.5 text-label-sm font-bold transition",
-              copied
-                ? "border-emerald/50 bg-emerald/10 text-emerald"
-                : "border-line bg-card text-ink-soft hover:border-primary/40 hover:text-ink",
-            )}
-          >
-            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-            {copied ? T("복사됨", "Copied") : T("덱 코드 복사", "Copy code")}
-          </button>
         </div>
+
+        {decklists && <DecklistCopyButtons ko={decklists.ko} en={decklists.en} />}
 
         <div className="flex items-center gap-1.5">
           <button
