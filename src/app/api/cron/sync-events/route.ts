@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { EVENTS_CACHE_ID } from "@/lib/events";
 import { buildEventsPayload } from "@/lib/events-sync";
+import { generateEventAlerts } from "@/lib/events-alerts-server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -54,9 +55,21 @@ export async function GET(req: NextRequest) {
     );
     if (error) throw new Error(`event_sync_cache 저장 실패: ${error.message}`);
 
+    // 로그인 사용자 관심 대회·관심 조건 알림을 기존 알림함(notifications)에 쌓는다.
+    // 알림 처리 실패가 일정 동기화 자체를 깨면 안 되므로 따로 감싼다.
+    let alerts: Awaited<ReturnType<typeof generateEventAlerts>>;
+    try {
+      alerts = await generateEventAlerts(payload);
+    } catch (alertErr) {
+      console.error("[cron/sync-events] event alerts 실패:", alertErr);
+      alerts = { error: alertErr instanceof Error ? alertErr.message : String(alertErr) };
+    }
+
     const ms = Date.now() - startedAt;
     console.log(
-      `[cron/sync-events] 저장 완료 ${payload.events.length}건 · 스토어 예선 ${storeQualifierCount} · 부전승 ${byeCount} · ${ms}ms`,
+      `[cron/sync-events] 저장 완료 ${payload.events.length}건 · 스토어 예선 ${storeQualifierCount} · 부전승 ${byeCount} · 알림 ${
+        alerts.skipped ? "생략" : `${alerts.notified ?? 0}건`
+      } · ${ms}ms`,
     );
     return NextResponse.json({
       ok: true,
@@ -65,6 +78,7 @@ export async function GET(req: NextRequest) {
       storeQualifierCount,
       byeCount,
       updatedAt: payload.updatedAt,
+      alerts,
       ms,
     });
   } catch (e) {

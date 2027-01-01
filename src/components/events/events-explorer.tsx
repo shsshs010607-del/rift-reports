@@ -1,27 +1,74 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ArrowUpRight, Info, Star } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowUpRight, Bell, BellRing, Info, RotateCcw, Search, Star, X } from "lucide-react";
 
 import {
   addDays,
   eventKind,
   fmtDayLabel,
+  fmtShortDay,
   type EventKind,
   type EventsData,
   type RiftEvent,
 } from "@/lib/events";
+import {
+  buildSearchDoc,
+  docMatches,
+  filterKey,
+  filterLabel,
+  inTab,
+  parseQuery,
+  type EventFilter,
+  type EventsTab,
+} from "@/lib/events-search";
+import type {
+  EventAlertSubscriptionView,
+  EventAlertsListResponse,
+  EventAlertsMutationResponse,
+} from "@/lib/events-alerts";
 import { cn } from "@/lib/utils";
 
-type Tab = "store" | "nexus" | "all";
-type Region = "all" | "서울" | "경기·인천" | "지방";
-
-const REGIONS: { key: Region; ko: string; en: string }[] = [
-  { key: "all", ko: "전국", en: "All" },
-  { key: "서울", ko: "서울", en: "Seoul" },
-  { key: "경기·인천", ko: "경기·인천", en: "Gyeonggi·Incheon" },
-  { key: "지방", ko: "지방", en: "Outside Seoul" },
+const SIDO_ORDER = [
+  "서울",
+  "경기",
+  "인천",
+  "부산",
+  "대구",
+  "대전",
+  "광주",
+  "울산",
+  "세종",
+  "강원",
+  "충북",
+  "충남",
+  "전북",
+  "전남",
+  "경북",
+  "경남",
+  "제주",
 ];
+
+const EN_SIDO: Record<string, string> = {
+  서울: "Seoul",
+  경기: "Gyeonggi",
+  인천: "Incheon",
+  부산: "Busan",
+  대구: "Daegu",
+  대전: "Daejeon",
+  광주: "Gwangju",
+  울산: "Ulsan",
+  세종: "Sejong",
+  강원: "Gangwon",
+  충북: "Chungbuk",
+  충남: "Chungnam",
+  전북: "Jeonbuk",
+  전남: "Jeonnam",
+  경북: "Gyeongbuk",
+  경남: "Gyeongnam",
+  제주: "Jeju",
+};
 
 const KIND_LABEL: Record<EventKind, { ko: string; en: string }> = {
   store_qualifier: { ko: "스토어 예선", en: "Store Qualifier" },
@@ -42,6 +89,8 @@ const BADGE_STYLE: Record<BadgeTone, string> = {
   closed: "bg-surface-container-high text-on-surface-variant",
   onsite: "bg-surface-container-high text-on-surface-variant",
 };
+
+type AlertsState = "loading" | "ready" | "signed_out" | "unavailable";
 
 function Badge({ tone, children }: { tone: BadgeTone; children: React.ReactNode }) {
   return (
@@ -71,11 +120,19 @@ function EventRow({
   lang,
   today,
   showKind,
+  alertsState,
+  watched,
+  alertBusy,
+  onToggleWatch,
 }: {
   e: RiftEvent;
   lang: "ko" | "en";
   today: string;
   showKind: boolean;
+  alertsState: AlertsState;
+  watched: boolean;
+  alertBusy: boolean;
+  onToggleWatch: (e: RiftEvent) => void;
 }) {
   const T = (ko: string, en: string) => (lang === "en" ? en : ko);
   const pct = e.capacity > 0 ? Math.min(100, Math.round((e.registered / e.capacity) * 100)) : 0;
@@ -86,7 +143,7 @@ function EventRow({
   const kindTone: BadgeTone = e.kind === "store_qualifier" ? "qualifier" : "nexus";
 
   return (
-    <div className="grid grid-cols-[50px_minmax(0,1fr)] items-start gap-x-3 gap-y-2 px-4 py-3 sm:grid-cols-[54px_minmax(0,1fr)_104px_64px_88px] sm:items-center">
+    <div className="grid grid-cols-[50px_minmax(0,1fr)] items-start gap-x-3 gap-y-2 px-4 py-3 sm:grid-cols-[54px_minmax(0,1fr)_104px_64px_122px] sm:items-center">
       <div className="font-display text-[15px] font-extrabold leading-6 tabular-nums text-ink">
         {e.time || T("미정", "TBD")}
       </div>
@@ -142,7 +199,35 @@ function EventRow({
 
         <div className="text-body-sm font-semibold text-ink-soft">{e.fee}</div>
 
-        <div className="ml-auto sm:ml-0 sm:text-right">
+        <div className="ml-auto flex items-center gap-1.5 sm:ml-0 sm:justify-end">
+          {alertsState !== "unavailable" && (
+            <button
+              type="button"
+              onClick={() => onToggleWatch(e)}
+              disabled={alertsState === "loading" || alertBusy}
+              aria-pressed={watched}
+              aria-label={
+                watched
+                  ? T(`${e.store} 알림 해제`, `Remove alert for ${e.store}`)
+                  : T(`${e.store} 알림 받기`, `Alert me for ${e.store}`)
+              }
+              title={
+                watched
+                  ? T("알림 받는 중 — 누르면 해제", "Alert on — click to remove")
+                  : alertsState === "signed_out"
+                    ? T("로그인 후 알림 받기", "Sign in to get alerts")
+                    : T("이 대회 알림 받기", "Alert me for this event")
+              }
+              className={cn(
+                "inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-md border transition disabled:opacity-50",
+                watched
+                  ? "border-primary/60 bg-primary/10 text-primary-strong"
+                  : "border-line bg-card text-ink-soft hover:border-primary/40 hover:text-primary-strong",
+              )}
+            >
+              {watched ? <BellRing className="h-3.5 w-3.5" /> : <Bell className="h-3.5 w-3.5" />}
+            </button>
+          )}
           <a
             href={actionUrl}
             target="_blank"
@@ -169,20 +254,31 @@ function DayList({
   today,
   showKind,
   emptyText,
+  emptyAction,
+  alertsState,
+  watchedIds,
+  alertBusy,
+  onToggleWatch,
 }: {
   events: RiftEvent[];
   lang: "ko" | "en";
   today: string;
   showKind: boolean;
   emptyText: string;
+  emptyAction?: React.ReactNode;
+  alertsState: AlertsState;
+  watchedIds: Set<string>;
+  alertBusy: string | null;
+  onToggleWatch: (e: RiftEvent) => void;
 }) {
   const groups = useMemo(() => groupByDate(events), [events]);
   const T = (ko: string, en: string) => (lang === "en" ? en : ko);
 
   if (groups.length === 0) {
     return (
-      <div className="rounded-xl border border-line bg-card px-4 py-10 text-center text-body-md text-ink-soft">
-        {emptyText}
+      <div className="flex flex-col items-center gap-2 rounded-xl border border-line bg-card px-4 py-10 text-center text-body-md text-ink-soft">
+        <span>{emptyText}</span>
+        {emptyAction}
       </div>
     );
   }
@@ -212,7 +308,17 @@ function DayList({
             </div>
             <div className="divide-y divide-line/70">
               {items.map((e) => (
-                <EventRow key={e.id} e={e} lang={lang} today={today} showKind={showKind} />
+                <EventRow
+                  key={e.id}
+                  e={e}
+                  lang={lang}
+                  today={today}
+                  showKind={showKind}
+                  alertsState={alertsState}
+                  watched={watchedIds.has(e.id)}
+                  alertBusy={alertBusy === `event:${e.id}`}
+                  onToggleWatch={onToggleWatch}
+                />
               ))}
             </div>
           </section>
@@ -253,9 +359,49 @@ export function EventsExplorer({
   today: string;
   lang: "ko" | "en";
 }) {
-  const [tab, setTab] = useState<Tab>("store");
-  const [region, setRegion] = useState<Region>("all");
+  const [tab, setTab] = useState<EventsTab>("store");
+  const [sido, setSido] = useState("");
+  const [area, setArea] = useState("");
+  const [q, setQ] = useState("");
   const T = (ko: string, en: string) => (lang === "en" ? en : ko);
+  const router = useRouter();
+
+  // ── 로그인 알림 상태 ────────────────────────────────────────────────────────
+  const [alertsState, setAlertsState] = useState<AlertsState>("loading");
+  const [subs, setSubs] = useState<EventAlertSubscriptionView[]>([]);
+  const [alertBusy, setAlertBusy] = useState<string | null>(null);
+  const [alertMsg, setAlertMsg] = useState<string | null>(null);
+
+  const loadAlerts = useCallback(async () => {
+    try {
+      const res = await fetch("/api/events/alerts", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const body = (await res.json()) as EventAlertsListResponse;
+      if (!body.signedIn) {
+        setAlertsState("signed_out");
+        setSubs([]);
+        return;
+      }
+      if (!body.ready) {
+        setAlertsState("unavailable");
+        setSubs([]);
+        setAlertMsg(body.message ?? null);
+        return;
+      }
+      setAlertsState("ready");
+      setSubs(body.subscriptions ?? []);
+    } catch {
+      setAlertsState("unavailable");
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadAlerts();
+  }, [loadAlerts]);
+
+  const goLogin = useCallback(() => {
+    router.push(`/login?next=${encodeURIComponent("/events")}`);
+  }, [router]);
 
   // 공식 유형이 잘못 적혔어도 제목에 '스토어 예선'이 있으면 스토어 예선으로 본다.
   const upcoming = useMemo(
@@ -270,34 +416,255 @@ export function EventsExplorer({
   );
   const sq = useMemo(() => upcoming.filter((e) => e.kind === "store_qualifier"), [upcoming]);
   const byeEvents = useMemo(() => sq.filter((e) => e.bye), [sq]);
-  const normalSq = useMemo(() => sq.filter((e) => !e.bye), [sq]);
   const nexus = useMemo(() => upcoming.filter((e) => e.kind === "nexus_night"), [upcoming]);
 
   const weekEnd = addDays(today, 6);
   const todayCount = upcoming.filter((e) => e.date === today).length;
   const weekCount = upcoming.filter((e) => e.date <= weekEnd).length;
 
-  const inRegion = (e: RiftEvent) => region === "all" || e.region === region;
+  // ── 검색·지역 필터 ──────────────────────────────────────────────────────────
+  const docs = useMemo(() => new Map(upcoming.map((e) => [e.id, buildSearchDoc(e)])), [upcoming]);
+  const tokens = useMemo(() => parseQuery(q), [q]);
 
-  const tabEvents = tab === "store" ? sq : tab === "nexus" ? nexus : upcoming;
+  // 현재 탭 + 검색어까지 적용한 목록. 시/도 칩 건수도 이 목록 기준이라
+  // 검색어를 치면 각 지역에 몇 건이 맞는지 바로 보인다.
+  const searchBase = useMemo(
+    () => upcoming.filter((e) => inTab(e, tab) && docMatches(docs.get(e.id)!, tokens)),
+    [upcoming, docs, tab, tokens],
+  );
 
-  const regionCount = (r: Region) =>
-    r === "all" ? tabEvents.length : tabEvents.filter((e) => e.region === r).length;
+  const sidoCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const e of searchBase) m.set(e.sido, (m.get(e.sido) ?? 0) + 1);
+    return m;
+  }, [searchBase]);
 
-  const byeFiltered = byeEvents.filter(inRegion);
-  const normalFiltered = normalSq.filter(inRegion);
-  const nexusFiltered = nexus.filter(inRegion);
-  const allFiltered = upcoming.filter(inRegion);
+  const sidoOptions = useMemo(() => {
+    const keys = [...sidoCounts.keys()];
+    if (sido && !keys.includes(sido)) keys.unshift(sido);
+    return keys.sort((a, b) => {
+      const ia = SIDO_ORDER.indexOf(a);
+      const ib = SIDO_ORDER.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b, "ko");
+    });
+  }, [sidoCounts, sido]);
+
+  const areaCounts = useMemo(() => {
+    if (!sido) return [] as { area: string; label: string; count: number }[];
+    const m = new Map<string, number>();
+    for (const e of searchBase) if (e.sido === sido) m.set(e.area, (m.get(e.area) ?? 0) + 1);
+    // 검색어·탭 변경으로 현재 선택한 세부 지역이 0건이 돼도 select 값과 옵션이 어긋나지 않게 남긴다.
+    if (area && !m.has(area)) m.set(area, 0);
+    return [...m.entries()]
+      .map(([a, count]) => ({
+        area: a,
+        label: a === sido ? (lang === "en" ? "Other" : "기타") : a.replace(sido, "").trim() || a,
+        count,
+      }))
+      .sort((x, y) => y.count - x.count || x.label.localeCompare(y.label, "ko"));
+  }, [searchBase, sido, area, lang]);
+
+  const visible = useMemo(
+    () => searchBase.filter((e) => (!sido || e.sido === sido) && (!area || e.area === area)),
+    [searchBase, sido, area],
+  );
+
+  const byeFiltered = visible.filter((e) => e.bye);
+  const normalFiltered = visible.filter((e) => !e.bye);
+  const nexusFiltered = visible;
+  const allFiltered = visible;
+
+  const filterActive = Boolean(q.trim() || sido || area);
+  const resetFilters = useCallback(() => {
+    setQ("");
+    setSido("");
+    setArea("");
+  }, []);
+
+  const currentFilter: EventFilter = useMemo(
+    () => ({ tab, sido, area, q: q.trim() }),
+    [tab, sido, area, q],
+  );
+
+  // ── 알림 핸들러 ─────────────────────────────────────────────────────────────
+  const watchedIds = useMemo(
+    () => new Set(subs.filter((s) => s.kind === "event" && s.event_id).map((s) => s.event_id as string)),
+    [subs],
+  );
+  const currentFilterSub = useMemo(() => {
+    const key = filterKey(currentFilter);
+    return subs.find((s) => s.kind === "filter" && s.filter && filterKey(s.filter) === key);
+  }, [subs, currentFilter]);
+
+  const postAlert = useCallback(
+    async (
+      payload: Record<string, unknown>,
+    ): Promise<{ res: Response; body: EventAlertsMutationResponse } | null> => {
+      try {
+        const res = await fetch("/api/events/alerts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        let body: EventAlertsMutationResponse;
+        try {
+          body = (await res.json()) as EventAlertsMutationResponse;
+        } catch {
+          body = { ok: false };
+        }
+        return { res, body };
+      } catch {
+        return null;
+      }
+    },
+    [],
+  );
+
+  const toggleWatch = useCallback(
+    async (e: RiftEvent) => {
+      if (alertsState === "loading") return;
+      if (alertsState === "signed_out") {
+        goLogin();
+        return;
+      }
+      if (alertsState !== "ready") return;
+
+      const watched = watchedIds.has(e.id);
+      const busyKey = `event:${e.id}`;
+      setAlertBusy(busyKey);
+      setAlertMsg(null);
+      const out = await postAlert(watched ? { type: "unwatch", eventId: e.id } : { type: "watch", eventId: e.id });
+      if (!out || out.res.status === 401) {
+        if (out?.res.status === 401) {
+          setAlertsState("signed_out");
+          setSubs([]);
+          goLogin();
+        } else {
+          setAlertMsg(T("알림을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.", "Could not update the alert. Try again."));
+        }
+        setAlertBusy(null);
+        return;
+      }
+      if (!out.res.ok || !out.body.ok) {
+        if (out.body.ready === false) setAlertsState("unavailable");
+        setAlertMsg(out.body.error ?? T("알림을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.", "Could not update the alert. Try again."));
+        setAlertBusy(null);
+        return;
+      }
+      if (watched) {
+        setSubs((list) => list.filter((s) => !(s.kind === "event" && s.event_id === e.id)));
+      } else if (out.body.subscription) {
+        const added = out.body.subscription;
+        setSubs((list) => [added, ...list.filter((s) => s.id !== added.id)]);
+      } else {
+        void loadAlerts();
+      }
+      setAlertBusy(null);
+    },
+    [alertsState, watchedIds, postAlert, goLogin, loadAlerts],
+  );
+
+  const removeSub = useCallback(
+    async (id: string) => {
+      setAlertBusy(`sub:${id}`);
+      setAlertMsg(null);
+      const out = await postAlert({ type: "unsubscribe", id });
+      if (!out || out.res.status === 401) {
+        if (out?.res.status === 401) {
+          setAlertsState("signed_out");
+          setSubs([]);
+        } else {
+          setAlertMsg(T("알림을 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.", "Could not remove the alert. Try again."));
+        }
+        setAlertBusy(null);
+        return;
+      }
+      if (!out.res.ok || !out.body.ok) {
+        if (out.body.ready === false) setAlertsState("unavailable");
+        setAlertMsg(out.body.error ?? T("알림을 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.", "Could not remove the alert. Try again."));
+        setAlertBusy(null);
+        return;
+      }
+      setSubs((list) => list.filter((s) => s.id !== id));
+      setAlertBusy(null);
+    },
+    [postAlert],
+  );
+
+  const subscribeFilter = useCallback(async () => {
+    if (alertsState === "loading") return;
+    if (alertsState === "signed_out") {
+      goLogin();
+      return;
+    }
+    if (alertsState !== "ready") return;
+    if (currentFilterSub) {
+      await removeSub(currentFilterSub.id);
+      return;
+    }
+    setAlertBusy("filter");
+    setAlertMsg(null);
+    const out = await postAlert({ type: "filter", filter: currentFilter });
+    if (!out || out.res.status === 401) {
+      if (out?.res.status === 401) {
+        setAlertsState("signed_out");
+        setSubs([]);
+        goLogin();
+      } else {
+        setAlertMsg(T("알림을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.", "Could not save the alert. Try again."));
+      }
+      setAlertBusy(null);
+      return;
+    }
+    if (!out.res.ok || !out.body.ok) {
+      if (out.body.ready === false) setAlertsState("unavailable");
+      setAlertMsg(out.body.error ?? T("알림을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.", "Could not save the alert. Try again."));
+      setAlertBusy(null);
+      return;
+    }
+    if (out.body.subscription) {
+      const added = out.body.subscription;
+      setSubs((list) => [added, ...list.filter((s) => s.id !== added.id)]);
+    } else {
+      void loadAlerts();
+    }
+    setAlertBusy(null);
+  }, [alertsState, currentFilterSub, removeSub, postAlert, currentFilter, goLogin, loadAlerts]);
 
   // 아직 스토어 예선 일정이 올라오지 않은 부전승 시범 매장
   const scheduledByeStores = new Set(byeEvents.map((e) => e.bye));
   const pendingByeStores = data.byeNotice.stores.filter((s) => !scheduledByeStores.has(s.id));
 
-  const tabs: { key: Tab; label: string; count: number }[] = [
+  const tabs: { key: EventsTab; label: string; count: number }[] = [
     { key: "store", label: `🏆 ${T("스토어 예선", "Store Qualifiers")}`, count: sq.length },
     { key: "nexus", label: T("넥서스 나이트", "Nexus Night"), count: nexus.length },
     { key: "all", label: T("전체", "All"), count: upcoming.length },
   ];
+
+  const chipCls = (on: boolean) =>
+    cn(
+      "rounded-[3px] px-2 py-1 text-[12px] transition",
+      on ? "bg-surface-container-high font-bold text-ink" : "font-semibold text-ink-soft hover:text-ink",
+    );
+  const countCls = (on: boolean) => cn("ml-1 tabular-nums", on ? "text-ink-soft" : "text-ink-soft/60");
+
+  const resetButton = filterActive ? (
+    <button
+      type="button"
+      onClick={resetFilters}
+      className="inline-flex items-center gap-1 rounded-md border border-line bg-card px-3 py-1.5 text-[12px] font-bold text-ink-soft transition hover:border-primary/40 hover:text-primary-strong"
+    >
+      <RotateCcw className="h-3.5 w-3.5" />
+      {T("필터 초기화", "Reset filters")}
+    </button>
+  ) : undefined;
+
+  const regionLabel = (s: string) => (lang === "en" ? EN_SIDO[s] ?? s : s);
+  const selectedAreaLabel = area
+    ? area === sido
+      ? regionLabel(area)
+      : area.replace(sido, "").trim() || area
+    : "";
 
   return (
     <div>
@@ -339,27 +706,219 @@ export function EventsExplorer({
         })}
       </div>
 
-      {/* 지역 필터 */}
-      <div className="mb-5 mt-3 flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-[11.5px] font-bold text-ink-soft">{T("지역", "Region")}</span>
-        {REGIONS.map((r) => {
-          const on = region === r.key;
-          const n = regionCount(r.key);
-          return (
-            <button
-              key={r.key}
-              type="button"
-              onClick={() => setRegion(r.key)}
-              className={cn(
-                "inline-flex items-center gap-1 rounded-full px-3 py-1 text-label-sm font-bold transition",
-                on ? "bg-primary text-white" : "bg-subcanvas text-ink-soft hover:text-ink",
+      {/* 검색 · 지역 필터 · 알림 조건 */}
+      <div className="mb-5 mt-3 flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
+            <input
+              type="search"
+              value={q}
+              onChange={(ev) => setQ(ev.target.value)}
+              placeholder={T(
+                "매장·지역·대회명·유형 검색 (예: 홍대, 강남, 스토어 예선, ㄹㄹㄷㅇㅅ)",
+                "Search store, region, event or type (e.g. Hongdae, ㄹㄹㄷㅇㅅ)",
               )}
+              aria-label={T("일정 검색", "Search events")}
+              className="h-9 w-full rounded-md border border-line bg-card pl-8 pr-8 text-body-md text-ink placeholder:text-ink-soft/60 focus:border-primary focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+            />
+            {q && (
+              <button
+                type="button"
+                onClick={() => setQ("")}
+                aria-label={T("검색어 지우기", "Clear search")}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-ink-soft hover:text-ink"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          {sido && areaCounts.length > 1 && (
+            <select
+              value={area}
+              onChange={(ev) => setArea(ev.target.value)}
+              aria-label={T("세부 지역", "District")}
+              className="h-9 rounded-md border border-line bg-card px-2 text-[13px] font-semibold text-ink focus:border-primary focus:outline-none sm:w-44"
             >
-              {r[lang]}
-              <span className={cn("tabular-nums", on ? "text-white/80" : "text-ink-soft/70")}>{n}</span>
+              <option value="">
+                {`${regionLabel(sido)} ${T("전체", "all")} (${areaCounts.reduce((n, a) => n + a.count, 0)})`}
+              </option>
+              {areaCounts.map((a) => (
+                <option key={a.area} value={a.area}>
+                  {`${a.label} (${a.count})`}
+                </option>
+              ))}
+            </select>
+          )}
+          {filterActive && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex h-9 items-center justify-center gap-1 rounded-md border border-line bg-card px-3 text-[12.5px] font-bold text-ink-soft transition hover:border-primary/40 hover:text-primary-strong"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {T("초기화", "Reset")}
             </button>
-          );
-        })}
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          <span className="text-[11.5px] font-bold text-ink-soft">{T("지역", "Region")}</span>
+          <div
+            role="group"
+            aria-label={T("지역", "Region")}
+            className="inline-flex flex-wrap items-center gap-0.5 rounded-md border border-line bg-card p-0.5"
+          >
+            <button
+              type="button"
+              aria-pressed={!sido}
+              onClick={() => {
+                setSido("");
+                setArea("");
+              }}
+              className={chipCls(!sido)}
+            >
+              {T("전국", "All")}
+              <span className={countCls(!sido)}>{searchBase.length}</span>
+            </button>
+            {sidoOptions.map((s) => {
+              const on = sido === s;
+              const n = sidoCounts.get(s) ?? 0;
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => {
+                    setSido(on ? "" : s);
+                    setArea("");
+                  }}
+                  className={chipCls(on)}
+                >
+                  {regionLabel(s)}
+                  <span className={countCls(on)}>{n}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <p className="text-body-sm text-ink-soft">
+            {T("검색 결과", "Results")}{" "}
+            <b className="font-bold tabular-nums text-ink">{visible.length}</b>
+            {T("건", "")}
+            {sido && (
+              <span>
+                {" "}
+                · {regionLabel(sido)}
+                {selectedAreaLabel && selectedAreaLabel !== regionLabel(sido) ? ` ${selectedAreaLabel}` : ""}
+              </span>
+            )}
+            {q.trim() && <span> · “{q.trim()}”</span>}
+          </p>
+
+          {alertsState === "loading" ? (
+            <span className="text-[12px] text-ink-soft">{T("알림 상태 확인 중…", "Checking alerts…")}</span>
+          ) : alertsState === "unavailable" ? (
+            <span className="text-[12px] text-ink-soft">{T("관심 대회 알림 기능 준비 중입니다.", "Event alerts are not available yet.")}</span>
+          ) : currentFilterSub ? (
+            <button
+              type="button"
+              disabled={alertBusy === "filter" || alertBusy === `sub:${currentFilterSub.id}`}
+              onClick={() => void subscribeFilter()}
+              className="inline-flex items-center gap-1.5 rounded-md border border-primary/50 bg-primary/10 px-2.5 py-1.5 text-[12px] font-bold text-primary-strong transition hover:bg-primary/15 disabled:opacity-60"
+            >
+              <BellRing className="h-3.5 w-3.5" />
+              {T("이 조건 새 대회 알림 받는 중", "Alert on for this filter")}
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={alertBusy === "filter"}
+              onClick={() => void subscribeFilter()}
+              className="inline-flex items-center gap-1.5 rounded-md border border-line bg-card px-2.5 py-1.5 text-[12px] font-bold text-ink-soft transition hover:border-primary/50 hover:text-primary-strong disabled:opacity-60"
+            >
+              <Bell className="h-3.5 w-3.5" />
+              {T("이 조건 새 대회 알림 받기", "Alert me for new events matching this")}
+            </button>
+          )}
+        </div>
+
+        {alertsState === "signed_out" && (
+          <p className="text-[12px] text-ink-soft">
+            {T("로그인하면 관심 대회·조건을 저장하고 헤더 종 아이콘으로 알림을 받을 수 있어요.", "Sign in to save event alerts and get them under the bell icon.")}{" "}
+            <button type="button" onClick={goLogin} className="font-bold text-primary-strong hover:underline">
+              {T("로그인", "Sign in")}
+            </button>
+          </p>
+        )}
+
+        {alertMsg && (
+          <p role="status" className="text-[12px] font-semibold text-error">
+            {alertMsg}
+          </p>
+        )}
+
+        {alertsState === "ready" && subs.length > 0 && (
+          <div className="overflow-hidden rounded-md border border-line bg-card">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 border-b border-line px-3 py-2">
+              <span className="inline-flex items-center gap-1 text-[12.5px] font-bold text-ink">
+                <BellRing className="h-3.5 w-3.5 text-primary-strong" />
+                {T("내 알림", "My alerts")}
+                <span className="tabular-nums text-ink-soft">{subs.length}</span>
+              </span>
+              <span className="text-[11.5px] text-ink-soft">
+                {T(
+                  "새 대회·일정 변경이 잡히면 헤더 종 아이콘 알림으로 쌓입니다. 웹푸시·이메일 발송은 아직 미연동입니다.",
+                  "New or changed events land under the bell icon. Web push and email are not connected yet.",
+                )}
+              </span>
+            </div>
+            <ul className="divide-y divide-line/70">
+              {subs.map((s) => (
+                <li key={s.id} className="flex items-center gap-2 px-3 py-2 text-body-sm">
+                  <span
+                    className={cn(
+                      "shrink-0 rounded px-1.5 py-0.5 text-[10.5px] font-extrabold leading-none",
+                      s.kind === "event" ? "bg-primary-fixed text-primary-strong" : "bg-subcanvas text-ink-soft",
+                    )}
+                  >
+                    {s.kind === "event" ? T("대회", "Event") : T("조건", "Filter")}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-ink">
+                    {s.kind === "event"
+                      ? [
+                          s.event_date ? fmtShortDay(s.event_date, lang) : "",
+                          s.event_store ?? "",
+                          s.event_title ? `· ${s.event_title}` : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" ")
+                      : [
+                          s.filter ? filterLabel(s.filter, lang) : "",
+                          typeof s.match_count === "number"
+                            ? `· ${T("현재", "now")} ${s.match_count}${T("건", "")}`
+                            : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" ")}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void removeSub(s.id)}
+                    disabled={alertBusy === `sub:${s.id}` || alertBusy === "filter"}
+                    aria-label={T("알림 삭제", "Remove alert")}
+                    title={T("알림 삭제", "Remove alert")}
+                    className="shrink-0 rounded p-1 text-ink-soft transition hover:bg-error/10 hover:text-error disabled:opacity-50"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       {tab === "store" && (
@@ -386,11 +945,16 @@ export function EventsExplorer({
               today={today}
               showKind
               emptyText={T(
-                region === "all"
-                  ? "예정된 부전승 매장 스토어 예선이 없습니다."
-                  : "선택한 지역에 예정된 부전승 매장 스토어 예선이 없습니다.",
+                filterActive
+                  ? "조건에 맞는 부전승 매장 스토어 예선이 없습니다."
+                  : "예정된 부전승 매장 스토어 예선이 없습니다.",
                 "No 1R bye store qualifiers match this filter.",
               )}
+              emptyAction={resetButton}
+              alertsState={alertsState}
+              watchedIds={watchedIds}
+              alertBusy={alertBusy}
+              onToggleWatch={toggleWatch}
             />
 
             {pendingByeStores.length > 0 && (
@@ -435,6 +999,11 @@ export function EventsExplorer({
               today={today}
               showKind
               emptyText={T("조건에 맞는 스토어 예선이 없습니다.", "No store qualifiers match this filter.")}
+              emptyAction={resetButton}
+              alertsState={alertsState}
+              watchedIds={watchedIds}
+              alertBusy={alertBusy}
+              onToggleWatch={toggleWatch}
             />
           </section>
         </div>
@@ -460,6 +1029,11 @@ export function EventsExplorer({
             today={today}
             showKind={false}
             emptyText={T("조건에 맞는 넥서스 나이트가 없습니다.", "No Nexus Nights match this filter.")}
+            emptyAction={resetButton}
+            alertsState={alertsState}
+            watchedIds={watchedIds}
+            alertBusy={alertBusy}
+            onToggleWatch={toggleWatch}
           />
         </section>
       )}
@@ -484,6 +1058,11 @@ export function EventsExplorer({
             today={today}
             showKind
             emptyText={T("조건에 맞는 일정이 없습니다.", "No events match this filter.")}
+            emptyAction={resetButton}
+            alertsState={alertsState}
+            watchedIds={watchedIds}
+            alertBusy={alertBusy}
+            onToggleWatch={toggleWatch}
           />
         </section>
       )}

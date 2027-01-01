@@ -146,7 +146,7 @@ export function NotificationCenter({
         </ul>
       )}
       <p className="mt-1 text-body-sm text-ink-soft">
-        ※ 알림은 전체 공지라 삭제해도 내 화면에서만 숨겨집니다.
+        ※ 알림을 삭제해도 내 화면에서만 숨겨집니다.
       </p>
     </div>
   );
