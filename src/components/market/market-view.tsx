@@ -444,7 +444,11 @@ export function MarketView({ initial }: { initial: MarketInitialQuery }) {
             ))}
           </div>
           {tab !== "report" && (
-            <div className="flex flex-wrap items-center gap-1 pb-2" role="group" aria-label="거래 상태 필터">
+            <div
+              className="mb-1.5 inline-flex items-center rounded-md border border-line bg-surface-container p-0.5"
+              role="group"
+              aria-label="거래 상태 필터"
+            >
               {STATUS_TABS.map((s) => (
                 <button
                   key={s.value}
@@ -455,10 +459,10 @@ export function MarketView({ initial }: { initial: MarketInitialQuery }) {
                     setPage(1);
                   }}
                   className={cn(
-                    "rounded-full border px-2.5 py-1 text-label-md transition",
+                    "rounded-[3px] px-2.5 py-1 text-label-md transition",
                     status === s.value
-                      ? "border-primary bg-primary/10 font-bold text-primary-strong"
-                      : "border-line font-semibold text-ink-soft hover:border-primary/40 hover:text-ink",
+                      ? "bg-surface-container-lowest font-bold text-ink shadow-xs"
+                      : "font-semibold text-ink-soft hover:text-ink",
                   )}
                 >
                   {s.label}
@@ -576,18 +580,18 @@ export function MarketView({ initial }: { initial: MarketInitialQuery }) {
       ) : (
         <>
           {/* 인기 카드 바로 검색 */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-label-md font-bold text-ink-soft">인기 카드</span>
+          <div className="flex flex-wrap items-center gap-1">
+            <span className="mr-1 text-[11.5px] font-semibold text-ink-soft">인기 카드</span>
             {POPULAR_CARDS.map((name) => (
               <button
                 key={name}
                 type="button"
                 onClick={() => applyQuickSearch(name)}
                 className={cn(
-                  "rounded-full border px-2.5 py-1 text-label-md font-semibold transition",
+                  "rounded border px-2 py-0.5 text-[12px] leading-none transition",
                   q === name
-                    ? "border-primary bg-primary/10 font-bold text-primary-strong"
-                    : "border-line bg-card text-ink-soft hover:border-primary/40 hover:text-ink",
+                    ? "border-primary/40 bg-primary/5 font-semibold text-primary-strong"
+                    : "border-line bg-card text-ink-soft hover:border-ink/30 hover:text-ink",
                 )}
               >
                 {name}

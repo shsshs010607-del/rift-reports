@@ -32,6 +32,9 @@ import { useLang } from "@/lib/i18n/use-lang";
 
 const SET_LABEL = Object.fromEntries(CARD_SETS.map((s) => [s.code, s.label]));
 
+const SELECT_CLS =
+  "h-8 rounded-md border border-line bg-card px-2 text-body-sm text-ink focus:border-primary focus:outline-none";
+
 const DOMAIN = Object.fromEntries(CARD_DOMAINS.map((d) => [d.slug, d]));
 const shortLegend = (name: string | null) => (name ?? "").split(/[,–-]/)[0].trim() || "레전드";
 
@@ -113,73 +116,68 @@ export function MetaDeckBrowser({
 
   return (
     <div className="mt-4">
-      {/* 필터 바 */}
-      <div className="flex flex-col gap-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setTourneyOnly((v) => !v)}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-label-sm font-bold transition",
-              tourneyOnly
-                ? "border-amber-500 bg-amber-500/12 text-amber-700 dark:text-amber-300"
-                : "border-line bg-card text-ink-soft hover:text-ink",
-            )}
-          >
-            <Trophy className="h-3.5 w-3.5" />
-            {T("대회 덱만", "Tournament decks")} ({tourneyCount})
-          </button>
-          <span className="text-label-sm text-ink-soft">
-            {en ? (
-              <>
-                <b className="text-ink">{shown.length}</b> decks · current rules (bans applied)
-              </>
-            ) : (
-              <>
-                총 <b className="text-ink">{shown.length}</b>덱 · 현행 룰(밴 반영)
-              </>
-            )}
-          </span>
-          {isStaff && (
-            <span className="rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-bold text-primary-strong">
-              {T("운영진 · 카드에서 삭제 가능", "Staff · delete from card")}
-            </span>
-          )}
-        </div>
-        {err && <p className="text-body-sm text-coral">{err}</p>}
-
-        {/* 확장팩 탭 */}
+      {/* 필터 바 — 한 줄 툴바 */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <label className="inline-flex h-8 cursor-pointer select-none items-center gap-1.5 rounded-md border border-line bg-card px-2 text-body-sm font-semibold text-ink-soft transition hover:text-ink">
+          <input
+            type="checkbox"
+            checked={tourneyOnly}
+            onChange={(e) => setTourneyOnly(e.target.checked)}
+            className="h-3.5 w-3.5 accent-primary"
+          />
+          {T("대회 덱만", "Tournament decks")}
+          <span className="text-[11px] font-normal tabular-nums text-ink-soft/70">{tourneyCount}</span>
+        </label>
         {setCounts.length > 1 && (
-          <FilterRow label={T("확장팩", "Set")}>
-            <LegendChip on={set === null} onClick={() => setSet(null)}>
-              {T("전체", "All")}
-            </LegendChip>
+          <select
+            value={set ?? ""}
+            onChange={(e) => setSet(e.target.value || null)}
+            aria-label={T("확장팩", "Set")}
+            className={SELECT_CLS}
+          >
+            <option value="">{T("확장팩 전체", "All sets")}</option>
             {setCounts.map(([code, n]) => (
-              <LegendChip key={code} on={set === code} onClick={() => setSet(set === code ? null : code)}>
-                {code} {en ? (CARD_SETS.find((x) => x.code === code)?.name ?? "") : (SET_LABEL[code] ?? "")} {n}
-              </LegendChip>
+              <option key={code} value={code}>
+                {code} {en ? (CARD_SETS.find((x) => x.code === code)?.name ?? "") : (SET_LABEL[code] ?? "")} ({n})
+              </option>
             ))}
-          </FilterRow>
+          </select>
         )}
-
-        {/* 레전드 탭 */}
         {legends.length > 1 && (
-          <FilterRow label={T("레전드", "Legend")}>
-            <LegendChip on={legend === null} onClick={() => setLegend(null)}>
-              {T("전체", "All")} {list.length}
-            </LegendChip>
+          <select
+            value={legend ?? ""}
+            onChange={(e) => setLegend(e.target.value || null)}
+            aria-label={T("레전드", "Legend")}
+            className={SELECT_CLS}
+          >
+            <option value="">
+              {T("레전드 전체", "All legends")} ({list.length})
+            </option>
             {legends.map(([name, n]) => (
-              <LegendChip
-                key={name}
-                on={legend === name}
-                onClick={() => setLegend(legend === name ? null : name)}
-              >
-                {shortLegend(name)} {n}
-              </LegendChip>
+              <option key={name} value={name}>
+                {shortLegend(name)} ({n})
+              </option>
             ))}
-          </FilterRow>
+          </select>
         )}
+        {isStaff && (
+          <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold text-primary-strong">
+            {T("운영진 · 카드에서 삭제 가능", "Staff · delete from card")}
+          </span>
+        )}
+        <span className="ml-auto text-[12px] text-ink-soft">
+          {en ? (
+            <>
+              <b className="font-semibold tabular-nums text-ink">{shown.length}</b> decks · current rules (bans applied)
+            </>
+          ) : (
+            <>
+              총 <b className="font-semibold tabular-nums text-ink">{shown.length}</b>덱 · 현행 룰(밴 반영)
+            </>
+          )}
+        </span>
       </div>
+      {err && <p className="mt-2 text-body-sm text-coral">{err}</p>}
 
       {shown.length === 0 ? (
         <p className="py-14 text-center text-body-sm text-ink-soft">
@@ -202,49 +200,6 @@ export function MetaDeckBrowser({
         </div>
       )}
     </div>
-  );
-}
-
-/**
- * 가로 스크롤 칩 줄. 예전에는 오른쪽이 그냥 잘려서 "OGS 프루빙 그라운…" 처럼
- * 글자가 끊긴 채로 보였다 — 양 끝 페이드를 넣어 스크롤 가능하다는 걸 보이게 하고,
- * 넓은 화면에서는 두 줄로 접어 전부 보이게 한다.
- */
-function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-start gap-2">
-      <span className="shrink-0 pt-1.5 text-label-sm font-bold text-ink-soft">{label}</span>
-      <div className="relative min-w-0 flex-1">
-        <div className="flex flex-wrap gap-1.5 sm:flex-nowrap sm:overflow-x-auto sm:pb-1 sm:[scrollbar-width:none] sm:[mask-image:linear-gradient(to_right,transparent,black_10px,black_calc(100%-18px),transparent)] sm:[&::-webkit-scrollbar]:hidden">
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function LegendChip({
-  on,
-  onClick,
-  children,
-}: {
-  on: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-label-sm font-bold transition",
-        on
-          ? "border-primary bg-primary text-white"
-          : "border-line bg-card text-ink-soft hover:border-primary/40 hover:text-ink",
-      )}
-    >
-      {children}
-    </button>
   );
 }
 

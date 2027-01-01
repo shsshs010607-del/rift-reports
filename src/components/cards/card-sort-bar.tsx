@@ -30,7 +30,7 @@ const PRICE_MODES: { key: PriceMode; label: string; labelEn: string }[] = [
 ];
 
 /**
- * 카드 목록 정렬 — 기준 버튼 + 오름/내림차순 토글. URL ?sort=&dir= 로 반영.
+ * 카드 목록 정렬 — 기준 드롭다운 + 오름/내림차순 토글. URL ?sort=&dir= 로 반영.
  * 오른쪽에 가격 보기 전환(한글판 · 국내 샵 시세 / 영문판 · 해외 TCGplayer 시세)을 붙인다. URL ?price= 로 반영.
  *
  * 현재 정렬 상태는 `search`(쿼리스트링)로 받는다. useSearchParams 를 쓰면 정적 /cards 의
@@ -97,43 +97,39 @@ export function CardSortBar({
           }`;
 
   return (
-    <div aria-busy={pending} className={cn("mb-3 transition-opacity", pending && "opacity-60")}>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-label-sm">
-        <div className="flex flex-wrap items-center gap-1">
-          <span className="mr-0.5 text-ink-soft">{en ? "Sort" : "정렬"}</span>
+    <div aria-busy={pending} className={cn("mb-2.5 transition-opacity", pending && "opacity-60")}>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <select
+          value={sort}
+          onChange={(e) => push(e.target.value as CardSortKey, dir)}
+          aria-label={en ? "Sort" : "정렬"}
+          className="h-8 rounded-md border border-line bg-card px-2 text-body-sm text-ink focus:border-primary focus:outline-none"
+        >
           {SORTS.map((s) => (
-            <button
-              key={s.key}
-              type="button"
-              onClick={() => push(s.key, dir)}
-              className={cn(
-                "rounded-lg px-2 py-1 font-semibold transition",
-                sort === s.key ? "bg-primary text-white" : "text-ink-soft hover:bg-subcanvas hover:text-ink",
-              )}
-            >
-              {en ? s.labelEn : s.label}
-            </button>
+            <option key={s.key} value={s.key}>
+              {en ? `${s.labelEn}` : `${s.label}순`}
+            </option>
           ))}
-          <button
-            type="button"
-            onClick={() => push(sort, dir === "asc" ? "desc" : "asc")}
-            aria-label={
-              en ? (dir === "asc" ? "Ascending" : "Descending") : dir === "asc" ? "오름차순" : "내림차순"
-            }
-            className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 font-semibold text-ink-soft transition hover:bg-subcanvas hover:text-ink"
-          >
-            {dir === "asc" ? <ArrowUp className="h-3.5 w-3.5" /> : <ArrowDown className="h-3.5 w-3.5" />}
-            {en ? (dir === "asc" ? "Asc" : "Desc") : dir === "asc" ? "오름차순" : "내림차순"}
-          </button>
-        </div>
+        </select>
+        <button
+          type="button"
+          onClick={() => push(sort, dir === "asc" ? "desc" : "asc")}
+          aria-label={
+            en ? (dir === "asc" ? "Ascending" : "Descending") : dir === "asc" ? "오름차순" : "내림차순"
+          }
+          className="inline-flex h-8 items-center gap-1 rounded-md border border-line bg-card px-2 text-body-sm font-semibold text-ink-soft transition hover:text-ink"
+        >
+          {dir === "asc" ? <ArrowUp className="h-3.5 w-3.5" /> : <ArrowDown className="h-3.5 w-3.5" />}
+          {en ? (dir === "asc" ? "Asc" : "Desc") : dir === "asc" ? "오름차순" : "내림차순"}
+        </button>
 
         {/* 가격 보기 — 한글판(국내 샵 시세) / 영문판(해외 TCGplayer 시세) */}
         <div className="ml-auto inline-flex items-center gap-1.5">
-          <span className="text-ink-soft">{en ? "Price" : "가격"}</span>
+          <span className="text-[11.5px] text-ink-soft">{en ? "Price" : "가격"}</span>
           <span
             role="group"
             aria-label={en ? "Price view" : "가격 보기"}
-            className="inline-flex items-center gap-0.5 rounded-lg border border-line bg-card p-0.5"
+            className="inline-flex h-8 items-center rounded-md border border-line bg-surface-container p-0.5"
           >
             {PRICE_MODES.map((m) => (
               <button
@@ -142,8 +138,10 @@ export function CardSortBar({
                 onClick={() => pushPriceMode(m.key)}
                 aria-pressed={mode === m.key}
                 className={cn(
-                  "rounded-md px-2 py-1 font-semibold transition",
-                  mode === m.key ? "bg-primary text-white" : "text-ink-soft hover:bg-subcanvas hover:text-ink",
+                  "h-7 rounded-[3px] px-2.5 text-body-sm font-semibold transition",
+                  mode === m.key
+                    ? "bg-surface-container-lowest font-bold text-ink shadow-xs"
+                    : "text-ink-soft hover:text-ink",
                 )}
               >
                 {en ? m.labelEn : m.label}

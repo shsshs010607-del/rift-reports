@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Minus, Plus, Search, Layers, X, SlidersHorizontal, ChevronDown } from "lucide-react";
+import { Minus, Plus, Search, X, ChevronDown, Check } from "lucide-react";
 
 import type { Card, CardType } from "@/lib/types/card";
 import type { Deck, ResolvedDeck } from "@/lib/types/deck";
@@ -151,6 +151,18 @@ export function CardPool({
   const [error, setError] = useState<string | null>(null);
   const [collection, setCollection] = useState<Record<string, number>>({});
   const [ownedOnly, setOwnedOnly] = useState(false);
+  const [setOpen, setSetOpen] = useState(false);
+  const setWrapRef = useRef<HTMLDivElement>(null);
+
+  // 확장팩 팝오버 바깥을 누르면 닫는다.
+  useEffect(() => {
+    if (!setOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (setWrapRef.current && !setWrapRef.current.contains(e.target as Node)) setSetOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [setOpen]);
 
   useEffect(() => {
     fetch("/api/collection")
@@ -319,19 +331,21 @@ export function CardPool({
   const resetFilters = () => setFilters(EMPTY_FILTERS);
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-card p-3">
+    <div className="flex flex-col gap-2.5 rounded-xl border border-line bg-card p-3">
       {/* 존 탭 */}
-      <div className="flex flex-wrap gap-1 border-b border-line pb-2">
+      <div className="flex flex-wrap items-center gap-x-3 border-b border-line" role="tablist">
         {TABS.map((t) => (
           <button
             key={t.key}
             type="button"
+            role="tab"
+            aria-selected={tab === t.key}
             onClick={() => onTabChange(t.key)}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-label-md font-bold transition",
+              "-mb-px border-b-2 px-0.5 pb-1.5 pt-0.5 text-[13.5px] transition",
               tab === t.key
-                ? "bg-primary text-white"
-                : "text-ink-soft hover:bg-subcanvas hover:text-ink",
+                ? "border-primary font-bold text-ink"
+                : "border-transparent font-semibold text-ink-soft hover:text-ink",
             )}
           >
             {en ? t.labelEn : t.label}
@@ -339,19 +353,118 @@ export function CardPool({
         ))}
       </div>
 
-      {/* 검색 */}
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={T("카드명 또는 효과 검색", "Search name or text")}
-          className="field pl-9"
-        />
+      {/* 1줄째 — 검색 · 확장팩(다중) · 정렬 · 상세 필터 */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <div className="relative min-w-[150px] flex-1">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-soft" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={T("카드명 또는 효과 검색", "Search name or text")}
+            className="h-8 w-full rounded-md border border-line bg-card pl-8 pr-2 text-body-sm text-ink placeholder:text-ink-soft/60 focus:border-primary focus:outline-none"
+          />
+        </div>
+
+        {/* 확장팩 — 다중 선택 팝오버 */}
+        <div className="relative" ref={setWrapRef}>
+          <button
+            type="button"
+            onClick={() => setSetOpen((v) => !v)}
+            aria-expanded={setOpen}
+            className={cn(
+              "inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-md border px-2 text-body-sm font-semibold transition",
+              filters.sets.length > 0
+                ? "border-primary/50 bg-primary/5 text-primary-strong"
+                : "border-line bg-card text-ink-soft hover:text-ink",
+            )}
+          >
+            {filters.sets.length > 0 ? `${T("확장팩", "Set")} ${filters.sets.length}` : T("확장팩 전체", "All sets")}
+            <ChevronDown className={cn("h-3.5 w-3.5 transition", setOpen && "rotate-180")} />
+          </button>
+          {setOpen && (
+            <div className="absolute right-0 z-40 mt-1 w-56 rounded-md border border-line bg-card p-1 shadow-e2">
+              <div className="flex items-center justify-between px-1.5 py-0.5">
+                <span className="text-[11px] font-semibold text-ink-soft">{T("확장팩 (다중 선택)", "Sets (multi-select)")}</span>
+                {filters.sets.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setFilters((f) => ({ ...f, sets: [] }))}
+                    className="text-[11px] font-semibold text-primary-strong hover:underline"
+                  >
+                    {T("초기화", "Clear")}
+                  </button>
+                )}
+              </div>
+              <ul>
+                {CARD_SETS.map((s) => {
+                  const on = filters.sets.includes(s.code);
+                  const n = facets.sets[s.code] ?? 0;
+                  const empty = !on && n === 0;
+                  return (
+                    <li key={s.code}>
+                      <button
+                        type="button"
+                        onClick={() => toggleIn("sets", s.code)}
+                        disabled={empty}
+                        aria-pressed={on}
+                        className={cn(
+                          "flex w-full items-center gap-1.5 rounded px-1.5 py-1 text-left text-[12.5px] transition",
+                          on ? "bg-primary/5 font-semibold text-ink" : "text-ink-soft hover:bg-subcanvas hover:text-ink",
+                          empty && "cursor-not-allowed opacity-40",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "grid h-3.5 w-3.5 shrink-0 place-items-center rounded-[3px] border",
+                            on ? "border-primary bg-primary text-white" : "border-line bg-card",
+                          )}
+                        >
+                          {on && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
+                        </span>
+                        <span className="font-mono text-[11px] font-bold">{s.code}</span>
+                        <span className="truncate">{en ? s.name : s.label}</span>
+                        <span className="ml-auto text-[11px] tabular-nums text-ink-soft/70">{n}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        <select
+          value={sort}
+          onChange={(e) => setSort(e.target.value as SortKey)}
+          aria-label={T("정렬", "Sort")}
+          className="h-8 rounded-md border border-line bg-card px-1.5 text-body-sm text-ink focus:border-primary focus:outline-none"
+        >
+          {SORTS.map((s) => (
+            <option key={s.key} value={s.key}>
+              {en ? s.labelEn : s.label}
+            </option>
+          ))}
+        </select>
+
+        <button
+          type="button"
+          onClick={() => setShowAdv((v) => !v)}
+          aria-expanded={showAdv}
+          className={cn(
+            "inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-md border px-2 text-body-sm font-semibold transition",
+            showAdv ? "border-ink/25 bg-surface-container text-ink" : "border-line bg-card text-ink-soft hover:text-ink",
+          )}
+        >
+          {T("상세 필터", "Filters")}
+          {advCount > 0 && (
+            <span className="rounded-[3px] bg-primary px-1 text-[10px] font-bold leading-4 text-white tabular-nums">{advCount}</span>
+          )}
+          <ChevronDown className={cn("h-3.5 w-3.5 transition", showAdv && "rotate-180")} />
+        </button>
       </div>
 
-      {/* 영역 — 색 아이콘 + 장수 (다중 선택) */}
-      <div className="flex flex-wrap gap-1.5">
+      {/* 2줄째 — 영역 아이콘 · 내 컬렉션만 · 결과 수 */}
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
         {CARD_DOMAINS.map((d) => {
           const on = filters.domains.includes(d.slug);
           const n = facets.domains[d.slug] ?? 0;
@@ -365,8 +478,8 @@ export function CardPool({
               disabled={empty}
               title={`${en ? d.en : d.label} ${n}`}
               className={cn(
-                "group flex min-w-[46px] flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 transition",
-                on ? "bg-primary/10 ring-1 ring-primary/40" : "hover:bg-subcanvas",
+                "group inline-flex items-center gap-1 rounded-md border px-1.5 py-1 transition",
+                on ? "border-primary/50 bg-primary/5" : "border-line bg-card hover:border-ink/25",
                 empty && "cursor-not-allowed opacity-35",
               )}
             >
@@ -374,253 +487,218 @@ export function CardPool({
               <img
                 src={`/domains/${d.slug}.svg`}
                 alt=""
-                width={28}
-                height={28}
+                width={18}
+                height={18}
                 className={cn(
-                  "h-7 w-7 transition",
-                  on ? "scale-110" : "opacity-60 grayscale group-hover:opacity-100 group-hover:grayscale-0",
+                  "h-[18px] w-[18px] transition",
+                  on ? "" : "opacity-60 grayscale group-hover:opacity-100 group-hover:grayscale-0",
                 )}
               />
-              <span className={cn("text-[10px] font-bold", on ? "text-primary-strong" : "text-ink-soft")}>
+              <span className={cn("text-[11px] font-semibold leading-none", on ? "text-primary-strong" : "text-ink-soft")}>
                 {en ? d.en : d.label}
-                <span className="ml-0.5 font-normal text-ink-soft/70">{n}</span>
+                <span className="ml-0.5 font-normal tabular-nums text-ink-soft/60">{n}</span>
               </span>
             </button>
           );
         })}
         {hasCollection && (
-          <PoolChip on={ownedOnly} onClick={() => setOwnedOnly((v) => !v)}>
-            <Layers className="h-3 w-3" />
+          <label className="ml-0.5 inline-flex cursor-pointer select-none items-center gap-1 text-[11.5px] font-semibold text-ink-soft">
+            <input
+              type="checkbox"
+              checked={ownedOnly}
+              onChange={(e) => setOwnedOnly(e.target.checked)}
+              className="h-3.5 w-3.5 accent-primary"
+            />
             {T("내 컬렉션만", "Owned only")}
-          </PoolChip>
+          </label>
         )}
-      </div>
-
-      {/* 확장팩 — 다중 선택 (장수 표시, 0장은 흐리게) */}
-      <div className="flex flex-wrap items-center gap-1">
-        <RowLabel>{T("확장팩", "Set")}</RowLabel>
-        {CARD_SETS.map((s) => {
-          const on = filters.sets.includes(s.code);
-          const n = facets.sets[s.code] ?? 0;
-          const empty = !on && n === 0;
-          return (
-            <PoolChip
-              key={s.code}
-              on={on}
-              disabled={empty}
-              onClick={() => toggleIn("sets", s.code)}
-              title={s.name}
-            >
-              <span className="font-mono text-[11px] font-bold">{s.code}</span>
-              {en ? s.name : s.label}
-              <span className="tabular-nums text-ink-soft/60">{n}</span>
-            </PoolChip>
-          );
-        })}
-      </div>
-
-      {/* 유형 — 이 탭에 의미 있을 때만 */}
-      {typeOptions.length > 1 && (
-        <div className="flex flex-wrap items-center gap-1">
-          <RowLabel>{T("유형", "Type")}</RowLabel>
-          {typeOptions.map((t) => {
-            const on = filters.types.includes(t);
-            const n = facets.types[t] ?? 0;
-            return (
-              <PoolChip key={t} on={on} disabled={!on && n === 0} onClick={() => toggleIn("types", t)}>
-                {(en ? Object.fromEntries(CARD_TYPES.map((x) => [x.slug, x.en])) : TYPE_LABEL)[t] ?? t}
-                <span className="tabular-nums text-ink-soft/60">{n}</span>
-              </PoolChip>
-            );
-          })}
-        </div>
-      )}
-
-      {/* 코스트 — 0~7+ 컴팩트 버튼 한 줄, 분포는 버튼 배경 높이로 작게 */}
-      {showCost && (
-        <div className="flex flex-wrap items-center gap-1">
-          <RowLabel>{T("코스트", "Cost")}</RowLabel>
-          <div className="flex min-w-0 flex-1 items-stretch gap-1">
-            {(() => {
-              const max = Math.max(1, ...COSTS.map((c) => facets.costs[c] ?? 0));
-              return COSTS.map((c) => {
-                const on = filters.costs.includes(c);
-                const n = facets.costs[c] ?? 0;
-                const empty = !on && n === 0;
-                const pct = Math.round((n / max) * 100);
-                return (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => toggleIn("costs", c)}
-                    aria-pressed={on}
-                    disabled={empty}
-                    title={`${T("코스트", "Cost")} ${c === "7" ? "7+" : c} · ${n}`}
-                    className={cn(
-                      "relative flex min-w-0 flex-1 flex-col items-center overflow-hidden rounded-lg border pb-0.5 pt-1 transition",
-                      on
-                        ? "border-primary bg-primary text-white"
-                        : "border-line bg-card text-ink-soft hover:border-primary/40",
-                      empty && "cursor-not-allowed opacity-35",
-                    )}
-                  >
-                    {!on && (
-                      <span
-                        aria-hidden
-                        style={{ height: `${Math.max(8, pct)}%` }}
-                        className="pointer-events-none absolute inset-x-0 bottom-0 bg-primary/10"
-                      />
-                    )}
-                    <span className="relative text-label-md font-black leading-none">
-                      {c === "7" ? "7+" : c}
-                    </span>
-                    <span
-                      className={cn(
-                        "relative text-[9px] leading-tight tabular-nums",
-                        on ? "text-white/80" : "text-ink-soft/70",
-                      )}
-                    >
-                      {n}
-                    </span>
-                  </button>
-                );
-              });
-            })()}
-          </div>
-        </div>
-      )}
-
-      {/* 정렬 + 상세 필터 토글 — 한 줄에 컴팩트하게 */}
-      <div className="flex flex-wrap items-center gap-1">
-        <RowLabel>{T("정렬", "Sort")}</RowLabel>
-        {SORTS.map((s) => (
-          <PoolChip key={s.key} on={sort === s.key} onClick={() => setSort(s.key)}>
-            {en ? s.labelEn : s.label}
-          </PoolChip>
-        ))}
-        <button
-          type="button"
-          onClick={() => setShowAdv((v) => !v)}
-          aria-expanded={showAdv}
-          className={cn(
-            "ml-auto inline-flex items-center gap-1 rounded-full border px-2 py-1 text-label-sm font-bold transition",
-            showAdv
-              ? "border-primary bg-primary/10 text-primary-strong"
-              : "border-line text-ink-soft hover:border-primary/40 hover:text-ink",
-          )}
-        >
-          <SlidersHorizontal className="h-3.5 w-3.5 text-primary" />
-          {T("상세 필터", "More filters")}
-          {advCount > 0 && (
-            <span className="grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-black text-white">
-              {advCount}
+        <span className="ml-auto flex items-center gap-2 text-[11.5px] text-ink-soft">
+          {idLabels.length > 0 && (
+            <span className="hidden items-center gap-1 sm:inline-flex">
+              {T("덱 색", "Colours")}
+              {idLabels.map((d) => (
+                <span key={d.slug} className="inline-flex items-center gap-1 font-semibold text-ink">
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: d.color }} />
+                  {en ? d.en : d.label}
+                </span>
+              ))}
             </span>
           )}
-          <ChevronDown className={cn("h-4 w-4 transition", showAdv && "rotate-180")} />
-        </button>
+          <span className="tabular-nums">
+            {loading
+              ? T("검색 중…", "Searching…")
+              : error
+                ? error
+                : en
+                  ? `${visibleCards.length.toLocaleString("en-US")} cards`
+                  : `${visibleCards.length.toLocaleString("ko-KR")}장`}
+          </span>
+        </span>
       </div>
 
-      {/* 상세 필터 — 희귀도 · 위력 · 지역/종족 · 키워드 (높이 제한 + 스크롤) */}
+      {/* 상세 필터 — 조밀한 각진 태그 */}
       {showAdv && (
-        <div className="flex max-h-[340px] flex-col gap-2.5 overflow-y-auto rounded-xl bg-subcanvas/60 px-2.5 py-2">
-          <PoolSection title={T("희귀도", "Rarity")}>
-            <div className="flex flex-wrap gap-1">
-              {CARD_RARITIES.map((r) => {
-                const on = filters.rarities.includes(r.slug);
-                const n = facets.rarities[r.slug] ?? 0;
+        <div className="flex max-h-[320px] flex-col gap-2 overflow-y-auto rounded-md border border-line bg-surface-container-low px-2.5 py-2">
+          {typeOptions.length > 1 && (
+            <FilterGroup title={T("유형", "Type")}>
+              {typeOptions.map((t) => {
+                const on = filters.types.includes(t);
+                const n = facets.types[t] ?? 0;
                 return (
-                  <PoolChip key={r.slug} on={on} disabled={!on && n === 0} onClick={() => toggleIn("rarities", r.slug)}>
-                    {en ? r.en : r.label}
-                    <span className="tabular-nums text-ink-soft/60">{n}</span>
-                  </PoolChip>
+                  <Tag key={t} on={on} disabled={!on && n === 0} onClick={() => toggleIn("types", t)} count={n}>
+                    {(en ? Object.fromEntries(CARD_TYPES.map((x) => [x.slug, x.en])) : TYPE_LABEL)[t] ?? t}
+                  </Tag>
                 );
               })}
-            </div>
-          </PoolSection>
+            </FilterGroup>
+          )}
+
+          {showCost && (
+            <FilterGroup title={T("코스트", "Cost")}>
+              <div className="flex w-full items-stretch gap-1">
+                {(() => {
+                  const max = Math.max(1, ...COSTS.map((c) => facets.costs[c] ?? 0));
+                  return COSTS.map((c) => {
+                    const on = filters.costs.includes(c);
+                    const n = facets.costs[c] ?? 0;
+                    const empty = !on && n === 0;
+                    const pct = Math.round((n / max) * 100);
+                    return (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => toggleIn("costs", c)}
+                        aria-pressed={on}
+                        disabled={empty}
+                        title={`${T("코스트", "Cost")} ${c === "7" ? "7+" : c} · ${n}`}
+                        className={cn(
+                          "relative flex h-8 min-w-0 flex-1 flex-col items-center justify-center overflow-hidden rounded border transition",
+                          on ? "border-primary bg-primary text-white" : "border-line bg-card text-ink-soft hover:border-ink/30",
+                          empty && "cursor-not-allowed opacity-35",
+                        )}
+                      >
+                        {!on && (
+                          <span
+                            aria-hidden
+                            style={{ height: `${Math.max(10, pct)}%` }}
+                            className="pointer-events-none absolute inset-x-0 bottom-0 bg-primary/10"
+                          />
+                        )}
+                        <span className="relative text-[12px] font-bold leading-none">{c === "7" ? "7+" : c}</span>
+                        <span
+                          className={cn(
+                            "relative text-[9px] leading-tight tabular-nums",
+                            on ? "text-white/80" : "text-ink-soft/60",
+                          )}
+                        >
+                          {n}
+                        </span>
+                      </button>
+                    );
+                  });
+                })()}
+              </div>
+            </FilterGroup>
+          )}
+
+          <FilterGroup title={T("희귀도", "Rarity")}>
+            {CARD_RARITIES.map((r) => {
+              const on = filters.rarities.includes(r.slug);
+              const n = facets.rarities[r.slug] ?? 0;
+              return (
+                <Tag key={r.slug} on={on} disabled={!on && n === 0} onClick={() => toggleIn("rarities", r.slug)} count={n}>
+                  {en ? r.en : r.label}
+                </Tag>
+              );
+            })}
+          </FilterGroup>
 
           {showPower && (
-            <PoolSection title={T("위력", "Might")}>
-              <div className="flex flex-wrap gap-1">
-                {POWERS.map((p) => {
-                  const on = filters.powers.includes(p);
-                  const n = facets.powers[p] ?? 0;
-                  return (
-                    <PoolChip key={p} on={on} disabled={!on && n === 0} onClick={() => toggleIn("powers", p)}>
-                      {p === "7" ? "7+" : p}
-                      <span className="tabular-nums text-ink-soft/60">{n}</span>
-                    </PoolChip>
-                  );
-                })}
-              </div>
-            </PoolSection>
+            <FilterGroup title={T("위력", "Might")}>
+              {POWERS.map((p) => {
+                const on = filters.powers.includes(p);
+                const n = facets.powers[p] ?? 0;
+                return (
+                  <Tag key={p} on={on} disabled={!on && n === 0} onClick={() => toggleIn("powers", p)} count={n}>
+                    {p === "7" ? "7+" : p}
+                  </Tag>
+                );
+              })}
+            </FilterGroup>
           )}
 
           {tagOptions.length > 0 && (
-            <PoolSection title={T("지역 · 종족", "Region · species")}>
-              <div className="flex flex-wrap gap-1">
-                {(showAllTags ? tagOptions : tagOptions.slice(0, 8)).map((t) => {
-                  const on = filters.tags.includes(t);
-                  const n = facets.tags[t] ?? 0;
-                  return (
-                    <PoolChip key={t} on={on} disabled={!on && n === 0} onClick={() => toggleIn("tags", t)}>
-                      {t}
-                      <span className="tabular-nums text-ink-soft/60">{n}</span>
-                    </PoolChip>
-                  );
-                })}
-                {tagOptions.length > 8 && (
-                  <button
-                    type="button"
-                    onClick={() => setShowAllTags((v) => !v)}
-                    className="px-1.5 text-label-sm font-bold text-primary-strong"
-                  >
-                    {showAllTags
-                      ? T("접기", "Collapse")
-                      : en
-                        ? `+${tagOptions.length - 8} more`
-                        : `+${tagOptions.length - 8}개 더보기`}
-                  </button>
-                )}
-              </div>
-            </PoolSection>
+            <FilterGroup title={T("지역 · 종족", "Region · species")}>
+              {(showAllTags ? tagOptions : tagOptions.slice(0, 8)).map((t) => {
+                const on = filters.tags.includes(t);
+                const n = facets.tags[t] ?? 0;
+                return (
+                  <Tag key={t} on={on} disabled={!on && n === 0} onClick={() => toggleIn("tags", t)} count={n}>
+                    {t}
+                  </Tag>
+                );
+              })}
+              {tagOptions.length > 8 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllTags((v) => !v)}
+                  className="px-1 text-[11px] font-semibold text-primary-strong hover:underline"
+                >
+                  {showAllTags ? T("접기", "Collapse") : en ? `+${tagOptions.length - 8} more` : `+${tagOptions.length - 8}개`}
+                </button>
+              )}
+            </FilterGroup>
           )}
 
           {keywordOptions.length > 0 && (
-            <PoolSection title={T("키워드", "Keyword")}>
-              <div className="mb-1 flex gap-1">
-                <PoolChip on={!kwAll} onClick={() => setKwAll(false)}>
-                  {T("하나라도", "Any")}
-                </PoolChip>
-                <PoolChip on={kwAll} onClick={() => setKwAll(true)}>
-                  {T("모두 포함", "All")}
-                </PoolChip>
-              </div>
-              <div className="flex flex-wrap gap-1">
-                {(showAllKeywords ? keywordOptions : keywordOptions.slice(0, 10)).map((k) => {
-                  const on = filters.keywords.includes(k);
-                  const n = facets.keywords[k] ?? 0;
-                  return (
-                    <PoolChip key={k} on={on} disabled={!on && n === 0} onClick={() => toggleIn("keywords", k)}>
-                      {k}
-                      <span className="tabular-nums text-ink-soft/60">{n}</span>
-                    </PoolChip>
-                  );
-                })}
-                {keywordOptions.length > 10 && (
+            <FilterGroup
+              title={T("키워드", "Keyword")}
+              aside={
+                <span className="inline-flex overflow-hidden rounded border border-line bg-card">
                   <button
                     type="button"
-                    onClick={() => setShowAllKeywords((v) => !v)}
-                    className="px-1.5 text-label-sm font-bold text-primary-strong"
+                    onClick={() => setKwAll(false)}
+                    aria-pressed={!kwAll}
+                    className={cn(
+                      "px-1.5 py-0.5 text-[10.5px] transition",
+                      !kwAll ? "bg-surface-container-high font-bold text-ink" : "text-ink-soft hover:text-ink",
+                    )}
                   >
-                    {showAllKeywords
-                      ? T("접기", "Collapse")
-                      : en
-                        ? `+${keywordOptions.length - 10} more`
-                        : `+${keywordOptions.length - 10}개 더보기`}
+                    {T("하나라도", "Any")}
                   </button>
-                )}
-              </div>
-            </PoolSection>
+                  <button
+                    type="button"
+                    onClick={() => setKwAll(true)}
+                    aria-pressed={kwAll}
+                    className={cn(
+                      "px-1.5 py-0.5 text-[10.5px] transition",
+                      kwAll ? "bg-surface-container-high font-bold text-ink" : "text-ink-soft hover:text-ink",
+                    )}
+                  >
+                    {T("모두 포함", "All")}
+                  </button>
+                </span>
+              }
+            >
+              {(showAllKeywords ? keywordOptions : keywordOptions.slice(0, 10)).map((k) => {
+                const on = filters.keywords.includes(k);
+                const n = facets.keywords[k] ?? 0;
+                return (
+                  <Tag key={k} on={on} disabled={!on && n === 0} onClick={() => toggleIn("keywords", k)} count={n}>
+                    {k}
+                  </Tag>
+                );
+              })}
+              {keywordOptions.length > 10 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllKeywords((v) => !v)}
+                  className="px-1 text-[11px] font-semibold text-primary-strong hover:underline"
+                >
+                  {showAllKeywords ? T("접기", "Collapse") : en ? `+${keywordOptions.length - 10} more` : `+${keywordOptions.length - 10}개`}
+                </button>
+              )}
+            </FilterGroup>
           )}
         </div>
       )}
@@ -686,41 +764,12 @@ export function CardPool({
           <button
             type="button"
             onClick={resetFilters}
-            className="ml-1 text-label-sm font-bold text-ink-soft transition hover:text-error"
+            className="ml-1 text-[11px] font-semibold text-ink-soft transition hover:text-error"
           >
             {T("전체 해제", "Clear all")}
           </button>
         </div>
       )}
-
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-label-sm text-ink-soft">
-          {loading
-            ? T("검색 중…", "Searching…")
-            : error
-              ? error
-              : en
-                ? `${visibleCards.length.toLocaleString("en-US")} cards`
-                : `${visibleCards.length.toLocaleString("ko-KR")}장 일치`}
-        </p>
-        {idLabels.length > 0 && (
-          <p className="flex items-center gap-1 text-label-sm text-ink-soft">
-            {T("덱 색:", "Deck colours:")}
-            {idLabels.map((d) => (
-              <span
-                key={d.slug}
-                className="inline-flex items-center gap-1 font-semibold text-ink"
-              >
-                <span
-                  className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: d.color }}
-                />
-                {en ? d.en : d.label}
-              </span>
-            ))}
-          </p>
-        )}
-      </div>
 
       {/* 결과 — 모든 카드가 동일한 -/+ 조작 (전설·선발 챔피언은 1장 제한). */}
       <ul className="grid max-h-[62vh] grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
@@ -843,18 +892,56 @@ function topOptions(cards: Card[], valuesOf: (c: Card) => string[], minCount: nu
     .map(([v]) => v);
 }
 
-function PoolSection({ title, children }: { title: string; children: React.ReactNode }) {
+function FilterGroup({
+  title,
+  aside,
+  children,
+}: {
+  title: string;
+  aside?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
-    <section>
-      <p className="mb-1 text-label-sm font-bold uppercase tracking-wide text-ink-soft">{title}</p>
-      {children}
+    <section className="flex flex-col gap-1">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[11px] font-semibold text-ink-soft">{title}</p>
+        {aside}
+      </div>
+      <div className="flex flex-wrap gap-1">{children}</div>
     </section>
   );
 }
 
-function RowLabel({ children }: { children: React.ReactNode }) {
+function Tag({
+  on,
+  disabled,
+  onClick,
+  count,
+  children,
+}: {
+  on: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+  count: number;
+  children: React.ReactNode;
+}) {
   return (
-    <span className="w-11 shrink-0 text-label-sm font-bold text-ink-soft">{children}</span>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={on}
+      className={cn(
+        "inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11.5px] leading-none transition",
+        on
+          ? "border-primary bg-primary font-semibold text-white"
+          : "border-line bg-card text-ink-soft hover:border-ink/30 hover:text-ink",
+        disabled && "cursor-not-allowed opacity-35",
+      )}
+    >
+      {children}
+      <span className={cn("text-[10.5px] tabular-nums", on ? "text-white/80" : "text-ink-soft/60")}>{count}</span>
+    </button>
   );
 }
 
@@ -863,43 +950,10 @@ function ActiveTag({ label, onClear }: { label: string; onClear: () => void }) {
     <button
       type="button"
       onClick={onClear}
-      className="inline-flex items-center gap-1 rounded-full bg-primary/12 px-2 py-1 text-label-sm font-bold text-primary-strong transition hover:bg-primary/20"
+      className="inline-flex items-center gap-1 rounded border border-primary/30 bg-primary/5 px-1.5 py-0.5 text-[11px] font-semibold leading-none text-primary-strong transition hover:bg-primary/10"
     >
       {label}
       <X className="h-3 w-3" />
-    </button>
-  );
-}
-
-function PoolChip({
-  on,
-  onClick,
-  title,
-  disabled,
-  children,
-}: {
-  on: boolean;
-  onClick: () => void;
-  title?: string;
-  disabled?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={title}
-      disabled={disabled}
-      aria-pressed={on}
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-1 text-label-sm transition",
-        on
-          ? "border-primary bg-primary/10 font-bold text-primary-strong"
-          : "border-line text-ink-soft hover:border-primary/40",
-        disabled && "cursor-not-allowed opacity-35",
-      )}
-    >
-      {children}
     </button>
   );
 }
