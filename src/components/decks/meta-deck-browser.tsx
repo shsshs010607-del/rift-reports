@@ -572,7 +572,7 @@ function DeckCard({
         )}
 
         {decklists && (
-          <DecklistCopyButtons ko={decklists.ko} en={decklists.en} code={deck.deck_code} />
+          <DecklistCopyButtons ko={decklists.ko} en={decklists.en} />
         )}
       </div>
     </div>

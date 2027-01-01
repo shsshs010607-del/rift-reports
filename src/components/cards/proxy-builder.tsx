@@ -288,7 +288,7 @@ export function ProxyBuilder() {
                 if ((e.metaKey || e.ctrlKey) && e.key === "Enter") importDeck();
               }}
               rows={2}
-              placeholder={T("rr1.… 또는 ?d= / ?deck= 링크 (덱 시뮬레이터 → 덱 코드)", "rr1.… or a ?d= / ?deck= link (deck builder → deck code)")}
+              placeholder={T("공유 링크(?d= / ?deck=) 또는 덱 코드", "Share link (?d= / ?deck=) or deck code")}
               className="w-full resize-y rounded-xl border border-line bg-subcanvas/50 px-3 py-2 font-mono text-[13px] text-ink placeholder:text-ink-soft/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
             />
             <div className="flex items-center gap-2">

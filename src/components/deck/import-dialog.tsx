@@ -190,8 +190,8 @@ export function ImportDialog({
             </h2>
             <p className="text-body-sm text-ink-soft">
               {en
-                ? "Paste a share link, a deck code, or a text decklist."
-                : "공유 링크, 덱 코드, 또는 텍스트 덱리스트를 붙여넣으세요."}
+                ? "Paste a share link or a text decklist."
+                : "공유 링크 또는 텍스트 덱리스트를 붙여넣으세요."}
             </p>
           </div>
           <button type="button" onClick={onClose} className="grid h-8 w-8 place-items-center rounded-full bg-subcanvas text-ink-soft hover:text-ink">

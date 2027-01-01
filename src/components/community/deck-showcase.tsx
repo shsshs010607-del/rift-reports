@@ -65,9 +65,6 @@ export function DeckShowcase({ code }: { code: string }) {
     return (
       <div className="my-4 rounded-2xl border border-line/70 bg-card p-4">
         <p className="text-body-sm text-ink-soft">덱 코드를 해석할 수 없습니다.</p>
-        <pre className="mt-2 overflow-x-auto rounded-lg bg-subcanvas/60 p-2 text-[12px] text-ink">
-          {code}
-        </pre>
         <Link href={openHref} className="mt-2 inline-flex text-label-sm font-bold text-primary-strong">
           덱 시뮬레이터에서 열기 →
         </Link>
@@ -203,7 +200,6 @@ export function DeckShowcase({ code }: { code: string }) {
             <DecklistCopyButtons
               ko={decklists.ko}
               en={decklists.en}
-              code={code}
               className="min-w-0 flex-1 basis-64"
             />
           )}

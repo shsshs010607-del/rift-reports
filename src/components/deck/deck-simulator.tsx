@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeftRight, Check, ClipboardList, Copy, Download, Eraser, ImageDown, Layers, Sparkles, Upload, Users } from "lucide-react";
+import { ArrowLeftRight, Check, ClipboardList, Copy, Eraser, ImageDown, Layers, Sparkles, Upload, Users } from "lucide-react";
 
 import { cardNumber, resolveCardText, type Card } from "@/lib/types/card";
 import { EMPTY_DECK, type Deck } from "@/lib/types/deck";
@@ -360,17 +360,6 @@ export function DeckSimulator({
     }
   }
 
-  async function exportCode() {
-    if (!shareCode) return;
-    try {
-      await navigator.clipboard.writeText(shareCode);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      /* 무시 */
-    }
-  }
-
   const [imgBusy, setImgBusy] = useState(false);
   async function saveImage() {
     if (imgBusy || (total === 0 && sideN === 0)) return;
@@ -378,7 +367,6 @@ export function DeckSimulator({
     try {
       const blob = await renderDeckImage(rd, {
         deckName: deck.name,
-        code: isDeckCode(shareCode) ? shareCode : null,
       });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -546,12 +534,9 @@ export function DeckSimulator({
                   </button>
                 )}
 
-                <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                <div className="grid grid-cols-3 gap-1.5">
                   <ActionButton onClick={() => setImportOpen(true)} icon={<Upload className="h-4 w-4" />}>
                     {en ? "Import" : "가져오기"}
-                  </ActionButton>
-                  <ActionButton onClick={exportCode} icon={<Download className="h-4 w-4" />}>
-                    {en ? "Deck code" : "덱 코드"}
                   </ActionButton>
                   <ActionButton onClick={copyShareLink} icon={copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}>
                     {copied
